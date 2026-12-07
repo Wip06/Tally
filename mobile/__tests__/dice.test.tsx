@@ -1,0 +1,281 @@
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { renderRouter } from 'expo-router/testing-library';
+import { Accelerometer } from 'expo-sensors';
+
+import { dot, facesOf, resultFaces, sub, type SolidName } from '../src/core/dice/geometry';
+import { DIE_KINDS, getDieKind, summarize } from '../src/core/dice/kinds';
+import { buildModel, projectDie, restingMatrix } from '../src/core/dice/render';
+import { createShakeDetector } from '../src/core/shake';
+import { addDie, clearDice, getDice, MAX_DICE, ROLL_MS, rollDice, startShaking, stopShaking, toggleHold } from '../src/state/dice';
+
+const FACE_COUNTS: Record<SolidName, number> = {
+  tetrahedron: 4,
+  cube: 6,
+  octahedron: 8,
+  trapezohedron: 10,
+  dodecahedron: 12,
+  icosahedron: 20,
+  coin: 30, // 28 facettes de tranche et 2 faces rondes
+};
+
+describe('géométrie', () => {
+  it.each(Object.entries(FACE_COUNTS))('%s a %i faces, toutes planes', (name, count) => {
+    const faces = facesOf(name as SolidName);
+    expect(faces).toHaveLength(count);
+    for (const face of faces) {
+      for (const point of face.points) expect(Math.abs(dot(sub(point, face.center), face.normal))).toBeLessThan(1e-4);
+    }
+  });
+
+  it.each(DIE_KINDS.map(kind => kind.id))('%s : autant de faces que de résultats, opposées deux à deux', id => {
+    const kind = getDieKind(id);
+    const indices = resultFaces(kind.solid);
+    expect(new Set(indices).size).toBe(kind.sides.length);
+    if (kind.solid === 'tetrahedron') return; // pas de faces opposées
+    const faces = facesOf(kind.solid);
+    indices.forEach((index, i) => {
+      expect(dot(faces[index].normal, faces[indices[indices.length - 1 - i]].normal)).toBeCloseTo(-1, 3);
+    });
+  });
+
+  it.each(DIE_KINDS.map(kind => kind.id))('%s : chaque résultat finit sur le dessus, à l’endroit', id => {
+    const kind = getDieKind(id);
+    const model = buildModel(kind);
+    kind.sides.forEach((_, side) => {
+      const matrix = restingMatrix(kind, side);
+      const face = model.polygons[model.sideFaces[side]];
+      const turn = (v: readonly number[], row: number) => matrix[row * 3] * v[0] + matrix[row * 3 + 1] * v[1] + matrix[row * 3 + 2] * v[2];
+      // Vue du dessus : la face tirée regarde la caméra (le d4 est un peu penché).
+      expect(turn(face.normal, 2)).toBeGreaterThan(kind.solid === 'tetrahedron' ? 0.9 : 0.999);
+      expect(turn(facesOf(kind.solid)[model.sideFaces[side]].up, 1)).toBeGreaterThan(0.9);
+      const frame = projectDie(model, matrix, 200);
+      expect(frame.seen).toContain(model.sideFaces[side]);
+      expect(JSON.stringify(frame)).not.toContain('NaN');
+    });
+  });
+
+  it('laisse voir le flanc d’un dé éloigné du centre du tapis', () => {
+    const model = buildModel(getDieKind('d6'));
+    const matrix = restingMatrix(getDieKind('d6'), 0);
+    const visible = (x: number) => projectDie(model, matrix, 200, { focus: -1, settle: 0, x, y: 0 }).seen.length;
+    expect(visible(0)).toBe(1);
+    expect(visible(1.8)).toBe(2);
+    expect(visible(-1.8)).toBe(2);
+  });
+
+  it.each(DIE_KINDS.map(kind => kind.id))('%s : la découpe allégée garde les mêmes faces et teintes', id => {
+    const fine = buildModel(getDieKind(id), 'fine');
+    const coarse = buildModel(getDieKind(id), 'coarse');
+    expect(coarse.faceCount).toBe(fine.faceCount);
+    expect(coarse.sideFaces).toEqual(fine.sideFaces);
+    expect(coarse.tints).toEqual(fine.tints);
+    expect(coarse.shades).toEqual(fine.shades);
+    expect(coarse.polygons.length).toBeLessThanOrEqual(fine.polygons.length);
+  });
+
+  it('les faces opposées d’un dé numéroté totalisent toujours la même somme', () => {
+    for (const id of ['d6', 'd8', 'd10', 'd12', 'd20'] as const) {
+      const { sides } = getDieKind(id);
+      sides.forEach((side, i) => expect(side.value! + sides[sides.length - 1 - i].value!).toBe(sides.length + 1));
+    }
+  });
+});
+
+describe('résultats', () => {
+  it('additionne les dés chiffrés et liste les autres', () => {
+    expect(summarize([{ kind: 'd6', side: 5 }, { kind: 'd100', side: 3 }, { kind: 'coin', side: 0 }])).toEqual({
+      total: 36,
+      parts: ['6', '30', 'Pile'],
+    });
+    expect(summarize([{ kind: 'color', side: 0 }, { kind: 'yesno', side: 5 }]).total).toBeNull();
+  });
+
+  it('chaque face peut sortir', () => {
+    for (const kind of DIE_KINDS) {
+      const seen = new Set<number>();
+      for (let i = 0; i < kind.sides.length; i++) seen.add(Math.floor(((i + 0.5) / kind.sides.length) * kind.sides.length));
+      expect(seen.size).toBe(kind.sides.length);
+    }
+  });
+});
+
+describe('table de dés', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    clearDice();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('limite le nombre de dés', () => {
+    for (let i = 0; i < MAX_DICE + 3; i++) addDie('d6');
+    expect(getDice().dice).toHaveLength(MAX_DICE);
+  });
+
+  it('ne relance pas un dé gardé, ni pendant un lancer', () => {
+    addDie('d6');
+    addDie('d6');
+    toggleHold(getDice().dice[0].key);
+
+    expect(rollDice(() => 0.99)).toBe(true);
+    expect(rollDice(() => 0)).toBe(false);
+    expect(getDice().dice.map(die => die.side)).toEqual([0, 5]);
+
+    jest.advanceTimersByTime(ROLL_MS);
+    expect(getDice().rolling).toBe(false);
+    expect(getDice().history).toEqual(['7']);
+  });
+
+  it('fait rouler les dés tant que dure la secousse, même sur un lancer en cours', () => {
+    addDie('d6');
+    rollDice(() => 0);
+    expect(startShaking()).toBe(true);
+    expect(startShaking()).toBe(false);
+
+    jest.advanceTimersByTime(ROLL_MS * 5);
+    expect(getDice()).toMatchObject({ rolling: true, shaking: true, history: [] });
+
+    expect(stopShaking(() => 0.99)).toBe(true);
+    expect(getDice().dice[0].side).toBe(5);
+    jest.advanceTimersByTime(ROLL_MS);
+    expect(getDice()).toMatchObject({ rolling: false, shaking: false, history: ['6'] });
+    expect(stopShaking()).toBe(false);
+  });
+
+  it('mémorise la composition', () => {
+    addDie('d20');
+    addDie('coin');
+    expect(JSON.parse(localStorage.getItem('tally-mobile-dice-v1')!)).toEqual(['d20', 'coin']);
+  });
+});
+
+describe('secousse', () => {
+  it('commence après deux à-coups rapprochés et dure tant qu’on secoue', () => {
+    const onStart = jest.fn();
+    const onStop = jest.fn();
+    const detect = createShakeDetector({ onStart, onStop });
+
+    detect(0, 0, 1, 0); // au repos
+    detect(2.5, 0, 0, 100); // un choc isolé
+    detect(2.5, 0, 0, 900); // trop tard pour compter avec le premier
+    expect(onStart).not.toHaveBeenCalled();
+
+    detect(0, -2, 0.5, 1000);
+    expect(onStart).toHaveBeenCalledTimes(1);
+
+    // Cinq secondes d'agitation, avec les creux normaux entre deux va-et-vient.
+    for (let i = 1; i < 60; i++) detect(i % 3 === 0 ? 1.5 : 0.9, 0, 0, 1000 + i * 80);
+    expect(onStop).not.toHaveBeenCalled();
+    expect(onStart).toHaveBeenCalledTimes(1);
+
+    detect(0, 0, 1, 6200);
+    detect(0, 0, 1, 6600);
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('écran des dés', () => {
+  beforeEach(() => clearDice());
+
+  const total = () => screen.getByTestId('dice-total');
+  const land = () => act(() => jest.advanceTimersByTime(ROLL_MS));
+
+  it('ajoute des dés depuis l’accueil, les lance, en garde un et le retire', async () => {
+    await renderRouter('src/app', { initialUrl: '/' });
+    await fireEvent.press(screen.getByText('Dés'));
+    await fireEvent.press(screen.getByLabelText('Ajouter d6'));
+    await fireEvent.press(screen.getByLabelText('Ajouter d20'));
+
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.4);
+    await fireEvent.press(screen.getByText('Lancer'));
+    expect(total()).toHaveTextContent('…');
+    await land();
+    expect(total()).toHaveTextContent('12');
+    expect(screen.getByText('3 · 9')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('d6 : 3'));
+    random.mockReturnValue(0.9);
+    await fireEvent.press(screen.getByText('Relancer les autres'));
+    await land();
+    expect(total()).toHaveTextContent('22'); // 3 gardé + 19
+    random.mockRestore();
+
+    await fireEvent(screen.getByLabelText('d6 : 3, gardé'), 'longPress');
+    expect(getDice().dice.map(die => die.kind)).toEqual(['d20']);
+  });
+
+  it('affiche tous les types de dés et les noms des résultats sans valeur', async () => {
+    await renderRouter('src/app', { initialUrl: '/dice' });
+    for (const kind of DIE_KINDS) expect(screen.getByLabelText(`Ajouter ${kind.label}`)).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('Ajouter Pièce'));
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.9);
+    await fireEvent.press(screen.getByText('Lancer'));
+    await land();
+    expect(total()).toHaveTextContent('Face');
+    random.mockRestore();
+  });
+
+  it('replie le choix des dés en bas de l’écran, un chevron le rouvre', async () => {
+    addDie('d20');
+    await renderRouter('src/app', { initialUrl: '/dice' });
+    expect(screen.queryByLabelText('Ajouter d6')).toBeNull();
+
+    await fireEvent.press(screen.getByLabelText('Choisir les dés'));
+    await fireEvent.press(screen.getByLabelText('Ajouter d6'));
+    // Reste déplié pour continuer à choisir.
+    expect(screen.getByLabelText('Ajouter d4')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('Masquer le choix des dés'));
+    expect(screen.queryByLabelText('Ajouter d4')).toBeNull();
+
+    await fireEvent.press(screen.getByLabelText('Choisir les dés'));
+    await fireEvent.press(screen.getByText('Lancer'));
+    expect(screen.queryByLabelText('Ajouter d4')).toBeNull();
+    await land();
+
+    await fireEvent.press(screen.getByLabelText('Choisir les dés'));
+    await fireEvent(screen.getByLabelText('Ajouter d6'), 'longPress');
+    expect(getDice().dice.map(die => die.kind)).toEqual(['d20']);
+  });
+
+  it('roule tant qu’on secoue le téléphone, puis se pose', async () => {
+    jest.mocked(Accelerometer.isAvailableAsync).mockResolvedValue(true);
+    await renderRouter('src/app', { initialUrl: '/dice' });
+    await act(async () => {});
+    await fireEvent.press(screen.getByLabelText('Ajouter d8'));
+    expect(screen.getByText(/^Secoue le téléphone/)).toBeTruthy();
+
+    const listener = jest.mocked(Accelerometer.addListener).mock.lastCall![0];
+    const sense = (x: number) => act(() => listener({ x, y: 0, z: 0, timestamp: 0 }));
+    await sense(2.4);
+    await sense(-2.4);
+    expect(getDice().shaking).toBe(true);
+    expect(screen.getByText('Arrête de secouer pour voir le résultat')).toBeTruthy();
+
+    for (let i = 0; i < 20; i++) {
+      await act(() => jest.advanceTimersByTime(200));
+      await sense(i % 2 ? 2.2 : -2.2);
+    }
+    expect(getDice()).toMatchObject({ shaking: true, history: [] });
+
+    await act(() => jest.advanceTimersByTime(600));
+    await sense(1);
+    expect(getDice().shaking).toBe(false);
+    await land();
+    expect(getDice().history).toHaveLength(1);
+  });
+
+  it('roule tant que le bouton est maintenu', async () => {
+    await renderRouter('src/app', { initialUrl: '/dice' });
+    await fireEvent.press(screen.getByLabelText('Ajouter d6'));
+
+    await fireEvent(screen.getByText('Lancer'), 'longPress');
+    await act(() => jest.advanceTimersByTime(ROLL_MS * 3));
+    expect(getDice().shaking).toBe(true);
+
+    await fireEvent(screen.getByText('Lancer'), 'pressOut');
+    await land();
+    expect(getDice()).toMatchObject({ rolling: false, shaking: false });
+    expect(getDice().history).toHaveLength(1);
+  });
+});

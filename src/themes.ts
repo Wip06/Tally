@@ -3,7 +3,10 @@ import { THEME_STORAGE_KEY } from './constants';
 // Les couleurs d'interface de chaque thème (fond, surface, principal…) sont dans styles.css,
 // sous [data-theme="…"]. Ici : ce que le code doit connaître (couleurs d'équipe, icône, libellés).
 
-export const THEME_IDS = ['frappe', 'feutre', 'terrain', 'arcade', 'braise', 'carnet', 'contraste'] as const;
+export const THEME_IDS = [
+  'frappe', 'feutre', 'terrain', 'arcade', 'braise', 'carnet', 'contraste',
+  'ardoise', 'provence', 'lagon', 'sakura', 'cosmos',
+] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
 export interface ThemeIcon {
@@ -123,6 +126,76 @@ export const THEMES: readonly Theme[] = [
     icon: {
       from: '#111111', to: '#000000', bars: ['#ffffff', '#ffd400', '#ffffff'],
       extra: '<rect x="20" y="20" width="472" height="472" rx="94" fill="none" stroke="#ffd400" stroke-width="10"/>',
+    },
+  },
+  {
+    id: 'ardoise',
+    name: 'Ardoise',
+    mood: 'La craie sur le tableau noir.',
+    teamColors: [
+      '#f28b82', '#f6b27a', '#f5e6a3', '#b5dc9e',
+      '#8fd6c2', '#a8e0e6', '#9fd0e8', '#8fabe8',
+      '#b4a7f0', '#e79ad2', '#f4b6c2', '#e8e6df',
+    ],
+    icon: {
+      from: '#3a4349', to: '#22272b', bars: ['#e8e6df', '#f5e6a3', '#e8e6df'],
+      extra: '<path d="M196 78V150M232 78V150M268 78V150M304 78V150M172 136L328 92" stroke="#e8e6df" stroke-opacity=".6" stroke-width="11" stroke-linecap="round"/>',
+    },
+  },
+  {
+    id: 'provence',
+    name: 'Provence',
+    mood: "La partie à l'ombre des platanes. Thème clair.",
+    teamColors: [
+      '#c63d2f', '#e07a1f', '#f2c14e', '#7d8f3c',
+      '#2f7d6d', '#7fc3c9', '#6ea5d6', '#33579e',
+      '#7a62b3', '#a63d6b', '#e99bae', '#9a6b45',
+    ],
+    icon: {
+      from: '#ffe8b0', to: '#f2b36b', bars: ['#55662a', '#b4532a', '#55662a'],
+      extra: '<circle cx="388" cy="124" r="58" fill="#fff6d8"/><circle cx="388" cy="124" r="82" fill="none" stroke="#fff6d8" stroke-opacity=".55" stroke-width="8"/>',
+    },
+  },
+  {
+    id: 'lagon',
+    name: 'Lagon',
+    mood: 'Eau turquoise et corail.',
+    teamColors: [
+      '#ff6b6b', '#ff9f68', '#ffd97d', '#8ee08e',
+      '#2ec4b6', '#7ee8e0', '#74c0fc', '#4d8df6',
+      '#a5a8ff', '#e08cf0', '#ff9ebb', '#f1e3c6',
+    ],
+    icon: {
+      from: '#1c8f94', to: '#073b4c', bars: ['#fff6e0', '#ff8f77', '#fff6e0'],
+      extra: '<path d="M0 440q64-44 128 0t128 0t128 0t128 0V512H0Z" fill="#2ec4b6" opacity=".55"/><path d="M0 136q64-36 128 0t128 0t128 0t128 0" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="10"/>',
+    },
+  },
+  {
+    id: 'sakura',
+    name: 'Sakura',
+    mood: 'Les cerisiers en fleurs. Thème clair.',
+    teamColors: [
+      '#e5646e', '#f4976c', '#f2cc60', '#8cbf88',
+      '#5fb3a1', '#8fd3d6', '#7fb2e5', '#5876c9',
+      '#9d86d9', '#c0508f', '#f4a6c0', '#a98a7d',
+    ],
+    icon: {
+      from: '#fff0f4', to: '#f8bbd0', bars: ['#6d3a52', '#b83264', '#6d3a52'],
+      extra: '<g fill="#ffffff"><circle cx="396" cy="92" r="28"/><circle cx="430" cy="118" r="28"/><circle cx="417" cy="158" r="28"/><circle cx="375" cy="158" r="28"/><circle cx="362" cy="118" r="28"/></g><circle cx="396" cy="128" r="18" fill="#e86a9a"/>',
+    },
+  },
+  {
+    id: 'cosmos',
+    name: 'Cosmos',
+    mood: 'Une nuit étoilée, loin des lumières.',
+    teamColors: [
+      '#e5604d', '#f0954f', '#ffd27a', '#7fd18b',
+      '#4fc7b8', '#9fe8f2', '#7cc0ff', '#4f6fe0',
+      '#8f7bea', '#d36fd0', '#ffa8c8', '#c9ced9',
+    ],
+    icon: {
+      from: '#2a3570', to: '#080c1f', bars: ['#8fb4ff', '#ffd27a', '#8fb4ff'], glow: true,
+      extra: '<g fill="#ffffff"><circle cx="96" cy="104" r="7"/><circle cx="188" cy="64" r="4"/><circle cx="286" cy="132" r="5"/><circle cx="392" cy="82" r="9"/><circle cx="440" cy="206" r="4"/><circle cx="74" cy="226" r="4"/></g>',
     },
   },
 ];

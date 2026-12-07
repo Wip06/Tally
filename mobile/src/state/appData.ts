@@ -1,0 +1,360 @@
+/**
+ * Données de l'app côté React. Les règles et la persistance sont celles du site (../src/store.ts),
+ * qui modifie ses objets sur place ; après chaque action on publie une copie, que React compare.
+ */
+import { useSyncExternalStore } from 'react';
+
+import {
+  addTeam as addTeamData,
+  commitScoreChange,
+  createCounter,
+  createTimer,
+  currentTheme,
+  deleteCounter,
+  findLeader,
+  getCounter,
+  getTheme,
+  logMatchToHistory,
+  removeTeam as removeTeamData,
+  replaceAllCounters,
+  resetScores,
+  saveState,
+  scoreTennisPoint,
+  setCurrentTheme,
+  state,
+  targetScoreOf,
+  type Counter,
+  type CounterType,
+  type ScoreMode,
+  type Team,
+  type Theme,
+  type ThemeId,
+  uid,
+} from '../core/shared';
+import { applyLowestWins, lowestWins, stepOf, type GameOptions } from '../core/options';
+import { loadCountdown, getCountdown, releaseCountdown } from './countdown';
+import { dismissUndo, pushUndo, takeUndo } from './undo';
+
+export interface AppData {
+  counters: Counter[];
+  themeId: ThemeId;
+  /** Équipe en tête, par compteur. */
+  leaders: Record<string, string>;
+}
+
+/** En cas d'égalité, l'équipe déjà en tête garde sa place. Volontairement non sauvegardé. */
+const leaderMemory = new Map<string, string>();
+
+function takeSnapshot(): AppData {
+  const leaders: Record<string, string> = {};
+  for (const counter of state.counters) {
+    // Quand le plus petit score gagne, on classe les scores inversés avec la même règle.
+    const teams = lowestWins(counter) ? counter.teams.map(t => ({ ...t, score: -t.score })) : counter.teams;
+    const leader = findLeader(teams, counter.mode, leaderMemory.get(counter.id) ?? null);
+    if (leader) {
+      leaderMemory.set(counter.id, leader.id);
+      leaders[counter.id] = leader.id;
+    } else {
+      leaderMemory.delete(counter.id);
+    }
+  }
+  return {
+    counters: JSON.parse(JSON.stringify(state.counters)) as Counter[],
+    themeId: currentTheme().id,
+    leaders,
+  };
+}
+
+let snapshot = takeSnapshot();
+const listeners = new Set<() => void>();
+
+function publish(): void {
+  snapshot = takeSnapshot();
+  listeners.forEach(listener => listener());
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function getAppData(): AppData {
+  return snapshot;
+}
+
+export function useAppData(): AppData {
+  return useSyncExternalStore(subscribe, getAppData);
+}
+
+// ---------- Compteurs ----------
+
+export function createItem(type: CounterType, name: string, minutes: string): string {
+  const item = type === 'timer' ? createTimer(name, parseInt(minutes.trim(), 10)) : createCounter(name);
+  publish();
+  return item.id;
+}
+
+export function removeCounter(counterId: string): void {
+  releaseCountdown(counterId);
+  dismissUndo();
+  leaderMemory.delete(counterId);
+  deleteCounter(counterId);
+  publish();
+}
+
+function update(counterId: string, change: (counter: Counter) => void): void {
+  const counter = getCounter(counterId);
+  if (!counter) return;
+  change(counter);
+  publish();
+}
+
+export function renameCounter(counterId: string, name: string): void {
+  update(counterId, counter => {
+    counter.name = name;
+    saveState();
+  });
+}
+
+export function setScoreMode(counterId: string, mode: ScoreMode): void {
+  update(counterId, counter => {
+    counter.mode = mode;
+    dismissUndo();
+    saveState();
+  });
+}
+
+export function setTargetScore(counterId: string, raw: string): void {
+  update(counterId, counter => {
+    if (counter.type !== 'score') return;
+    const value = parseInt(raw.trim(), 10);
+    counter.targetScore = Number.isNaN(value) || value <= 0 ? null : value;
+    saveState();
+  });
+}
+
+export function setTimerDuration(counterId: string, raw: string): void {
+  update(counterId, counter => {
+    if (counter.type !== 'timer') return;
+    const value = parseInt(raw.trim(), 10);
+    if (Number.isNaN(value) || value <= 0 || value === counter.durationMinutes) return;
+    counter.durationMinutes = value;
+    saveState();
+    if (getCountdown().counterId === counter.id) loadCountdown(counter);
+  });
+}
+
+export function setStep(counterId: string, step: number): void {
+  update(counterId, counter => {
+    (counter as Counter & GameOptions).step = step;
+    saveState();
+  });
+}
+
+export function setLowestWins(counterId: string, value: boolean): void {
+  update(counterId, counter => {
+    (counter as Counter & GameOptions).lowestWins = value;
+    leaderMemory.delete(counter.id);
+    saveState();
+  });
+}
+
+/** Copie un compteur avec ses réglages et ses équipes, prêt pour une nouvelle partie sans historique. */
+export function duplicateCounter(counterId: string): string | null {
+  const source = getCounter(counterId);
+  if (!source) return null;
+  const copy = JSON.parse(JSON.stringify(source)) as Counter;
+  copy.id = uid('c');
+  copy.name = `${source.name} (copie)`;
+  copy.teams = copy.teams.map(team => ({ ...team, id: uid('t') }));
+  copy.history = undefined;
+  copy.servingTeamId = null;
+  resetScores(copy);
+  state.counters.push(copy);
+  saveState();
+  publish();
+  return copy.id;
+}
+
+// ---------- Équipes ----------
+
+function updateTeam(counterId: string, teamId: string, change: (counter: Counter, team: Team) => void): void {
+  update(counterId, counter => {
+    const team = counter.teams.find(t => t.id === teamId);
+    if (team) change(counter, team);
+  });
+}
+
+export function addTeam(counterId: string): void {
+  update(counterId, counter => {
+    dismissUndo();
+    addTeamData(counter);
+  });
+}
+
+export function removeTeam(counterId: string, teamId: string): void {
+  update(counterId, counter => {
+    dismissUndo();
+    removeTeamData(counter, teamId);
+  });
+}
+
+export function renameTeam(counterId: string, teamId: string, name: string): void {
+  updateTeam(counterId, teamId, (_, team) => {
+    team.name = name;
+    saveState();
+  });
+}
+
+export function setTeamColor(counterId: string, teamId: string, color: string): void {
+  updateTeam(counterId, teamId, (_, team) => {
+    team.color = color;
+    saveState();
+  });
+}
+
+/** Donne le service à une équipe (tirage au sort en tennis). */
+export function setServing(counterId: string, teamId: string): void {
+  updateTeam(counterId, teamId, counter => {
+    counter.servingTeamId = teamId;
+    saveState();
+  });
+}
+
+export function toggleServing(counterId: string, teamId: string): void {
+  updateTeam(counterId, teamId, counter => {
+    counter.servingTeamId = counter.servingTeamId === teamId ? null : teamId;
+    saveState();
+  });
+}
+
+// ---------- Scores ----------
+
+function crossedTarget(counter: Counter, team: Team, previousScore: number): boolean {
+  const target = targetScoreOf(counter);
+  return target !== null && team.score >= target && previousScore < target;
+}
+
+/** Marque un point (modes « Clic +1 » et tennis). Renvoie vrai si l'équipe vient d'atteindre l'objectif. */
+export function scorePoint(counterId: string, teamId: string): boolean {
+  let reached = false;
+  updateTeam(counterId, teamId, (counter, team) => {
+    if (counter.mode === 'manual') return;
+    const previous = team.score;
+    if (counter.mode === 'tennis') {
+      pushUndo(counter, `Point pour ${team.name}`);
+      scoreTennisPoint(counter, team);
+    } else {
+      const step = stepOf(counter);
+      pushUndo(counter, `+${step} pour ${team.name}`);
+      team.score += step;
+    }
+    commitScoreChange(counter);
+    reached = crossedTarget(counter, team, previous);
+  });
+  return reached;
+}
+
+export function removePoint(counterId: string, teamId: string): void {
+  updateTeam(counterId, teamId, (counter, team) => {
+    if (counter.mode === 'manual') return;
+    if (counter.mode === 'tennis') {
+      if (team.points === 0) return;
+      pushUndo(counter, `-1 point pour ${team.name}`);
+      team.points -= 1;
+    } else {
+      const step = stepOf(counter);
+      pushUndo(counter, `-${step} pour ${team.name}`);
+      team.score -= step;
+    }
+    commitScoreChange(counter);
+  });
+}
+
+/** Fixe le score (mode « Libre »). Renvoie vrai si l'équipe vient d'atteindre l'objectif. */
+export function setScore(counterId: string, teamId: string, score: number): boolean {
+  let reached = false;
+  updateTeam(counterId, teamId, (counter, team) => {
+    const previous = team.score;
+    if (score === previous) return;
+    pushUndo(counter, `Score de ${team.name} modifié`);
+    team.score = score;
+    commitScoreChange(counter);
+    reached = crossedTarget(counter, team, previous);
+  });
+  return reached;
+}
+
+/** Remet les scores à zéro. Pour un compteur de score, la partie rejoint l'historique. */
+export function resetMatch(counterId: string): void {
+  update(counterId, counter => {
+    // L'instantané est pris avant l'ajout à l'historique : « Annuler » retire aussi la partie enregistrée.
+    pushUndo(counter, 'Scores réinitialisés');
+    if (counter.type === 'score') {
+      const previous = counter.history?.[0];
+      logMatchToHistory(counter);
+      const logged = counter.history?.[0];
+      if (logged && logged !== previous && lowestWins(counter)) applyLowestWins(logged);
+      counter.servingTeamId = null;
+    }
+    resetScores(counter);
+    leaderMemory.delete(counter.id);
+    saveState();
+  });
+}
+
+export function undoLastAction(): void {
+  const entry = takeUndo();
+  if (!entry) return;
+  update(entry.counterId, counter => {
+    counter.teams = entry.teams;
+    counter.history = entry.history;
+    counter.matchStartedAt = entry.matchStartedAt;
+    counter.servingTeamId = entry.servingTeamId;
+    saveState();
+  });
+}
+
+// ---------- Thème et sauvegarde ----------
+
+/**
+ * Les équipes (et l'historique) qui portent une couleur du thème précédent prennent la couleur
+ * à la même place dans le nouveau thème. Les couleurs personnalisées ne bougent pas.
+ */
+function remapTeamColors(from: Theme, to: Theme): void {
+  const remap = (item: { color: string }) => {
+    const index = from.teamColors.findIndex(c => c.toLowerCase() === item.color.toLowerCase());
+    if (index >= 0 && to.teamColors[index]) item.color = to.teamColors[index];
+  };
+  for (const counter of state.counters) {
+    counter.teams.forEach(remap);
+    for (const entry of counter.history ?? []) {
+      entry.scores.forEach(remap);
+      entry.winners.forEach(remap);
+    }
+  }
+}
+
+export function setTheme(id: ThemeId): void {
+  const previous = currentTheme();
+  if (previous.id === id) return;
+  // L'instantané d'annulation porte les anciennes couleurs.
+  dismissUndo();
+  setCurrentTheme(id);
+  remapTeamColors(previous, getTheme(id));
+  saveState();
+  publish();
+}
+
+/** Remplace toutes les données par celles d'une sauvegarde. Renvoie le nombre de compteurs. */
+export function restoreBackup(counters: readonly unknown[], theme: ThemeId | null): number {
+  releaseCountdown();
+  dismissUndo();
+  leaderMemory.clear();
+  const count = replaceAllCounters(counters);
+  if (theme) setCurrentTheme(theme);
+  publish();
+  return count;
+}
