@@ -7,7 +7,7 @@
 export {};
 declare const self: ServiceWorkerGlobalScope;
 
-const CACHE_NAME = 'score-counter-v18';
+const CACHE_NAME = 'score-counter-v19';
 const ASSETS = [
   './',
   './index.html',

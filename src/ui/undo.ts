@@ -8,6 +8,7 @@ interface UndoSnapshot {
   teams: Team[];
   history: HistoryEntry[];
   matchStartedAt: string | null;
+  servingTeamId: string | null;
 }
 
 let snapshot: UndoSnapshot | null = null;
@@ -20,6 +21,7 @@ export function pushUndo(counter: Counter, message: string): void {
     teams: structuredClone(counter.teams),
     history: structuredClone(counter.history ?? []),
     matchStartedAt: counter.matchStartedAt ?? null,
+    servingTeamId: counter.servingTeamId ?? null,
   };
   clearTimeout(toastTimer);
   byId('undo-toast-message').textContent = message;
@@ -41,6 +43,7 @@ export function undoLastAction(): Counter | null {
     counter.teams = snapshot.teams;
     counter.history = snapshot.history;
     counter.matchStartedAt = snapshot.matchStartedAt;
+    counter.servingTeamId = snapshot.servingTeamId;
     saveState();
   }
   dismissUndo();
