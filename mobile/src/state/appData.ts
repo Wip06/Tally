@@ -10,6 +10,7 @@ import {
   createCounter,
   createTimer,
   currentTheme,
+  DEFAULT_THEME_ID,
   deleteCounter,
   findLeader,
   getCounter,
@@ -31,6 +32,7 @@ import {
   type ThemeId,
   uid,
 } from '../core/shared';
+import { isAvailableTheme } from '../core/availableThemes';
 import { applyLowestWins, lowestWins, stepOf, type GameOptions } from '../core/options';
 import { t } from '../i18n';
 import { loadCountdown, getCountdown, releaseCountdown } from './countdown';
@@ -68,6 +70,9 @@ function takeSnapshot(): AppData {
 
 let snapshot = takeSnapshot();
 const listeners = new Set<() => void>();
+
+// Un thème gardé pour le premium, choisi dans une version d'essai, revient au thème par défaut.
+if (!isAvailableTheme(currentTheme().id)) setTheme(DEFAULT_THEME_ID);
 
 function publish(): void {
   snapshot = takeSnapshot();
@@ -367,7 +372,8 @@ export function restoreBackup(counters: readonly unknown[], theme: ThemeId | nul
   dismissUndo();
   leaderMemory.clear();
   const count = replaceAllCounters(counters);
-  if (theme) setCurrentTheme(theme);
+  // Le thème d'une sauvegarde du site peut être réservé au premium : on garde alors le thème actuel.
+  if (theme && isAvailableTheme(theme)) setCurrentTheme(theme);
   publish();
   return count;
 }

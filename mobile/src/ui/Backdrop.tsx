@@ -1,31 +1,27 @@
-/** Décor discret derrière chaque écran, un motif par thème. */
-import { memo, useState, type ReactNode } from 'react';
+/**
+ * Décor derrière chaque écran. Les thèmes simples ont un motif discret ; les thèmes premium
+ * (Cosmos, Lagon) ont une scène animée, dans `scenes/`.
+ */
+import { useIsFocused } from 'expo-router';
+import { memo, useState, type ComponentType, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, Line, Path, RadialGradient, Defs, Rect, Stop } from 'react-native-svg';
 
 import { PALETTES, type Palette } from '../core/palettes';
 import type { ThemeId } from '../core/shared';
 import { useAppData } from '../state/appData';
 import { usePrefs } from '../state/prefs';
+import { CosmosScene } from './scenes/Cosmos';
+import { LagonScene } from './scenes/Lagon';
+import { SceneMotion } from './scenes/motion';
+import { scatter, type Size } from './scenes/random';
+import type { SceneProps } from './scenes/types';
 
-interface Size {
-  width: number;
-  height: number;
-}
-
-/** Pseudo-hasard stable : le décor ne doit pas changer d'un affichage à l'autre. */
-function noise(seed: number): number {
-  const x = Math.sin(seed * 12.9898) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-const scatter = (count: number, { width, height }: Size, salt: number) =>
-  Array.from({ length: count }, (_, i) => ({
-    x: noise(i + salt) * width,
-    y: noise(i + salt + 101) * height,
-    r: noise(i + salt + 211),
-    angle: noise(i + salt + 307) * 360,
-  }));
+const SCENES: Partial<Record<ThemeId, ComponentType<SceneProps>>> = {
+  cosmos: CosmosScene,
+  lagon: LagonScene,
+};
 
 const steps = (length: number, gap: number) => Array.from({ length: Math.ceil(length / gap) }, (_, i) => (i + 1) * gap);
 
@@ -178,14 +174,8 @@ const MOTIFS: Record<ThemeId, Motif | null> = {
       <Circle cx={width * 0.55} cy={height * 0.94} r={8} fill={p.primary} fillOpacity={0.3} />
     </>
   ),
-  // Vagues.
-  lagon: ({ width, height }, p) =>
-    [0.66, 0.74, 0.82, 0.9].map((level, i) => {
-      const y = height * level;
-      const wave = width / 3;
-      const d = `M${-i * 30} ${y}${`q${wave / 4} -18 ${wave / 2} 0t${wave / 2} 0`.repeat(5)}V${height}H${-i * 30}Z`;
-      return <Path key={level} d={d} fill={p.primary} fillOpacity={0.07} />;
-    }),
+  // Une scène animée : voir SCENES.
+  lagon: null,
   // Pétales de cerisier.
   sakura: (size, p) =>
     scatter(26, size, 23).map((petal, i) => (
@@ -200,27 +190,8 @@ const MOTIFS: Record<ThemeId, Motif | null> = {
         fillOpacity={0.1 + petal.r * 0.1}
       />
     )),
-  // Étoiles et planète à anneau.
-  cosmos: (size, p) => (
-    <>
-      <Glow id="nebula" cx={0} cy={size.height * 0.3} r={size.width * 0.8} color={p.primary} opacity={0.2} />
-      {scatter(80, size, 41).map((star, i) => (
-        <Circle key={i} cx={star.x} cy={star.y} r={0.5 + star.r * 1.4} fill={p.textStrong} fillOpacity={0.2 + star.r * 0.5} />
-      ))}
-      <Circle cx={size.width * 0.84} cy={size.height * 0.88} r={30} fill={p.art3} fillOpacity={0.3} />
-      <Ellipse
-        cx={size.width * 0.84}
-        cy={size.height * 0.88}
-        rx={52}
-        ry={11}
-        transform={`rotate(-18 ${size.width * 0.84} ${size.height * 0.88})`}
-        fill="none"
-        stroke={p.gold}
-        strokeOpacity={0.35}
-        strokeWidth={3}
-      />
-    </>
-  ),
+  // Une scène animée : voir SCENES.
+  cosmos: null,
 };
 
 const Art = memo(function Art({ themeId, width, height }: Size & { themeId: ThemeId }) {
@@ -235,7 +206,12 @@ export function Backdrop() {
   const { themeId } = useAppData();
   const { backdrop } = usePrefs();
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
-  if (!backdrop || !MOTIFS[themeId]) return null;
+  // Une scène ne bouge que sur l'écran visible, et pas quand les animations réduites sont demandées.
+  const focused = useIsFocused();
+  const reducedMotion = useReducedMotion();
+  const moving = focused && !reducedMotion;
+  const Scene = SCENES[themeId];
+  if (!backdrop || !(Scene || MOTIFS[themeId])) return null;
   return (
     <View
       testID="backdrop"
@@ -248,7 +224,14 @@ export function Backdrop() {
         setSize({ width, height });
       }}
     >
-      {size.width > 0 && <Art themeId={themeId} {...size} />}
+      {size.width > 0 &&
+        (Scene ? (
+          <SceneMotion.Provider value={moving}>
+            <Scene palette={PALETTES[themeId]} {...size} />
+          </SceneMotion.Provider>
+        ) : (
+          <Art themeId={themeId} {...size} />
+        ))}
     </View>
   );
 }

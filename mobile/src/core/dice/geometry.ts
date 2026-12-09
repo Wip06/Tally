@@ -169,6 +169,8 @@ export interface Polygon {
   points: Vec[];
   center: Vec;
   normal: Vec;
+  /** Normale de la surface en chaque sommet, pour un solide arrondi (lissage des couleurs). */
+  normals?: Vec[];
 }
 
 const centroid = (points: Vec[]): Vec => scale(points.reduce(add, [0, 0, 0]), 1 / points.length);
@@ -182,9 +184,12 @@ function outwardNormal(points: Vec[]): Vec {
 }
 
 /** Polygone parcouru dans le sens direct vu de l'extérieur. */
-function polygon(points: Vec[], normal = outwardNormal(points)): Polygon {
+function polygon(points: Vec[], normal = outwardNormal(points), normals?: Vec[]): Polygon {
   const turn = points.reduce<Vec>((total, p, i) => add(total, cross(p, points[(i + 1) % points.length])), [0, 0, 0]);
-  return { points: dot(turn, normal) < 0 ? [...points].reverse() : points, center: centroid(points), normal };
+  const flip = dot(turn, normal) < 0;
+  const shape: Polygon = { points: flip ? [...points].reverse() : points, center: centroid(points), normal };
+  if (normals) shape.normals = flip ? [...normals].reverse() : normals;
+  return shape;
 }
 
 /** Trie des points ou des directions en tournant autour de `axis`. */
@@ -235,15 +240,27 @@ export function roundSolid(
       corner.normals.push(face.normal);
       corners.set(from, corner);
     });
-    return polygon(face.points.map(v => surface(v, face.normal)), face.normal);
+    return polygon(
+      face.points.map(v => surface(v, face.normal)),
+      face.normal,
+      face.points.map(() => face.normal),
+    );
   });
 
+  // Sur la surface arrondie, la normale en un point est la direction qui l'a produit (`surface`).
   const bevels: Polygon[] = [];
   for (const { ends: [a, b], normals: [n, m] } of edges.values()) {
     for (let k = 0; k < segments; k++) {
       const from = slerp(n, m, k / segments);
       const to = slerp(n, m, (k + 1) / segments);
-      bevels.push(polygon([surface(a, from), surface(b, from), surface(b, to), surface(a, to)], slerp(n, m, (k + 0.5) / segments)));
+      bevels.push(
+        polygon([surface(a, from), surface(b, from), surface(b, to), surface(a, to)], slerp(n, m, (k + 0.5) / segments), [
+          from,
+          from,
+          to,
+          to,
+        ]),
+      );
     }
   }
 
@@ -255,7 +272,7 @@ export function roundSolid(
       Array.from({ length: segments }, (_, k) => slerp(n, ordered[(i + 1) % ordered.length], k / segments)),
     );
     const patch = (directions: Vec[]) =>
-      bevels.push(polygon(directions.map(d => surface(vertex, d)), normalize(directions.reduce(add, [0, 0, 0]))));
+      bevels.push(polygon(directions.map(d => surface(vertex, d)), normalize(directions.reduce(add, [0, 0, 0])), directions));
     if (name === 'cube') {
       // Des morceaux de même taille, qui se raccordent aux bandes des trois arêtes. Un gros polygone
       // central, d'une seule teinte, dessinait une étoile au milieu du coin.

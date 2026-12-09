@@ -34,4 +34,21 @@ jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'fr', languageTag: 'fr-FR' }],
 }));
 
+// Skia tourne avec CanvasKit (voir jest.environment.js) ; seuls la vue native et les polices sont simulées.
+jest.mock('@shopify/react-native-skia', () => {
+  jest.mock('@shopify/react-native-skia/lib/commonjs/Platform', () => {
+    const Noop = () => undefined;
+    return {
+      OS: 'web',
+      PixelRatio: 1,
+      requireNativeComponent: Noop,
+      resolveAsset: Noop,
+      findNodeHandle: Noop,
+      NativeModules: Noop,
+      View: Noop,
+    };
+  });
+  return require('@shopify/react-native-skia/lib/commonjs/mock').Mock(globalThis.CanvasKit);
+});
+
 require('react-native-gesture-handler/jestSetup');

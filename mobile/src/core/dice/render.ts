@@ -1,9 +1,11 @@
 /**
- * Projection d'un dé, vu du dessus, en chemins SVG. `buildModel` prépare la géométrie une fois ;
- * `projectDie` tourne à chaque image, sur le fil d'animation (d'où les directives 'worklet').
+ * Projection d'un dé, vu du dessus. `buildModel` prépare la géométrie une fois ; `projectDie` tourne à
+ * chaque image, sur le fil d'animation (d'où les directives 'worklet'), et `paintDie` (paint.ts) la
+ * dessine avec Skia.
  *
- * Les polygones visibles sont regroupés par éclairement : un dé se dessine avec le même nombre
- * de chemins qu'il ait 4 ou 20 faces, et le dégradé de ses arrondis reste continu.
+ * Le dé est un maillage de triangles dont chaque sommet porte sa propre couleur, tirée de l'orientation
+ * de la surface à cet endroit. La carte graphique fond les couleurs d'un sommet à l'autre : les arrondis
+ * sont lisses, sans bandes, avec peu de facettes.
  */
 import {
   add,
@@ -23,21 +25,41 @@ import type { DieKind, Side } from './kinds';
 /** Matrice de rotation 3 × 3, ligne par ligne. */
 export type Matrix = number[];
 
-export interface PolygonModel extends Polygon {
+/** Point rond posé sur une face : son centre et deux rayons perpendiculaires, dans le plan de la face. */
+export interface Pip {
+  center: Vec;
+  u: Vec;
+  v: Vec;
+}
+
+/** Marques d'une face. */
+export interface FaceMarks {
   strokes: Vec[][];
-  pips: Vec[][];
+  pips: Pip[];
   /** Couleur particulière des points (indice dans `DieModel.tints`), -1 pour l'encre du dé. */
   tint: number;
 }
 
+/** Facette du maillage : ses sommets (indices dans `DieModel.points`), sa normale et son centre. */
+export interface Facet {
+  corners: number[];
+  normal: Vec;
+  center: Vec;
+}
+
 export interface DieModel {
+  /** Sommets du maillage, et normale de la surface en chacun d'eux. */
+  points: Vec[];
+  normals: Vec[];
   /** Les faces d'abord (dans l'ordre de `facesOf`), puis les arrondis. */
-  polygons: PolygonModel[];
+  facets: Facet[];
   faceCount: number;
-  /** Teintes de la matière, de l'ombre au reflet. */
-  shades: string[];
+  /** Marques de chaque face (même ordre que les premières facettes). */
+  marks: FaceMarks[];
+  /** Couleurs de la matière, de l'ombre au reflet : [r, g, b, a], entre 0 et 1. */
+  palette: number[][];
   tints: string[];
-  /** Pour une face qui sort (même ordre que `kind.sides`) : son indice dans `polygons`. */
+  /** Pour une face qui sort (même ordre que `kind.sides`) : son indice dans `facets`. */
   sideFaces: number[];
   /** Grossissement : à rayon égal, un cube paraît plus petit qu'un d20. */
   zoom: number;
@@ -51,29 +73,24 @@ export interface DieModel {
   bevel: number;
 }
 
-/**
- * Finesse de la découpe : « fine » pour un dé posé, « coarse » pendant qu'il roule (chaque image
- * coûte moins cher à calculer), « small » quand il roule et qu'il est petit, donc nombreux à l'écran.
- */
-export type Detail = 'fine' | 'coarse' | 'small';
+/** Finesse de la découpe : « fine » pour un dé posé, « coarse » pendant qu'il roule. */
+export type Detail = 'fine' | 'coarse';
 
 type Split = [segments: number, rings: number];
 
 /** Rayon des arrondis (le dé tient dans une sphère de rayon 1) et découpe de ceux-ci. */
-const ROUNDING: Record<Exclude<SolidName, 'coin'>, { radius: number; fine: Split; coarse: Split; small?: Split }> = {
+const ROUNDING: Record<Exclude<SolidName, 'coin'>, { radius: number; fine: Split; coarse: Split }> = {
   // Aux coins pointus des d4 et d8, une calotte d'un seul tenant laisserait un vide sous le contour courbe.
   tetrahedron: { radius: 0.12, fine: [8, 3], coarse: [4, 3] },
-  // Le cube a de larges arrondis : il lui faut bien plus de bandes qu'aux autres pour paraître lisse.
-  cube: { radius: 0.23, fine: [10, 4], coarse: [6, 2], small: [4, 2] },
+  cube: { radius: 0.23, fine: [8, 4], coarse: [5, 2] },
   octahedron: { radius: 0.13, fine: [6, 2], coarse: [3, 2] },
-  trapezohedron: { radius: 0.1, fine: [5, 2], coarse: [2, 1] },
-  dodecahedron: { radius: 0.11, fine: [5, 2], coarse: [2, 1] },
-  icosahedron: { radius: 0.11, fine: [4, 2], coarse: [2, 1] },
+  trapezohedron: { radius: 0.1, fine: [5, 2], coarse: [3, 1] },
+  dodecahedron: { radius: 0.11, fine: [5, 2], coarse: [3, 1] },
+  icosahedron: { radius: 0.11, fine: [4, 2], coarse: [3, 1] },
 };
 
 const ACE_RED = '#c8102e';
 const PIP_RADIUS = 0.19;
-const PIP_SEGMENTS = 16;
 
 function onFace(face: Face, x: number, y: number): Vec {
   return add(face.center, add(scale(face.right, x), scale(face.up, y)));
@@ -86,18 +103,20 @@ function circle(face: Face, radius: number, segments: number, x = 0, y = 0): Vec
   });
 }
 
+function disc(face: Face, radius: number, x = 0, y = 0): Pip {
+  return { center: onFace(face, x, y), u: scale(face.right, radius), v: scale(face.up, radius) };
+}
+
 /** `room` : rayon de la partie plate de la face, où tiennent les marques. */
-function marks(face: Face, side: Side, kind: DieKind, room: number, tint: (color: string) => number) {
+function marks(face: Face, side: Side, kind: DieKind, room: number, tint: (color: string) => number): FaceMarks {
   const coin = kind.solid === 'coin';
   const ace = kind.id === 'd6' && side.pips === 1;
-  let pips: Vec[][] = [];
+  let pips: Pip[] = [];
   if (side.pips) {
-    pips = PIPS[side.pips].map(([px, py]) =>
-      circle(face, (ace ? 1.5 : 1) * PIP_RADIUS * room, PIP_SEGMENTS, px * room * 1.08, py * room * 1.08),
-    );
+    pips = PIPS[side.pips].map(([px, py]) => disc(face, (ace ? 1.5 : 1) * PIP_RADIUS * room, px * room * 1.08, py * room * 1.08));
   }
   // Le dé de couleurs porte une grosse pastille sur chaque face.
-  if (side.color) pips = [circle(face, room * 0.66, 28)];
+  if (side.color) pips = [disc(face, room * 0.66)];
   // Le liseré d'une pièce.
   const strokes: Vec[][] = coin ? [circle(face, room * 0.8, 36)] : [];
   if (side.text) {
@@ -109,26 +128,21 @@ function marks(face: Face, side: Side, kind: DieKind, room: number, tint: (color
   return { strokes, pips, tint: side.color ? tint(side.color) : ace ? tint(ACE_RED) : -1 };
 }
 
-/** Nombre de teintes entre l'ombre et le reflet. */
-export const SHADE_COUNT = 32;
+/** Nombre de couleurs entre l'ombre et le reflet (la carte graphique fond ensuite de l'une à l'autre). */
+export const PALETTE_SIZE = 64;
 /** Éclairement le plus sombre, et celui auquel la matière garde sa couleur. */
 const DARKEST = -0.15;
 const NEUTRAL = 0.68;
 
-function mix(hex: string, target: number, amount: number): string {
-  const value = parseInt(hex.slice(1), 16);
-  return `#${[16, 8, 0]
-    .map(shift => Math.round(((value >> shift) & 255) * (1 - amount) + target * amount))
-    .map(channel => channel.toString(16).padStart(2, '0'))
-    .join('')}`;
-}
-
-function shadesOf(body: string): string[] {
-  return Array.from({ length: SHADE_COUNT }, (_, i) => {
-    const lit = DARKEST + (i / (SHADE_COUNT - 1)) * (1 - DARKEST);
-    return lit < NEUTRAL
-      ? mix(body, 0, ((NEUTRAL - lit) / (NEUTRAL - DARKEST)) * 0.6)
-      : mix(body, 255, ((lit - NEUTRAL) / (1 - NEUTRAL)) ** 2 * 0.6);
+function paletteOf(body: string): number[][] {
+  const value = parseInt(body.slice(1), 16);
+  const color = [16, 8, 0].map(shift => ((value >> shift) & 255) / 255);
+  return Array.from({ length: PALETTE_SIZE }, (_, i) => {
+    const lit = DARKEST + (i / (PALETTE_SIZE - 1)) * (1 - DARKEST);
+    // Assombrie vers le noir dans l'ombre, éclaircie vers le blanc dans la lumière.
+    const [target, amount] =
+      lit < NEUTRAL ? [0, ((NEUTRAL - lit) / (NEUTRAL - DARKEST)) * 0.6] : [1, ((lit - NEUTRAL) / (1 - NEUTRAL)) ** 2 * 0.6];
+    return [...color.map(channel => channel * (1 - amount) + target * amount), 1];
   });
 }
 
@@ -154,8 +168,8 @@ function makeModel(kind: DieKind, detail: Detail): DieModel {
   if (kind.solid === 'coin') {
     shape = chamfer('coin', 0.07);
   } else {
-    const { radius, fine, coarse, small = coarse } = ROUNDING[kind.solid];
-    shape = roundSolid(kind.solid, radius, ...(detail === 'fine' ? fine : detail === 'coarse' ? coarse : small));
+    const { radius, [detail]: split } = ROUNDING[kind.solid];
+    shape = roundSolid(kind.solid, radius, ...split);
     const { normal, center } = originals[0];
     flat = 1 - radius / (normal[0] * center[0] + normal[1] * center[1] + normal[2] * center[2]);
     const vertices = new Map(originals.flatMap(face => face.points).map(p => [p.map(v => v.toFixed(3)).join(), p]));
@@ -165,21 +179,44 @@ function makeModel(kind: DieKind, detail: Detail): DieModel {
   // Les marques d'un cube très arrondi peuvent mordre un peu sur l'arrondi.
   const reach = kind.solid === 'cube' ? 1.28 : 1.05;
 
+  // Un dé arrondi partage ses sommets entre facettes voisines : une seule couleur en chaque point, donc
+  // aucun saut de l'une à l'autre. La pièce garde des facettes nettes, chacune avec ses propres sommets.
+  const points: Vec[] = [];
+  const normals: Vec[] = [];
+  const known = new Map<string, number>();
+  const vertex = (p: Vec, n: Vec) => {
+    const key = kind.solid === 'coin' ? '' : p.map(v => Math.round(v * 1e5)).join();
+    const found = key ? known.get(key) : undefined;
+    if (found !== undefined) return found;
+    points.push(p);
+    normals.push(n);
+    if (key) known.set(key, points.length - 1);
+    return points.length - 1;
+  };
+  const facet = (polygon: Polygon): Facet => ({
+    corners: polygon.points.map((p, i) => vertex(p, polygon.normals?.[i] ?? polygon.normal)),
+    normal: polygon.normal,
+    center: polygon.center,
+  });
+
   const tints: string[] = [];
   const tint = (color: string) => {
     if (!tints.includes(color)) tints.push(color);
     return tints.indexOf(color);
   };
-  const blank = { strokes: [], pips: [], tint: -1 };
-  const faces = shape.faces.map((face, index): PolygonModel => {
+  const blank: FaceMarks = { strokes: [], pips: [], tint: -1 };
+  const faceMarks = shape.faces.map((_, index) => {
     const side = kind.sides[sideFaces.indexOf(index)] as Side | undefined;
-    return { ...face, ...(side ? marks(originals[index], side, kind, originals[index].inradius * flat * reach, tint) : blank) };
+    return side ? marks(originals[index], side, kind, originals[index].inradius * flat * reach, tint) : blank;
   });
 
   return {
-    polygons: [...faces, ...shape.bevels.map(bevel => ({ ...bevel, ...blank }))],
-    faceCount: faces.length,
-    shades: shadesOf(kind.body),
+    points,
+    normals,
+    facets: [...shape.faces, ...shape.bevels].map(facet),
+    faceCount: shape.faces.length,
+    marks: faceMarks,
+    palette: paletteOf(kind.body),
     tints,
     sideFaces,
     zoom: ZOOM[kind.solid],
@@ -237,17 +274,12 @@ const TOP = 0.6;
 /** Direction de la lumière : en haut à gauche, devant. */
 const LIGHT = [-0.42, 0.55, 0.72];
 /** Nombre de directions sondées pour tracer le contour d'un dé arrondi. */
-const OUTLINE_STEPS = 72;
+const OUTLINE_STEPS = 48;
 /**
  * La matière d'un dé arrondi est dessinée un rien plus grande que lui, pour déborder de son contour :
- * découpée selon celui-ci, elle donne un bord net et courbe même avec peu de polygones.
+ * découpée selon celui-ci, elle donne un bord net et courbe même avec peu de facettes.
  */
 export const BLEED_OVER = 1.015;
-/** Chemin qui ne dessine rien. */
-export const HIDDEN = 'M0 0';
-/** En rendu allégé : une teinte sur `LIGHT_STEP` (les autres restent vides), et le reflet inclus dans l'éclairement. */
-export const LIGHT_STEP = 2;
-const GLARE = 0.07;
 
 export interface DieView {
   /** Face du résultat, -1 s'il n'y en a pas encore. */
@@ -257,22 +289,30 @@ export interface DieView {
   /** Position du dé par rapport à l'aplomb de la caméra, en rayons de dé (y vers le haut de l'écran). */
   x: number;
   y: number;
-  /** Rendu allégé, pour un dé qui roule parmi d'autres : bien moins de tracés à redessiner. */
-  light?: boolean;
+}
+
+/** Marques prêtes à dessiner, en points d'écran. */
+export interface MarkFrame {
+  /** Traits : x0, y0, x1, y1… */
+  lines: number[][];
+  /** Points ronds, projetés en ellipses : centre et deux demi-diamètres conjugués (cx, cy, ax, ay, bx, by). */
+  dots: number[][];
+  /** Points d'une couleur particulière, par indice de `DieModel.tints`. */
+  tinted: number[][][];
 }
 
 export interface DieFrame {
-  /** Contour du dé : sert de fond, d'ombre et de reflet. */
-  silhouette: string;
-  /** Un chemin par teinte de la matière. */
-  shades: string[];
+  /** Un par sommet du maillage, en points d'écran. */
+  positions: { x: number; y: number }[];
+  /** Couleur de chaque sommet (entrées de `DieModel.palette`). */
+  colors: number[][];
+  /** Triangles des facettes visibles, trois indices de `positions` chacun. */
+  indices: number[];
+  /** Contour du dé (x0, y0, x1, y1…), fermé : découpe la matière, et projette l'ombre. */
+  outline: number[];
   /** Marques de la face mise en avant (ou de toutes avant le premier lancer), puis des autres. */
-  strokes: string;
-  pips: string;
-  tints: string[];
-  asideStrokes: string;
-  asidePips: string;
-  asideTints: string[];
+  front: MarkFrame;
+  aside: MarkFrame;
   asideOpacity: number;
   /** Faces (hors arrondis) visibles. */
   seen: number[];
@@ -284,23 +324,6 @@ export function dieRadius(model: DieModel, size: number): number {
   return (size / 2 / 1.14) * model.zoom;
 }
 
-/** Image qui ne dessine rien, pour les couches que le rendu allégé laisse de côté. */
-export function blankFrame(model: DieModel): DieFrame {
-  const tints = model.tints.map(() => HIDDEN);
-  return {
-    silhouette: HIDDEN,
-    shades: model.shades.map(() => HIDDEN),
-    strokes: HIDDEN,
-    pips: HIDDEN,
-    tints,
-    asideStrokes: HIDDEN,
-    asidePips: HIDDEN,
-    asideTints: tints,
-    asideOpacity: 1,
-    seen: [],
-  };
-}
-
 export function projectDie(model: DieModel, matrix: Matrix, size: number, view: DieView = { focus: -1, settle: 0, x: 0, y: 0 }): DieFrame {
   'worklet';
   const half = size / 2;
@@ -309,84 +332,87 @@ export function projectDie(model: DieModel, matrix: Matrix, size: number, view: 
   const turnX = (p: Vec) => matrix[0] * p[0] + matrix[1] * p[1] + matrix[2] * p[2];
   const turnY = (p: Vec) => matrix[3] * p[0] + matrix[4] * p[1] + matrix[5] * p[2];
   const turnZ = (p: Vec) => matrix[6] * p[0] + matrix[7] * p[1] + matrix[8] * p[2];
+  // Perspective depuis le centre du tapis : loin de l'aplomb, un dé laisse voir son flanc.
+  const screenX = (p: Vec) => half + ((turnX(p) + view.x) * ((CAMERA - TOP) / (CAMERA - turnZ(p))) - view.x) * radius;
+  const screenY = (p: Vec) => half - ((turnY(p) + view.y) * ((CAMERA - TOP) / (CAMERA - turnZ(p))) - view.y) * radius;
 
-  const path = (points: Vec[], close: boolean, grow = 1) => {
-    let d = '';
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i];
-      // Perspective depuis le centre du tapis : loin de l'aplomb, un dé laisse voir son flanc.
-      const depth = (CAMERA - TOP) / (CAMERA - turnZ(p));
-      const px = ((turnX(p) + view.x) * depth - view.x) * radius * grow;
-      const py = ((turnY(p) + view.y) * depth - view.y) * radius * grow;
-      d += (i === 0 ? 'M' : 'L') + (half + px).toFixed(1) + ' ' + (half - py).toFixed(1);
-    }
-    return close ? d + 'Z' : d;
-  };
-
-  const shades: string[] = [];
-  for (let i = 0; i < model.shades.length; i++) shades.push('');
-  // La pièce, dont les polygones font eux-mêmes le contour, n'est pas découpée.
+  // Sommets et leurs couleurs. La pièce, dont les facettes font elles-mêmes le contour, n'est pas grossie.
   const grow = model.corners.length ? BLEED_OVER : 1;
-  let strokes = '';
-  let asideStrokes = '';
-  let pips = '';
-  let asidePips = '';
-  const tints: string[] = [];
-  const asideTints: string[] = [];
-  for (let i = 0; i < model.tints.length; i++) {
-    tints.push('');
-    asideTints.push('');
+  const last = model.palette.length - 1;
+  const positions: { x: number; y: number }[] = [];
+  const colors: number[][] = [];
+  for (let i = 0; i < model.points.length; i++) {
+    const p = model.points[i];
+    positions.push({ x: half + (screenX(p) - half) * grow, y: half + (screenY(p) - half) * grow });
+    const n = model.normals[i];
+    const lit = turnX(n) * LIGHT[0] + turnY(n) * LIGHT[1] + turnZ(n) * LIGHT[2];
+    colors.push(model.palette[Math.round(Math.max(0, Math.min(1, (lit - DARKEST) / (1 - DARKEST))) * last)]);
   }
+
+  const marksFrame = (): MarkFrame => {
+    const tinted: number[][][] = [];
+    for (let i = 0; i < model.tints.length; i++) tinted.push([]);
+    return { lines: [], dots: [], tinted };
+  };
+  const front = marksFrame();
+  const aside = marksFrame();
+  const indices: number[] = [];
   const seen: number[] = [];
+  const scratch: Vec = [0, 0, 0];
 
-  for (let f = 0; f < model.polygons.length; f++) {
-    const polygon = model.polygons[f];
-    const nx = turnX(polygon.normal);
-    const ny = turnY(polygon.normal);
-    const nz = turnZ(polygon.normal);
-    // Visible s'il regarde du côté de la caméra. Le solide étant convexe, rien d'autre à trier.
+  for (let f = 0; f < model.facets.length; f++) {
+    const facet = model.facets[f];
+    const nx = turnX(facet.normal);
+    const ny = turnY(facet.normal);
+    const nz = turnZ(facet.normal);
+    // Visible si elle regarde du côté de la caméra. Le solide étant convexe, rien d'autre à trier.
     const facing =
-      -nx * (turnX(polygon.center) + view.x) - ny * (turnY(polygon.center) + view.y) + nz * (CAMERA - turnZ(polygon.center));
+      -nx * (turnX(facet.center) + view.x) - ny * (turnY(facet.center) + view.y) + nz * (CAMERA - turnZ(facet.center));
     if (facing <= 0) continue;
-
-    let lit = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
-    // Sans la couche du reflet, le haut à gauche doit tout de même rester le plus clair.
-    // D'après l'orientation, et non la position : deux facettes voisines ne doivent pas zigzaguer.
-    if (view.light) lit += GLARE * (ny - nx);
-    let level = Math.round(Math.max(0, Math.min(1, (lit - DARKEST) / (1 - DARKEST))) * (SHADE_COUNT - 1));
-    if (view.light) level -= level % LIGHT_STEP;
-    shades[level] += path(polygon.points, true, grow);
+    const corners = facet.corners;
+    for (let k = 1; k + 1 < corners.length; k++) indices.push(corners[0], corners[k], corners[k + 1]);
 
     if (f >= model.faceCount) continue;
     seen.push(f);
-    const aside = view.focus >= 0 && f !== view.focus;
-    for (let i = 0; i < polygon.strokes.length; i++) {
-      const d = path(polygon.strokes[i], false);
-      if (aside) asideStrokes += d;
-      else strokes += d;
+    const marks = model.marks[f];
+    const target = view.focus >= 0 && f !== view.focus ? aside : front;
+    for (let i = 0; i < marks.strokes.length; i++) {
+      const stroke = marks.strokes[i];
+      const line: number[] = [];
+      for (let j = 0; j < stroke.length; j++) line.push(screenX(stroke[j]), screenY(stroke[j]));
+      target.lines.push(line);
     }
-    for (let i = 0; i < polygon.pips.length; i++) {
-      const d = path(polygon.pips[i], true);
-      if (polygon.tint >= 0) {
-        if (aside) asideTints[polygon.tint] += d;
-        else tints[polygon.tint] += d;
-      } else if (aside) asidePips += d;
-      else pips += d;
+    for (let i = 0; i < marks.pips.length; i++) {
+      // Un cercle sur la face devient une ellipse à l'écran : son centre et ses deux rayons projetés.
+      const pip = marks.pips[i];
+      const cx = screenX(pip.center);
+      const cy = screenY(pip.center);
+      scratch[0] = pip.center[0] + pip.u[0];
+      scratch[1] = pip.center[1] + pip.u[1];
+      scratch[2] = pip.center[2] + pip.u[2];
+      const ax = screenX(scratch) - cx;
+      const ay = screenY(scratch) - cy;
+      scratch[0] = pip.center[0] + pip.v[0];
+      scratch[1] = pip.center[1] + pip.v[1];
+      scratch[2] = pip.center[2] + pip.v[2];
+      const dot = [cx, cy, ax, ay, screenX(scratch) - cx, screenY(scratch) - cy];
+      if (marks.tint >= 0) target.tinted[marks.tint].push(dot);
+      else target.dots.push(dot);
     }
   }
 
-  let silhouette = '';
+  const outline: number[] = [];
   if (model.corners.length) {
     // Un dé arrondi est l'enveloppe de sphères posées sur les sommets de son noyau : dans chaque
     // direction, son bord est celui de la sphère qui va le plus loin.
-    const xs: number[] = [];
-    const ys: number[] = [];
+    const cornersX: number[] = [];
+    const cornersY: number[] = [];
     const reaches: number[] = [];
     for (let i = 0; i < model.corners.length; i++) {
       const p = model.corners[i];
       const depth = (CAMERA - TOP) / (CAMERA - turnZ(p));
-      xs.push((turnX(p) + view.x) * depth - view.x);
-      ys.push((turnY(p) + view.y) * depth - view.y);
+      cornersX.push((turnX(p) + view.x) * depth - view.x);
+      cornersY.push((turnY(p) + view.y) * depth - view.y);
       reaches.push(model.bevel * depth);
     }
     for (let k = 0; k < OUTLINE_STEPS; k++) {
@@ -395,36 +421,35 @@ export function projectDie(model: DieModel, matrix: Matrix, size: number, view: 
       const uy = Math.sin(angle);
       let best = 0;
       let far = -Infinity;
-      for (let i = 0; i < xs.length; i++) {
-        const along = xs[i] * ux + ys[i] * uy + reaches[i];
+      for (let i = 0; i < cornersX.length; i++) {
+        const along = cornersX[i] * ux + cornersY[i] * uy + reaches[i];
         if (along > far) {
           far = along;
           best = i;
         }
       }
-      const px = (xs[best] + ux * reaches[best]) * radius;
-      const py = (ys[best] + uy * reaches[best]) * radius;
-      silhouette += (k === 0 ? 'M' : 'L') + (half + px).toFixed(1) + ' ' + (half - py).toFixed(1);
+      outline.push(half + (cornersX[best] + ux * reaches[best]) * radius, half - (cornersY[best] + uy * reaches[best]) * radius);
     }
-    silhouette += 'Z';
   } else {
-    for (let i = 0; i < shades.length; i++) silhouette += shades[i];
+    // La pièce est convexe : son contour est l'enveloppe convexe de ses sommets (parcours d'Andrew).
+    const order: number[] = [];
+    for (let i = 0; i < positions.length; i++) order.push(i);
+    order.sort((a, b) => positions[a].x - positions[b].x || positions[a].y - positions[b].y);
+    const hull: number[] = [];
+    const turn = (o: number, a: number, b: number) =>
+      (positions[a].x - positions[o].x) * (positions[b].y - positions[o].y) -
+      (positions[a].y - positions[o].y) * (positions[b].x - positions[o].x);
+    for (let pass = 0; pass < 2; pass++) {
+      const start = hull.length;
+      for (let k = 0; k < order.length; k++) {
+        const i = pass === 0 ? order[k] : order[order.length - 1 - k];
+        while (hull.length >= start + 2 && turn(hull[hull.length - 2], hull[hull.length - 1], i) <= 0) hull.pop();
+        hull.push(i);
+      }
+      hull.pop();
+    }
+    for (let k = 0; k < hull.length; k++) outline.push(positions[hull[k]].x, positions[hull[k]].y);
   }
-  for (let i = 0; i < shades.length; i++) shades[i] = shades[i] || HIDDEN;
-  for (let i = 0; i < tints.length; i++) {
-    tints[i] = tints[i] || HIDDEN;
-    asideTints[i] = asideTints[i] || HIDDEN;
-  }
-  return {
-    silhouette: silhouette || HIDDEN,
-    shades,
-    strokes: strokes || HIDDEN,
-    pips: pips || HIDDEN,
-    tints,
-    asideStrokes: asideStrokes || HIDDEN,
-    asidePips: asidePips || HIDDEN,
-    asideTints,
-    asideOpacity: 1 - 0.62 * view.settle,
-    seen,
-  };
+
+  return { positions, colors, indices, outline, front, aside, asideOpacity: 1 - 0.62 * view.settle, seen };
 }

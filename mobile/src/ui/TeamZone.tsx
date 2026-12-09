@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { t } from '../i18n';
 import { pointLabel, prefersDarkText, type ScoreMode, type Team } from '../core/shared';
 import { Icon } from './Icon';
+import { ZoneSkin } from './scenes/skins';
 import { RADIUS, usePalette } from './theme';
 
 /** Distance de glissement vers le bas qui retire un point. */
@@ -179,6 +180,7 @@ export function TeamZone(props: TeamZoneProps) {
         <Text style={[styles.deleteText, { color: p.dangerContrast }]}>{t.common.delete}</Text>
       </Animated.View>
       <Animated.View style={[styles.zone, { backgroundColor: team.color }, slideStyle]} onLayout={onLayout}>
+        <ZoneSkin width={size.width} height={size.height} teamId={team.id} onLight={dark} />
         <GestureDetector gesture={gesture}>
           <View
             accessible

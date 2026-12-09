@@ -7,6 +7,16 @@
  */
 import 'expo-sqlite/localStorage/install';
 
+import { THEMES } from '../../../src/themes';
+import { MOBILE_TEAM_COLORS } from './teamColors';
+
+// Palettes d'équipe de l'app : on remplace les couleurs sur les objets du thème eux-mêmes
+// (le thème courant du site pointe vers ces mêmes objets). Le site, lui, n'est pas touché.
+for (const theme of THEMES) {
+  const colors = MOBILE_TEAM_COLORS[theme.id];
+  if (colors) theme.teamColors = colors;
+}
+
 export * from '../../../src/backup';
 export * from '../../../src/color';
 export * from '../../../src/constants';

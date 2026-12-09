@@ -1,7 +1,8 @@
+import { AVAILABLE_THEME_IDS, AVAILABLE_THEMES, PREMIUM_THEMES_HIDDEN } from '../src/core/availableThemes';
 import { boardLayout } from '../src/core/board';
 import { rankScores, verdict } from '../src/core/history';
 import { formatPadInput, pressKey, previewScore, type PadKey } from '../src/core/scorePad';
-import { createBackup, parseBackup, STORAGE_KEY, THEMES } from '../src/core/shared';
+import { createBackup, DEFAULT_THEME_ID, parseBackup, STORAGE_KEY, THEME_STORAGE_KEY, THEMES } from '../src/core/shared';
 import {
   createItem,
   getAppData,
@@ -142,14 +143,57 @@ describe('thème et sauvegarde', () => {
   it('relit sa propre sauvegarde, thème compris', () => {
     createItem('score', 'Voyage', '');
     createItem('timer', 'Sablier', '3');
-    const text = createBackup(getAppData().counters, 'braise');
+    const text = createBackup(getAppData().counters, 'ardoise');
     restoreBackup([], 'frappe');
 
     const parsed = parseBackup(text);
     if (!parsed.ok) throw new Error(parsed.error);
     expect(restoreBackup(parsed.counters, parsed.theme)).toBe(2);
-    expect(getAppData().themeId).toBe('braise');
+    expect(getAppData().themeId).toBe('ardoise');
     expect(getAppData().counters.map(c => c.name)).toEqual(['Voyage', 'Sablier']);
+  });
+});
+
+// Ces tests ne valent que quand la restriction est active (PREMIUM_THEMES_HIDDEN).
+const whenHidden = PREMIUM_THEMES_HIDDEN ? it : it.skip;
+
+describe('thèmes gardés pour le premium', () => {
+  it('propose tous les thèmes quand la restriction est levée', () => {
+    if (PREMIUM_THEMES_HIDDEN) return;
+    expect(AVAILABLE_THEMES).toHaveLength(12);
+  });
+
+  whenHidden('propose quatre thèmes, dont celui par défaut et le thème contraste', () => {
+    expect(AVAILABLE_THEMES).toHaveLength(4);
+    expect([...AVAILABLE_THEME_IDS].sort()).toEqual(AVAILABLE_THEMES.map(theme => theme.id).sort());
+    expect(AVAILABLE_THEME_IDS).toEqual(expect.arrayContaining([DEFAULT_THEME_ID, 'contraste']));
+  });
+
+  whenHidden("garde le thème actuel quand une sauvegarde en porte un qui n'est pas proposé", () => {
+    setTheme('ardoise');
+    createItem('score', 'Voyage', '');
+    const parsed = parseBackup(createBackup(getAppData().counters, 'cosmos'));
+    if (!parsed.ok) throw new Error(parsed.error);
+
+    expect(restoreBackup(parsed.counters, parsed.theme)).toBe(1);
+    expect(getAppData().themeId).toBe('ardoise');
+  });
+
+  whenHidden("revient au thème par défaut quand le thème enregistré n'est pas proposé", () => {
+    const stockage = globalThis.localStorage;
+    try {
+      jest.isolateModules(() => {
+        // Un stockage neuf pour ce jeu de modules, où l'on simule une version d'essai qui offrait Cosmos.
+        require('expo-sqlite/localStorage/install');
+        localStorage.setItem(THEME_STORAGE_KEY, 'cosmos');
+        const neuf = require('../src/state/appData') as typeof import('../src/state/appData');
+
+        expect(neuf.getAppData().themeId).toBe(DEFAULT_THEME_ID);
+        expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe(DEFAULT_THEME_ID);
+      });
+    } finally {
+      globalThis.localStorage = stockage;
+    }
   });
 });
 

@@ -3,10 +3,16 @@ import { renderRouter } from 'expo-router/testing-library';
 import { Accelerometer } from 'expo-sensors';
 
 import { dot, facesOf, resultFaces, sub, type SolidName } from '../src/core/dice/geometry';
-import { DIE_KINDS, getDieKind, summarize } from '../src/core/dice/kinds';
-import { blankFrame, buildModel, LIGHT_STEP, multiply, projectDie, restingMatrix, rotation } from '../src/core/dice/render';
+import { DIE_KINDS, getDieKind, summarize, type DieKindId } from '../src/core/dice/kinds';
+import { Skia } from '@shopify/react-native-skia';
+
+import { paintDie } from '../src/core/dice/paint';
+import { buildModel, dieRadius, multiply, projectDie, restingMatrix, rotation, type DieFrame } from '../src/core/dice/render';
 import { createShakeDetector } from '../src/core/shake';
 import { addDie, clearDice, getDice, MAX_DICE, ROLL_MS, rollDice, startShaking, stopShaking, toggleHold } from '../src/state/dice';
+
+/** Quelques orientations quelconques, comme en plein roulé. */
+const TUMBLES = [0.4, 1.3, 2.2, 3.5, 5].map(angle => multiply(rotation([0.6, 0.8, 0], angle), rotation([0, 0.6, 0.8], angle * 1.7)));
 
 const FACE_COUNTS: Record<SolidName, number> = {
   tetrahedron: 4,
@@ -43,7 +49,7 @@ describe('géométrie', () => {
     const model = buildModel(kind);
     kind.sides.forEach((_, side) => {
       const matrix = restingMatrix(kind, side);
-      const face = model.polygons[model.sideFaces[side]];
+      const face = model.facets[model.sideFaces[side]];
       const turn = (v: readonly number[], row: number) => matrix[row * 3] * v[0] + matrix[row * 3 + 1] * v[1] + matrix[row * 3 + 2] * v[2];
       // Vue du dessus : la face tirée regarde la caméra (le d4 est un peu penché).
       expect(turn(face.normal, 2)).toBeGreaterThan(kind.solid === 'tetrahedron' ? 0.9 : 0.999);
@@ -69,12 +75,41 @@ describe('géométrie', () => {
     expect(coarse.faceCount).toBe(fine.faceCount);
     expect(coarse.sideFaces).toEqual(fine.sideFaces);
     expect(coarse.tints).toEqual(fine.tints);
-    expect(coarse.shades).toEqual(fine.shades);
-    expect(coarse.polygons.length).toBeLessThanOrEqual(fine.polygons.length);
+    expect(coarse.palette).toEqual(fine.palette);
+    expect(coarse.facets.length).toBeLessThanOrEqual(fine.facets.length);
   });
 
-  const TUMBLES = [0.4, 1.3, 2.2, 3.5, 5].map(angle => multiply(rotation([0.6, 0.8, 0], angle), rotation([0, 0.6, 0.8], angle * 1.7)));
-  const pointsOf = (path: string) => [...path.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]);
+  it.each(DIE_KINDS.map(kind => kind.id))('%s : les facettes voisines partagent leurs sommets', id => {
+    const kind = getDieKind(id);
+    for (const detail of ['fine', 'coarse'] as const) {
+      const model = buildModel(kind, detail);
+      const used = model.facets.reduce((sum, facet) => sum + facet.corners.length, 0);
+      const distinct = new Set(model.points.map(p => p.map(v => v.toFixed(4)).join()));
+      if (kind.solid === 'coin') {
+        // La pièce garde des arêtes vives : chaque facette a ses propres sommets.
+        expect(model.points).toHaveLength(used);
+      } else {
+        // Un seul sommet (donc une seule couleur) en chaque point : aucune couture entre facettes.
+        expect(distinct.size).toBe(model.points.length);
+        expect(model.points.length).toBeLessThan(used / 2);
+      }
+      expect(model.normals).toHaveLength(model.points.length);
+    }
+  });
+
+  /** Triangles visibles d'une image, et points de son contour. */
+  const trianglesOf = (frame: DieFrame) => {
+    const triangles: number[][][] = [];
+    for (let i = 0; i < frame.indices.length; i += 3) {
+      triangles.push([0, 1, 2].map(k => [frame.positions[frame.indices[i + k]].x, frame.positions[frame.indices[i + k]].y]));
+    }
+    return triangles;
+  };
+  const outlineOf = (frame: DieFrame) => {
+    const points: number[][] = [];
+    for (let i = 0; i < frame.outline.length; i += 2) points.push([frame.outline[i], frame.outline[i + 1]]);
+    return points;
+  };
 
   /** De combien un point dépasse d'un polygone (0 s'il est dedans). */
   const distanceOutside = ([x, y]: number[], outline: number[][]) => {
@@ -89,40 +124,29 @@ describe('géométrie', () => {
     return inside ? 0 : nearest;
   };
 
-  // La matière est découpée selon le contour courbe : elle doit l'atteindre partout, sinon un liseré
-  // d'une autre teinte apparaît au bord.
+  // La matière est découpée selon le contour courbe : elle doit l'atteindre partout, sinon le tapis
+  // apparaît au bord.
   it.each(DIE_KINDS.filter(kind => kind.solid !== 'coin').map(kind => kind.id))('%s : la matière couvre le contour courbe', id => {
-    for (const detail of ['fine', 'coarse', 'small'] as const) {
+    for (const detail of ['fine', 'coarse'] as const) {
       const model = buildModel(getDieKind(id), detail);
       for (const matrix of TUMBLES) {
         const frame = projectDie(model, matrix, 200, { focus: -1, settle: 0, x: 0.8, y: -0.6 });
-        const polygons = frame.shades
-          .join('')
-          .split('Z')
-          .map(pointsOf)
-          .filter(polygon => polygon.length > 2);
-        const gaps = pointsOf(frame.silhouette).map(point => Math.min(...polygons.map(polygon => distanceOutside(point, polygon))));
+        const triangles = trianglesOf(frame);
+        const gaps = outlineOf(frame).map(point => Math.min(...triangles.map(triangle => distanceOutside(point, triangle))));
         // En points, pour un dé de 200 de côté, sur ces quelques poses.
         expect(Math.max(...gaps)).toBeLessThan(2);
       }
     }
   });
 
-  it.each(DIE_KINDS.map(kind => kind.id))('%s : le rendu allégé montre les mêmes faces avec moins de teintes', id => {
-    const model = buildModel(getDieKind(id), 'small');
-    const blank = blankFrame(model);
+  it('le contour de la pièce entoure toutes ses facettes visibles', () => {
+    const model = buildModel(getDieKind('coin'));
     for (const matrix of TUMBLES) {
-      const view = { focus: -1, settle: 0, x: 0, y: 0 };
-      const full = projectDie(model, matrix, 100, view);
-      const light = projectDie(model, matrix, 100, { ...view, light: true });
-      expect(light.seen).toEqual(full.seen);
-      // Le contour de la pièce est fait de ses polygones : mêmes morceaux, dans un autre ordre.
-      const pieces = (path: string) => path.split('M').sort();
-      expect(pieces(light.silhouette)).toEqual(pieces(full.silhouette));
-      // Les teintes intermédiaires restent vides : l'écran n'a pas à les redessiner.
-      light.shades.forEach((path, level) => {
-        if (level % LIGHT_STEP) expect(path).toBe(blank.shades[level]);
-      });
+      const frame = projectDie(model, matrix, 200);
+      const outline = outlineOf(frame);
+      for (const triangle of trianglesOf(frame)) {
+        for (const point of triangle) expect(distanceOutside(point, outline)).toBeLessThan(1e-6);
+      }
     }
   });
 
@@ -330,5 +354,78 @@ describe('écran des dés', () => {
     await land();
     expect(getDice()).toMatchObject({ rolling: false, shaking: false });
     expect(getDice().history).toHaveLength(1);
+  });
+});
+
+describe('dessin des dés', () => {
+  it('projette les points ronds en ellipses', () => {
+    const kind = getDieKind('d6');
+    const frame = projectDie(buildModel(kind), restingMatrix(kind, 5), 100);
+    // Six points sur la face du dessus, vue de face : des cercles, deux rayons égaux et perpendiculaires.
+    expect(frame.front.dots).toHaveLength(6);
+    for (const [, , ax, ay, bx, by] of frame.front.dots) {
+      expect(Math.hypot(ax, ay)).toBeCloseTo(Math.hypot(bx, by), 1);
+      expect(ax * bx + ay * by).toBeCloseTo(0, 1);
+    }
+  });
+
+  it('éclaire chaque sommet selon l’orientation de la surface', () => {
+    const kind = getDieKind('d20');
+    const model = buildModel(kind);
+    const frame = projectDie(model, TUMBLES[2], 100);
+    expect(frame.colors).toHaveLength(frame.positions.length);
+    for (const color of frame.colors) expect(model.palette).toContain(color);
+    // Des ombres et des reflets : plusieurs teintes à l'écran.
+    expect(new Set(frame.colors).size).toBeGreaterThan(5);
+  });
+
+  const SIZE = 80;
+  const LEAD = 20;
+  /** Dessine un dé sur une surface CanvasKit et rend ses pixels (RGBA). */
+  const paint = (id: DieKindId, matrix: number[], frameOf = (frame: DieFrame) => frame) => {
+    const kind = getDieKind(id);
+    const model = buildModel(kind, 'coarse');
+    const radius = dieRadius(model, SIZE);
+    const surface = Skia.Surface.Make(SIZE + LEAD * 2, SIZE + LEAD * 2)!;
+    paintDie(surface.getCanvas(), frameOf(projectDie(model, matrix, SIZE)), {
+      size: SIZE,
+      lead: LEAD,
+      ink: kind.ink,
+      groove: '#000000',
+      tints: model.tints,
+      stroke: SIZE * model.stroke,
+      gloss: { x: SIZE / 2 - radius * 0.34, y: SIZE / 2 - radius * 0.5, r: radius * 1.5 },
+    }, { scale: 1, dx: radius * 0.1, dy: radius * 0.15, blur: radius * 0.05, shade: 0.34 });
+    surface.flush();
+    const pixels = surface.makeImageSnapshot().readPixels() as Uint8Array;
+    const width = SIZE + LEAD * 2;
+    return (x: number, y: number) => Array.from(pixels.slice((y * width + x) * 4, (y * width + x) * 4 + 4));
+  };
+
+  it.each(DIE_KINDS.map(kind => kind.id))('%s : peint le dé, son ombre, et rien autour', id => {
+    for (const matrix of TUMBLES) {
+      const pixel = paint(id, matrix);
+      const middle = LEAD + SIZE / 2;
+      expect(pixel(middle, middle)[3]).toBe(255);
+      expect(pixel(1, 1)).toEqual([0, 0, 0, 0]);
+      expect(pixel(LEAD * 2 + SIZE - 2, 1)).toEqual([0, 0, 0, 0]);
+    }
+  });
+
+  it('la matière prend la couleur du dé, plus sombre dans l’ombre', () => {
+    const kind = getDieKind('d6');
+    const pixel = paint('d6', restingMatrix(kind, 0, 0.3), frame => ({ ...frame, front: { lines: [], dots: [], tinted: [[]] } }));
+    const body = [16, 8, 0].map(shift => (parseInt(kind.body.slice(1), 16) >> shift) & 255);
+    const middle = LEAD + SIZE / 2;
+    // Au centre de la face du dessus, la teinte du dé (le reflet l'éclaircit un peu).
+    pixel(middle, middle).slice(0, 3).forEach((channel, i) => expect(Math.abs(channel - body[i])).toBeLessThan(60));
+    // L'arrondi du bas à droite, tourné à l'opposé de la lumière, est plus sombre que celui du haut à gauche.
+    const edge = (step: number) => {
+      let last = middle;
+      for (let d = 0; d < SIZE / 2 + LEAD - 1; d++) if (pixel(middle + d * step, middle + d * step)[3] === 255) last = d;
+      const [r, g, b] = pixel(middle + (last - 2) * step, middle + (last - 2) * step);
+      return r + g + b;
+    };
+    expect(edge(1)).toBeLessThan(edge(-1) - 60);
   });
 });

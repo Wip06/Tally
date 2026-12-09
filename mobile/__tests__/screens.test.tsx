@@ -5,6 +5,7 @@ import { renderRouter } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
+import { PREMIUM_THEMES_HIDDEN } from '../src/core/availableThemes';
 import { rankScores, standings, verdict } from '../src/core/history';
 import {
   createItem,
@@ -171,11 +172,20 @@ it('affiche un minuteur sans équipe, puis avec', async () => {
   expect(zone('Équipe 1')).toBeTruthy();
 });
 
+(PREMIUM_THEMES_HIDDEN ? it : it.skip)('ne propose que les thèmes gratuits, les autres sont gardés pour le premium', async () => {
+  await openApp('/settings');
+
+  for (const name of ['Frappé', 'Carnet', 'Contraste', 'Ardoise']) expect(screen.getByText(name)).toBeTruthy();
+  for (const name of ['Feutre', 'Terrain', 'Arcade', 'Braise', 'Provence', 'Lagon', 'Sakura', 'Cosmos']) {
+    expect(screen.queryByText(name)).toBeNull();
+  }
+});
+
 it('change de thème et restaure une sauvegarde du site', async () => {
   await openApp('/settings');
 
-  await fireEvent.press(screen.getByText('Arcade'));
-  expect(getAppData().themeId).toBe('arcade');
+  await fireEvent.press(screen.getByText('Ardoise'));
+  expect(getAppData().themeId).toBe('ardoise');
 
   await fireEvent.press(screen.getByText('Restaurer une sauvegarde…'));
   const backup = { app: 'tally', version: 1, theme: 'carnet', counters: [{ name: 'Depuis le site', teams: [] }] };

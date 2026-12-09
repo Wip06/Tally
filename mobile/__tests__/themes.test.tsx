@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PALETTES, type Palette } from '../src/core/palettes';
-import { luminance, prefersDarkText, THEMES, THEME_IDS } from '../src/core/shared';
+import { getTheme, luminance, prefersDarkText, setCurrentTheme, THEMES, THEME_IDS } from '../src/core/shared';
+import { MOBILE_TEAM_COLORS } from '../src/core/teamColors';
 import { createItem, addTeam, getAppData, restoreBackup, setTheme } from '../src/state/appData';
 
 const contrast = (a: string, b: string) => {
@@ -73,4 +74,30 @@ it('retrouve les couleurs de départ après avoir essayé tous les thèmes', () 
 
   for (const themeId of [...THEME_IDS.slice(1), 'frappe' as const]) setTheme(themeId);
   expect(colors()).toEqual(initial);
+});
+
+// ---------- Couleurs d'équipe propres à l'app ----------
+
+describe('couleurs d’équipe de l’app', () => {
+  it('remplacent celles du site pour les thèmes concernés, et seulement ceux-là', () => {
+    for (const id of THEME_IDS) {
+      const own = MOBILE_TEAM_COLORS[id];
+      if (own) expect(getTheme(id).teamColors).toEqual(own);
+    }
+    // Un thème sans couleurs propres garde celles du site.
+    expect(MOBILE_TEAM_COLORS.frappe).toBeUndefined();
+    expect(getTheme('frappe').teamColors[0]).toBe('#e78284');
+  });
+
+  it('sont celles que proposent les nouvelles équipes', () => {
+    restoreBackup([], 'frappe');
+    setCurrentTheme('cosmos');
+    try {
+      const id = createItem('score', 'Test', '');
+      const [nous, eux] = getAppData().counters.find(c => c.id === id)!.teams;
+      expect([nous.color, eux.color]).toEqual([MOBILE_TEAM_COLORS.cosmos![9], MOBILE_TEAM_COLORS.cosmos![8]]);
+    } finally {
+      setCurrentTheme('frappe');
+    }
+  });
 });

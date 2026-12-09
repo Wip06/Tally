@@ -148,7 +148,6 @@ export default function DiceScreen() {
                 x={x}
                 y={y}
                 throwFrom={height * 0.75}
-                busy={dice.length > 1}
                 shaking={shaking && !die.held}
                 wander={wander}
                 result={parts[index]}

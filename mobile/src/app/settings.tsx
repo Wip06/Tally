@@ -4,9 +4,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
+import { AVAILABLE_THEMES } from '../core/availableThemes';
 import { PALETTES } from '../core/palettes';
 import { backupError, themeText } from '../core/localized';
-import { createBackup, getTheme, parseBackup, THEMES, type Theme } from '../core/shared';
+import { createBackup, getTheme, parseBackup, type Theme } from '../core/shared';
 import { t } from '../i18n';
 import { restoreBackup, setTheme, useAppData } from '../state/appData';
 import { setPref, usePrefs, type Prefs } from '../state/prefs';
@@ -61,7 +62,7 @@ function ThemeSection() {
         {t.settings.themeHint}
       </Text>
       <View style={styles.grid}>
-        {THEMES.map(theme => (
+        {AVAILABLE_THEMES.map(theme => (
           <ThemeOption key={theme.id} theme={theme} selected={theme.id === themeId} />
         ))}
       </View>

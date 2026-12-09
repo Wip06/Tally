@@ -29,6 +29,25 @@ npx eas-cli@latest build --platform ios --profile production --auto-submit
 
 The build is made and signed on Expo's servers (`eas.json`), then sent to App Store Connect. It needs a paid Apple Developer account, and asks for the Apple sign-in in the terminal. Build numbers are kept by Expo.
 
+## Free and premium
+
+The app is free, without ads or purchases. A one-time "+1 Premium" purchase is planned for later (not built yet). What stays free for good: the three scoring modes, unlimited counters and teams, timers, all dice, history, backups, the options, and four themes (Frappé, Carnet, Contraste, Ardoise). Never move something already free behind the purchase.
+
+- Only the four free themes are offered when `PREMIUM_THEMES_HIDDEN` is `true` in `src/core/availableThemes.ts`. **It is currently `false` so that every theme can be tried; set it back to `true` before building a release** (the tests that check the restriction are skipped while it is `false`). The eight others (Feutre, Terrain, Arcade, Braise, Provence, Lagon, Sakura, Cosmos) stay in the shared code with their colors and backdrops, ready to become the premium themes. Nothing else needs to change to hide or show them.
+- A premium theme already saved on the device falls back to Frappé at startup, and one found in a restored backup is ignored.
+- Planned premium extras: ready-made game models, longer history with statistics, a shareable result card.
+- The purchase will need a purchase library (RevenueCat or `expo-iap`) and a "Restore purchases" button.
+
+### Premium theme scenes
+
+A premium theme is more than colors. Cosmos and Lagon are the first two done (the others still have the simple backdrop of `src/ui/Backdrop.tsx`).
+
+- `src/ui/scenes/Cosmos.tsx`, `Lagon.tsx`: an animated scene behind every screen. Each layer is a static SVG, moved by `Motion` (`scenes/motion.tsx`) with opacity and transforms only, so the drawing is computed once. Scenes stand still when the screen is not in front, or when the phone asks for reduced motion.
+- `src/ui/scenes/skins.tsx`: a light relief and a pattern over each team zone (`ZoneSkin`), so the theme shows during a game. It follows the "theme backdrop" preference.
+- `react-native-svg` has no blur or filters: use gradients, clip paths and opacity.
+- Keep the top of a scene dark enough for the light interface text, and avoid the "+" button (bottom right) for important shapes.
+- Preview in development, without creating counters by hand: open `exp://<host>:8081/--/preview?theme=cosmos&screen=game` (`screen`: `home`, `game`, `settings`, `dice`). It creates sample counters if there are none. Without a simulator tap tool, `xcrun simctl openurl booted <url>` then `xcrun simctl io booted screenshot file.png` gives screenshots.
+
 ## Languages
 
 French on a phone set to French, English everywhere else. The language is read at startup.
@@ -93,13 +112,16 @@ __tests__/ Logic and screen tests (Jest)
 
 ## How the dice are drawn
 
-There is no 3D engine: each die is built from its vertices, rounded, rotated and projected into `react-native-svg` paths on the animation thread (Reanimated). Polygons are grouped by brightness, so a die uses a fixed number of paths. The outline of a rounded die is computed separately, as a curve. The body is drawn slightly larger than the die and clipped to that curve, so the edge stays crisp and round whatever the mesh. A coarser mesh is used while it moves and the fine one once it settles. The result is drawn first, then the animation ends on that face.
+There is no 3D engine: each die is built from its vertices, rounded, rotated and projected into `react-native-svg` paths on the animation thread (Reanimated). Polygons are grouped by brightness, so a die uses a fixed number of paths. The outline of a rounded die is computed separately, as a curve. The body is drawn slightly larger than the die and clipped to that curve, so the edge stays crisp and round whatever the mesh. Inside that clip, the background and the gloss are fixed shapes that never need updating. Each polygon is pushed out by a fraction of a point so that neighbours overlap and no seam shows, which is cheaper than stroking them. A coarser mesh is used while it moves and the fine one once it settles. The result is drawn first, then the animation ends on that face.
 
 ### Performance
 
-`react-native-svg` redraws every changed path on the CPU, so the cost grows quickly with the number of dice. With more than one die on the table, a moving die gets a lighter rendering (`light` in `projectDie`): half the shades, no gloss, no engraving, no outline stroke on polygons and a plain round shadow. Everything comes back when it settles. Layers that the light rendering skips follow a constant empty frame, so Reanimated does not even recompute them.
+`react-native-svg` redraws every changed path on the CPU, so the cost grows quickly with the number of dice. Profiling showed that most of the time goes into converting the props of each updated path and into re-reading path strings, which its parser does one character and one number at a time; drawing itself is a small part. Hence:
 
-Measured on the iOS simulator in development mode, right after starting the app, six-sided dice being shaken: about 60 frames per second with 1, 2 or 4 dice and 33 with 8. Going further would need a GPU renderer such as `@shopify/react-native-skia`.
+- Paths are written as short as possible: coordinates in tenths of a point, the first vertex of a shape absolute and the next ones relative, no useless zeros, and pips as two elliptic arcs rather than 17-sided polygons. For a six-sided die this cut the numbers sent per frame by a quarter and the characters by 40 %.
+- With more than two dice on the table (`BUSY_TABLE` in `src/app/dice.tsx`), a moving die gets a lighter rendering (`light` in `projectDie`): a coarser mesh, half the shades, no engraving and a plain round shadow. The gloss stays. Everything comes back when it settles. Layers that the light rendering skips follow a constant empty frame, so Reanimated does not even recompute them.
+
+Measured on the iOS simulator in development mode, right after starting the app, six-sided dice being shaken: about 60 frames per second with 1 to 4 dice and 34 with 8. A finer mesh while moving drops 4 dice to about 37. Smooth shading without visible bands would need a GPU renderer such as `@shopify/react-native-skia`, which can colour triangles per vertex.
 
 Restart the app before judging speed: after many hot reloads it ran noticeably slower (adding and removing dice does not cause this).
 
