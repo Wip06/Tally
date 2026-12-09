@@ -1,48 +1,33 @@
 // Mise en forme et classement des parties terminées (portage de ../src/ui/history.ts).
+import { locale, t } from '../i18n';
 import { isLowestWinsEntry } from './options';
 import type { HistoryEntry, HistoryScore, ScoreMode } from './shared';
 
-export const MODE_LABELS: Record<ScoreMode, string> = {
-  tap: 'Clic +1',
-  manual: 'Libre',
-  tennis: 'Tennis-Padel',
-};
+export const MODE_LABELS: Record<ScoreMode, string> = t.modes;
 
 export function formatShortDate(iso: string): string {
   const d = new Date(iso);
-  const date = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const date = d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const time = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   return `${date} · ${time}`;
 }
 
 export function formatLongDate(iso: string): string {
-  const text = new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const text = new Date(iso).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 
 /** Durée lisible : « moins d'une minute », « 38 min », « 1 h 05 ». */
 export function formatDuration(startIso: string, endIso: string): string | null {
   const minutes = Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60000);
   if (!Number.isFinite(minutes) || minutes < 0) return null;
-  if (minutes < 1) return "moins d'une minute";
+  if (minutes < 1) return t.history.underMinute;
   if (minutes < 60) return `${minutes} min`;
   return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
-}
-
-export function rankLabel(rank: number): string {
-  return rank === 1 ? '1er' : `${rank}e`;
-}
-
-export function plural(count: number, word: string): string {
-  return `${count} ${word}${Math.abs(count) > 1 ? 's' : ''}`;
-}
-
-export function gamesLabel(games: number): string {
-  return `${games} jeu${games > 1 ? 'x' : ''}`;
 }
 
 export interface RankedScore extends HistoryScore {
@@ -62,22 +47,14 @@ export function rankScores(entry: HistoryEntry): RankedScore[] {
   });
 }
 
-/** « de Nous », mais « d'Eux », « d'Équipe 3 ». */
-function ofName(name: string): string {
-  return /^[aeiouyàâäéèêëîïôöùûüœ]/i.test(name.trim()) ? `d'${name}` : `de ${name}`;
-}
-
 /** « Victoire de Nous avec 3 points d'avance », ou « Égalité entre A et B ». */
 export function verdict(entry: HistoryEntry, ranked: RankedScore[]): string {
   const winners = ranked.filter(s => s.rank === 1);
-  if (winners.length > 1) return `Égalité entre ${winners.map(w => w.name).join(' et ')}`;
+  if (winners.length > 1) return t.history.tie(winners.map(w => w.name));
   const [winner, runnerUp] = ranked;
-  if (!runnerUp) return `Victoire ${ofName(winner.name)}`;
-  const unit = entry.mode === 'tennis' ? 'set' : 'point';
+  if (!runnerUp) return t.history.wonAlone(winner.name);
   const lead = Math.abs(winner.score - runnerUp.score);
-  return lead > 0
-    ? `Victoire ${ofName(winner.name)} avec ${plural(lead, unit)} d'avance`
-    : `Victoire ${ofName(winner.name)} aux jeux`;
+  return lead > 0 ? t.history.wonBy(winner.name, lead, entry.mode === 'tennis') : t.history.wonOnGames(winner.name);
 }
 
 export interface Standing {
@@ -102,5 +79,5 @@ export function standings(history: readonly HistoryEntry[]): Standing[] {
       if (standing) standing.wins += 1;
     }
   }
-  return [...byName.values()].sort((a, b) => b.wins - a.wins || a.played - b.played || a.name.localeCompare(b.name, 'fr'));
+  return [...byName.values()].sort((a, b) => b.wins - a.wins || a.played - b.played || a.name.localeCompare(b.name, locale));
 }

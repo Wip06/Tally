@@ -5,6 +5,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { MAX_TILES } from '../../core/board';
 import { stepOf, targetMessage } from '../../core/options';
 import type { Counter, Team } from '../../core/shared';
+import { t } from '../../i18n';
 import {
   addTeam,
   duplicateCounter,
@@ -39,11 +40,11 @@ import { usePalette } from '../../ui/theme';
 const SHEET_CLOSE_MS = 350;
 
 function hintFor(counter: Counter): string {
-  const remove = 'Glisser à gauche : supprimer';
-  if (counter.mode === 'manual') return `Toucher : saisir le score · ${remove}`;
+  const remove = t.game.hintSwipeLeft;
+  if (counter.mode === 'manual') return `${t.game.hintEnter} · ${remove}`;
   const step = stepOf(counter);
-  const tap = counter.mode === 'tennis' ? 'Toucher : point' : `Toucher : +${step}`;
-  const minus = counter.teams.length > MAX_TILES ? `Bouton −${step} pour corriger` : `Glisser en bas : −${step}`;
+  const tap = counter.mode === 'tennis' ? t.game.hintPoint : t.game.hintTap(step);
+  const minus = counter.teams.length > MAX_TILES ? t.game.hintMinusButton(step) : t.game.hintSwipeDown(step);
   return `${tap} · ${minus} · ${remove}`;
 }
 
@@ -79,7 +80,7 @@ export default function CounterScreen() {
     useCallback(
       () =>
         onCountdownFinish(finishedId => {
-          if (finishedId === id) celebrate('Temps écoulé !');
+          if (finishedId === id) celebrate(t.game.timeUp);
         }),
       [id, celebrate],
     ),
@@ -88,10 +89,10 @@ export default function CounterScreen() {
   if (!counter) {
     return (
       <Screen>
-        <Header title="Introuvable" />
+        <Header title={t.game.missingTitle} />
         <View style={styles.missing}>
-          <Text style={{ color: p.textMuted }}>Ce compteur n'existe plus.</Text>
-          <Button label="Retour à l'accueil" onPress={() => router.dismissTo('/')} />
+          <Text style={{ color: p.textMuted }}>{t.game.missing}</Text>
+          <Button label={t.game.home} onPress={() => router.dismissTo('/')} />
         </View>
       </Screen>
     );
@@ -109,7 +110,7 @@ export default function CounterScreen() {
   const drawStarter = () => {
     const team = counter.teams[Math.floor(Math.random() * counter.teams.length)];
     if (counter.mode === 'tennis') setServing(counter.id, team.id);
-    celebrate(`${team.name} commence !`, false);
+    celebrate(t.game.starts(team.name), false);
   };
 
   const duplicate = () =>
@@ -133,9 +134,9 @@ export default function CounterScreen() {
   };
 
   const confirmReset = () => {
-    Alert.alert('Réinitialiser', timer ? 'Réinitialiser tous les scores ?' : 'Réinitialiser tous les scores de ce compteur ?', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Réinitialiser', style: 'destructive', onPress: () => resetMatch(counter.id) },
+    Alert.alert(t.common.reset, timer ? t.game.resetTimerConfirm : t.game.resetConfirm, [
+      { text: t.common.cancel, style: 'cancel' },
+      { text: t.common.reset, style: 'destructive', onPress: () => resetMatch(counter.id) },
     ]);
   };
 
@@ -146,12 +147,12 @@ export default function CounterScreen() {
 
   const confirmDelete = () => {
     Alert.alert(
-      timer ? 'Supprimer le minuteur' : 'Supprimer le compteur',
-      timer ? `Supprimer le minuteur "${counter.name}" ?` : `Supprimer le compteur "${counter.name}" et toutes ses équipes ?`,
+      timer ? t.confirmDelete.timerTitle : t.confirmDelete.counterTitle,
+      timer ? t.confirmDelete.timer(counter.name) : t.confirmDelete.counter(counter.name),
       [
-        { text: 'Annuler', style: 'cancel' },
+        { text: t.common.cancel, style: 'cancel' },
         {
-          text: 'Supprimer',
+          text: t.common.delete,
           style: 'destructive',
           onPress: () =>
             afterSettings(() => {
@@ -175,12 +176,12 @@ export default function CounterScreen() {
             {!timer && (
               <IconButton
                 icon="history"
-                label="Historique des parties"
+                label={t.game.history}
                 onPress={() => router.push({ pathname: '/history/[id]', params: { id: counter.id } })}
               />
             )}
-            <IconButton icon="dice" label="Dés" onPress={() => router.push('/dice')} />
-            <IconButton icon="sliders" label="Réglages" onPress={() => setSettingsOpen(true)} />
+            <IconButton icon="dice" label={t.common.dice} onPress={() => router.push('/dice')} />
+            <IconButton icon="sliders" label={t.game.settings} onPress={() => setSettingsOpen(true)} />
           </>
         }
       />
@@ -202,11 +203,11 @@ export default function CounterScreen() {
       {hasTeams && hints && <Text style={[styles.hint, { color: p.textMuted }]}>{hintFor(counter)}</Text>}
 
       <View style={styles.actions}>
-        <Button label="Équipe" icon="plus" variant="secondary" onPress={() => addTeam(counter.id)} style={styles.action} />
+        <Button label={t.common.team} icon="plus" variant="secondary" onPress={() => addTeam(counter.id)} style={styles.action} />
         {hasTeams && (
-          <Button label="Réinitialiser" icon="reset" variant="ghost" onPress={confirmReset} style={styles.action} />
+          <Button label={t.common.reset} icon="reset" variant="ghost" onPress={confirmReset} style={styles.action} />
         )}
-        {counter.teams.length > 1 && <IconButton icon="shuffle" label="Tirer au sort qui commence" onPress={drawStarter} />}
+        {counter.teams.length > 1 && <IconButton icon="shuffle" label={t.game.draw} onPress={drawStarter} />}
       </View>
 
       <UndoToast counterId={counter.id} />

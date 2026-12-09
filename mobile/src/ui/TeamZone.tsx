@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react
 import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-import { gamesLabel, plural } from '../core/history';
+import { t } from '../i18n';
 import { pointLabel, prefersDarkText, type ScoreMode, type Team } from '../core/shared';
 import { Icon } from './Icon';
 import { RADIUS, usePalette } from './theme';
@@ -47,7 +47,7 @@ export function TeamZone(props: TeamZoneProps) {
   const veil = dark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.22)';
 
   const value = tennis ? pointLabel(team.points, otherPoints) : String(team.score);
-  const detail = tennis ? `${plural(team.score, 'set')} · ${gamesLabel(team.games)}` : null;
+  const detail = tennis ? `${t.count.sets(team.score)} · ${t.count.games(team.games)}` : null;
 
   // La taille du score suit celle de la zone.
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -123,18 +123,18 @@ export function TeamZone(props: TeamZoneProps) {
   const revealStyle = useAnimatedStyle(() => ({ opacity: slide.value < 0 ? 1 : 0 }));
   const gesture = useCompetingGestures(swipeLeft, swipeDown, tap);
 
-  const badge = isWinner ? 'GAGNANT' : isLeader ? 'EN TÊTE' : null;
+  const badge = isWinner ? t.zone.winner : isLeader ? t.zone.leader : null;
 
   const nameChip = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Modifier l'équipe ${team.name}`}
+      accessibilityLabel={t.zone.edit(team.name)}
       onPress={onEdit}
       hitSlop={8}
       style={[styles.chip, { backgroundColor: veil }]}
     >
       <Text style={[styles.chipText, { color: ink }]} numberOfLines={1}>
-        {team.name || 'Sans nom'}
+        {team.name || t.defaults.unnamed}
       </Text>
       <Icon name="pencil" size={13} color={ink} />
     </Pressable>
@@ -157,14 +157,14 @@ export function TeamZone(props: TeamZoneProps) {
   const serveButton = tennis && (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${team.name} au service`}
+      accessibilityLabel={t.zone.serving(team.name)}
       accessibilityState={{ selected: isServing }}
       onPress={onServe}
       hitSlop={8}
       style={[styles.serve, { borderColor: ink }, isServing && { backgroundColor: ink }]}
     >
       <Text style={[styles.serveText, { color: isServing ? team.color : ink }]}>
-        {isServing ? '● Service' : 'Service'}
+        {isServing ? `● ${t.zone.serve}` : t.zone.serve}
       </Text>
     </Pressable>
   );
@@ -176,7 +176,7 @@ export function TeamZone(props: TeamZoneProps) {
     >
       <Animated.View style={[styles.deleteLayer, { backgroundColor: p.danger }, revealStyle]} pointerEvents="none">
         <Icon name="trash" color={p.dangerContrast} />
-        <Text style={[styles.deleteText, { color: p.dangerContrast }]}>Supprimer</Text>
+        <Text style={[styles.deleteText, { color: p.dangerContrast }]}>{t.common.delete}</Text>
       </Animated.View>
       <Animated.View style={[styles.zone, { backgroundColor: team.color }, slideStyle]} onLayout={onLayout}>
         <GestureDetector gesture={gesture}>
@@ -184,11 +184,11 @@ export function TeamZone(props: TeamZoneProps) {
             accessible
             accessibilityRole="button"
             accessibilityLabel={[team.name, value, detail].filter(Boolean).join(', ')}
-            accessibilityHint={mode === 'manual' ? 'Ouvre la saisie du score' : `Ajoute ${plural(step, 'point')}`}
+            accessibilityHint={mode === 'manual' ? t.zone.opensPad : t.zone.adds(step)}
             accessibilityActions={[
               { name: 'activate' },
-              ...(canRemove ? [{ name: 'decrement', label: `Retirer ${plural(step, 'point')}` }] : []),
-              { name: 'delete', label: "Supprimer l'équipe" },
+              ...(canRemove ? [{ name: 'decrement', label: t.zone.removes(step) }] : []),
+              { name: 'delete', label: t.confirmDelete.teamTitle },
             ]}
             onAccessibilityAction={event => {
               const { actionName } = event.nativeEvent;
@@ -234,7 +234,7 @@ export function TeamZone(props: TeamZoneProps) {
             {canRemove && (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Retirer ${plural(step, 'point')} à ${team.name}`}
+                accessibilityLabel={t.zone.removesFrom(step, team.name)}
                 onPress={onMinus}
                 style={[styles.minus, { backgroundColor: veil }]}
               >

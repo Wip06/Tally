@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { DIE_KINDS } from '../core/dice/kinds';
+import { t } from '../i18n';
 import { addDie, MAX_DICE, removeDie, type TableDie } from '../state/dice';
 import { haptic } from './haptics';
 import { Icon } from './Icon';
@@ -24,7 +25,7 @@ export function DicePicker({ dice, open, onToggle, onPick }: DicePickerProps) {
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={open ? 'Masquer le choix des dés' : 'Choisir les dés'}
+        accessibilityLabel={open ? t.diceScreen.hidePicker : t.diceScreen.showPicker}
         accessibilityState={{ expanded: open }}
         onPress={onToggle}
         hitSlop={4}
@@ -41,8 +42,8 @@ export function DicePicker({ dice, open, onToggle, onPick }: DicePickerProps) {
               <Pressable
                 key={kind.id}
                 accessibilityRole="button"
-                accessibilityLabel={`Ajouter ${kind.label}`}
-                accessibilityHint={`${kind.description}. Appui long pour en retirer un.`}
+                accessibilityLabel={t.diceScreen.add(kind.label)}
+                accessibilityHint={t.diceScreen.addHint(kind.description)}
                 onPress={() => {
                   haptic.key();
                   onPick();

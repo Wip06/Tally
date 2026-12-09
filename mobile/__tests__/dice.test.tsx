@@ -4,7 +4,7 @@ import { Accelerometer } from 'expo-sensors';
 
 import { dot, facesOf, resultFaces, sub, type SolidName } from '../src/core/dice/geometry';
 import { DIE_KINDS, getDieKind, summarize } from '../src/core/dice/kinds';
-import { buildModel, projectDie, restingMatrix } from '../src/core/dice/render';
+import { blankFrame, buildModel, LIGHT_STEP, multiply, projectDie, restingMatrix, rotation } from '../src/core/dice/render';
 import { createShakeDetector } from '../src/core/shake';
 import { addDie, clearDice, getDice, MAX_DICE, ROLL_MS, rollDice, startShaking, stopShaking, toggleHold } from '../src/state/dice';
 
@@ -71,6 +71,59 @@ describe('géométrie', () => {
     expect(coarse.tints).toEqual(fine.tints);
     expect(coarse.shades).toEqual(fine.shades);
     expect(coarse.polygons.length).toBeLessThanOrEqual(fine.polygons.length);
+  });
+
+  const TUMBLES = [0.4, 1.3, 2.2, 3.5, 5].map(angle => multiply(rotation([0.6, 0.8, 0], angle), rotation([0, 0.6, 0.8], angle * 1.7)));
+  const pointsOf = (path: string) => [...path.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]);
+
+  /** De combien un point dépasse d'un polygone (0 s'il est dedans). */
+  const distanceOutside = ([x, y]: number[], outline: number[][]) => {
+    let inside = false;
+    let nearest = Infinity;
+    outline.forEach(([ax, ay], i) => {
+      const [bx, by] = outline[(i + 1) % outline.length];
+      if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) inside = !inside;
+      const along = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1)));
+      nearest = Math.min(nearest, Math.hypot(x - ax - along * (bx - ax), y - ay - along * (by - ay)));
+    });
+    return inside ? 0 : nearest;
+  };
+
+  // La matière est découpée selon le contour courbe : elle doit l'atteindre partout, sinon un liseré
+  // d'une autre teinte apparaît au bord.
+  it.each(DIE_KINDS.filter(kind => kind.solid !== 'coin').map(kind => kind.id))('%s : la matière couvre le contour courbe', id => {
+    for (const detail of ['fine', 'coarse', 'small'] as const) {
+      const model = buildModel(getDieKind(id), detail);
+      for (const matrix of TUMBLES) {
+        const frame = projectDie(model, matrix, 200, { focus: -1, settle: 0, x: 0.8, y: -0.6 });
+        const polygons = frame.shades
+          .join('')
+          .split('Z')
+          .map(pointsOf)
+          .filter(polygon => polygon.length > 2);
+        const gaps = pointsOf(frame.silhouette).map(point => Math.min(...polygons.map(polygon => distanceOutside(point, polygon))));
+        // En points, pour un dé de 200 de côté, sur ces quelques poses.
+        expect(Math.max(...gaps)).toBeLessThan(2);
+      }
+    }
+  });
+
+  it.each(DIE_KINDS.map(kind => kind.id))('%s : le rendu allégé montre les mêmes faces avec moins de teintes', id => {
+    const model = buildModel(getDieKind(id), 'small');
+    const blank = blankFrame(model);
+    for (const matrix of TUMBLES) {
+      const view = { focus: -1, settle: 0, x: 0, y: 0 };
+      const full = projectDie(model, matrix, 100, view);
+      const light = projectDie(model, matrix, 100, { ...view, light: true });
+      expect(light.seen).toEqual(full.seen);
+      // Le contour de la pièce est fait de ses polygones : mêmes morceaux, dans un autre ordre.
+      const pieces = (path: string) => path.split('M').sort();
+      expect(pieces(light.silhouette)).toEqual(pieces(full.silhouette));
+      // Les teintes intermédiaires restent vides : l'écran n'a pas à les redessiner.
+      light.shades.forEach((path, level) => {
+        if (level % LIGHT_STEP) expect(path).toBe(blank.shades[level]);
+      });
+    }
   });
 
   it('les faces opposées d’un dé numéroté totalisent toujours la même somme', () => {

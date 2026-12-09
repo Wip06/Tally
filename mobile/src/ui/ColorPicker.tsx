@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { getTheme } from '../core/shared';
+import { t } from '../i18n';
 import { useAppData } from '../state/appData';
 import { Button } from './Button';
 import { Field } from './Field';
@@ -37,7 +38,7 @@ export function ColorPicker({ value, onPick }: { value: string; onPick: (color: 
       <View key={color} style={styles.cell}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Choisir la couleur ${color}`}
+          accessibilityLabel={t.team.pickColor(color)}
           accessibilityState={{ selected }}
           onPress={() => onPick(color)}
           style={[styles.swatch, { backgroundColor: color, borderColor: selected ? p.textStrong : 'transparent' }]}
@@ -53,7 +54,7 @@ export function ColorPicker({ value, onPick }: { value: string; onPick: (color: 
         <>
           <View style={styles.grid}>{MORE_COLORS.map(swatch)}</View>
           <Field
-            label="Code couleur"
+            label={t.team.colorCode}
             placeholder="#8caaee"
             value={hex}
             autoCapitalize="none"
@@ -68,7 +69,7 @@ export function ColorPicker({ value, onPick }: { value: string; onPick: (color: 
           />
         </>
       ) : (
-        <Button label="Autre couleur…" variant="ghost" onPress={() => setExpanded(true)} />
+        <Button label={t.team.otherColor} variant="ghost" onPress={() => setExpanded(true)} />
       )}
     </View>
   );

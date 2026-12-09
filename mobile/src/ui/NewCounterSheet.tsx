@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { t } from '../i18n';
 import type { CounterType } from '../core/shared';
 import { createItem } from '../state/appData';
 import { Button } from './Button';
@@ -9,8 +10,8 @@ import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
 
 const TYPE_OPTIONS = [
-  { value: 'score', label: 'Compteur de score' },
-  { value: 'timer', label: 'Minuteur' },
+  { value: 'score', label: t.newCounter.scoreCounter },
+  { value: 'timer', label: t.common.timer },
 ] as const;
 
 interface NewCounterSheetProps {
@@ -31,14 +32,14 @@ function NewCounterForm({ onClose, onCreated }: NewCounterSheetProps) {
   const create = () => onCreated(createItem(type, name, minutes));
 
   return (
-    <Sheet visible title="Nouveau" onClose={onClose}>
+    <Sheet visible title={t.newCounter.title} onClose={onClose}>
       <View>
-        <FieldLabel>Type</FieldLabel>
+        <FieldLabel>{t.newCounter.type}</FieldLabel>
         <Segmented options={TYPE_OPTIONS} value={type} onChange={setType} />
       </View>
       <Field
-        label="Nom"
-        placeholder="Ex : Pétanque"
+        label={t.common.name}
+        placeholder={t.newCounter.placeholder}
         value={name}
         maxLength={60}
         returnKeyType="done"
@@ -47,7 +48,7 @@ function NewCounterForm({ onClose, onCreated }: NewCounterSheetProps) {
       />
       {type === 'timer' && (
         <Field
-          label="Durée (minutes)"
+          label={t.common.durationMinutes}
           placeholder="5"
           value={minutes}
           keyboardType="number-pad"
@@ -55,8 +56,8 @@ function NewCounterForm({ onClose, onCreated }: NewCounterSheetProps) {
           onChangeText={setMinutes}
         />
       )}
-      <Button label="Créer" onPress={create} />
-      <Button label="Annuler" variant="ghost" onPress={onClose} />
+      <Button label={t.newCounter.create} onPress={create} />
+      <Button label={t.common.cancel} variant="ghost" onPress={onClose} />
     </Sheet>
   );
 }

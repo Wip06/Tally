@@ -12,14 +12,25 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Defs, G, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { normalize, type Vec } from '../core/dice/geometry';
 import { getDieKind } from '../core/dice/kinds';
-import { buildModel, dieRadius, multiply, projectDie, restingMatrix, rotation, type DieFrame } from '../core/dice/render';
+import {
+  blankFrame,
+  buildModel,
+  dieRadius,
+  LIGHT_STEP,
+  multiply,
+  projectDie,
+  restingMatrix,
+  rotation,
+  type DieFrame,
+} from '../core/dice/render';
 import { prefersDarkText } from '../core/shared';
 import { ROLL_MS, type TableDie } from '../state/dice';
 import { Icon } from './Icon';
+import { t } from '../i18n';
 import { usePalette } from './theme';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -28,6 +39,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const BLEED = 0.2;
 /** Durée d'une boucle de la danse des dés secoués. */
 const RATTLE_LOOP_MS = 1200;
+/** Teinte du fond sous les polygones : elle ne se devine que sur le bord et dans les jointures. */
+const BASE_SHADE = 14;
 
 /** Mouvement d'un dé secoué. Les fréquences sont entières pour que la boucle se referme. */
 interface Rattle {
@@ -58,6 +71,8 @@ interface DieProps {
   y: number;
   /** Distance d'où il est lancé, sous sa place. */
   throwFrom: number;
+  /** D'autres dés sont sur le tapis : le dessin s'allège pendant le mouvement, pour rester fluide. */
+  busy: boolean;
   /** Il roule sans se poser, en se promenant d'autant autour de sa place. */
   shaking: boolean;
   wander: { x: number; y: number };
@@ -65,13 +80,14 @@ interface DieProps {
   onLongPress: () => void;
 }
 
-export function Die({ die, size, result, x, y, throwFrom, shaking, wander, onPress, onLongPress }: DieProps) {
+export function Die({ die, size, result, x, y, throwFrom, busy, shaking, wander, onPress, onLongPress }: DieProps) {
   const p = usePalette();
   const kind = getDieKind(die.kind);
   const model = useMemo(() => buildModel(kind), [kind]);
-  const rough = useMemo(() => buildModel(kind, 'coarse'), [kind]);
+  const rough = useMemo(() => buildModel(kind, busy ? 'small' : 'coarse'), [kind, busy]);
   const reducedMotion = useReducedMotion();
   const radius = dieRadius(model, size);
+  const blank = useMemo(() => blankFrame(model), [model]);
 
   const progress = useSharedValue(1);
   const resting = useSharedValue(restingMatrix(kind, die.side, die.pose.yaw));
@@ -138,6 +154,10 @@ export function Die({ die, size, result, x, y, throwFrom, shaking, wander, onPre
     return { x: toss.value.x * left, y: toss.value.y * left, height };
   });
 
+  // La découpe fine et le rendu complet reviennent quand le dé ne bouge presque plus.
+  const moving = useDerivedValue(() => rattling.value || progress.value < 0.93);
+  const light = useDerivedValue(() => busy && moving.value);
+
   const frame = useDerivedValue(() => {
     const matrix = rattling.value
       ? multiply(
@@ -146,15 +166,18 @@ export function Die({ die, size, result, x, y, throwFrom, shaking, wander, onPre
         )
       : multiply(rotation(toss.value.axis, toss.value.angle * (1 - progress.value) ** 3), resting.value);
     const clamp = (v: number) => Math.max(-1.8, Math.min(1.8, v));
-    // La découpe fine revient quand le dé ne bouge presque plus.
-    const moving = rattling.value || progress.value < 0.93;
-    return projectDie(moving ? rough : model, matrix, size, {
+    return projectDie(moving.value ? rough : model, matrix, size, {
+      light: light.value,
       focus: focus.value,
       settle: rattling.value ? 0 : Math.max(0, (progress.value - 0.7) / 0.3),
       x: clamp((x + motion.value.x) / radius),
       y: clamp(-(y + motion.value.y) / radius),
     });
   });
+
+  // Les couches que le rendu allégé ne dessine pas suivent cette image-ci. Tant qu'elle reste vide,
+  // Reanimated ne les recalcule même pas.
+  const extras = useDerivedValue(() => (light.value ? blank : frame.value));
 
   // Le dé glisse en rebondissant : vu d'en haut, il grossit quand il quitte le tapis.
   const travel = useAnimatedStyle(() => ({
@@ -169,12 +192,18 @@ export function Die({ die, size, result, x, y, throwFrom, shaking, wander, onPre
     ],
   }));
 
-  const silhouette = useAnimatedProps(() => ({ d: frame.value.silhouette }));
-  const gloss = useAnimatedProps(() => ({ d: frame.value.silhouette }));
-
   const canvas = size * (1 + BLEED * 2);
   const viewBox = `${-size * BLEED} ${-size * BLEED} ${canvas} ${canvas}`;
   const half = size / 2;
+  // En rendu allégé, l'ombre est un disque immobile : seul son calque se déplace, sans être redessiné.
+  const spread = radius * 0.6;
+  const disc = `M${half - spread} ${half}a${spread} ${spread} 0 1 0 ${spread * 2} 0a${spread} ${spread} 0 1 0 ${-spread * 2} 0Z`;
+
+  const cast = useAnimatedProps(() => ({ d: light.value ? disc : extras.value.silhouette }));
+  const base = useAnimatedProps(() => ({ d: frame.value.silhouette }));
+  // Le reflet et le bord adouci de l'ombre, absents du rendu allégé.
+  const full = useAnimatedProps(() => ({ d: extras.value.silhouette }));
+
   // Les marques sont gravées : un liseré décalé accroche l'ombre ou la lumière.
   const groove = prefersDarkText(kind.ink) ? '#000000' : '#ffffff';
   const stroke = size * model.stroke;
@@ -183,8 +212,8 @@ export function Die({ die, size, result, x, y, throwFrom, shaking, wander, onPre
     <Animated.View style={travel}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${kind.label} : ${result}${die.held ? ', gardé' : ''}`}
-        accessibilityHint="Toucher pour garder ou libérer, appui long pour retirer"
+        accessibilityLabel={t.diceScreen.die(kind.label, result, die.held)}
+        accessibilityHint={t.diceScreen.dieHint}
         accessibilityState={{ selected: die.held }}
         onPress={onPress}
         onLongPress={onLongPress}
@@ -194,9 +223,9 @@ export function Die({ die, size, result, x, y, throwFrom, shaking, wander, onPre
           <Svg width={canvas} height={canvas} viewBox={viewBox}>
             {/* Un halo plus large sous le cœur de l'ombre en adoucit le bord. */}
             <G transform={`translate(${half} ${half}) scale(1.12) translate(${-half} ${-half})`}>
-              <AnimatedPath animatedProps={silhouette} fill="#000000" fillOpacity={0.1} />
+              <AnimatedPath animatedProps={full} fill="#000000" fillOpacity={0.1} />
             </G>
-            <AnimatedPath animatedProps={silhouette} fill="#000000" fillOpacity={0.24} />
+            <AnimatedPath animatedProps={cast} fill="#000000" fillOpacity={0.24} />
           </Svg>
         </Animated.View>
         <View style={styles.layer} pointerEvents="none">
@@ -207,13 +236,20 @@ export function Die({ die, size, result, x, y, throwFrom, shaking, wander, onPre
                 <Stop offset="0.45" stopColor="#ffffff" stopOpacity={0} />
                 <Stop offset="1" stopColor="#000000" stopOpacity={0.26} />
               </RadialGradient>
+              <ClipPath id="outline">
+                <AnimatedPath animatedProps={base} />
+              </ClipPath>
             </Defs>
-            {model.shades.map((color, index) => (
-              <Shade key={index} frame={frame} index={index} color={color} blend={Math.max(1.2, size * 0.018)} />
-            ))}
-            <AnimatedPath animatedProps={gloss} fill="url(#gloss)" />
+            {/* La matière, découpée selon le contour courbe : le bord reste net même en mouvement. */}
+            <G clipPath={model.corners.length ? 'url(#outline)' : undefined}>
+              <AnimatedPath animatedProps={base} fill={model.shades[BASE_SHADE]} />
+              {model.shades.map((color, index) => (
+                <Shade key={index} frame={index % LIGHT_STEP ? extras : frame} light={light} index={index} color={color} />
+              ))}
+            </G>
+            <AnimatedPath animatedProps={full} fill="url(#gloss)" />
             <G y={size * 0.008} x={size * 0.006} opacity={0.4}>
-              <Marks frame={frame} ink={groove} tints={model.tints.map(() => groove)} stroke={stroke} />
+              <Marks frame={extras} ink={groove} tints={model.tints.map(() => groove)} stroke={stroke} />
             </G>
             <Marks frame={frame} ink={kind.ink} tints={model.tints} stroke={stroke} />
           </Svg>
@@ -228,15 +264,21 @@ export function Die({ die, size, result, x, y, throwFrom, shaking, wander, onPre
   );
 }
 
+interface ShadeProps {
+  frame: SharedValue<DieFrame>;
+  light: SharedValue<boolean>;
+  index: number;
+  color: string;
+}
+
 /**
- * Tous les polygones d'un même éclairement. Leur liseré à demi transparent déborde sur les voisins :
- * il comble les fentes et fond une teinte dans la suivante.
+ * Tous les polygones d'un même éclairement. Un liseré très fin comble les fentes entre voisins ;
+ * plus large, il débordait en dents de scie aux coins et brouillait le contour. En rendu allégé,
+ * on s'en passe (il coûte cher à tracer) : le fond placé dessous suffit à masquer les fentes.
  */
-function Shade({ frame, index, color, blend }: { frame: SharedValue<DieFrame>; index: number; color: string; blend: number }) {
-  const props = useAnimatedProps(() => ({ d: frame.value.shades[index] }));
-  return (
-    <AnimatedPath animatedProps={props} fill={color} stroke={color} strokeOpacity={0.55} strokeWidth={blend} strokeLinejoin="round" />
-  );
+function Shade({ frame, light, index, color }: ShadeProps) {
+  const props = useAnimatedProps(() => ({ d: frame.value.shades[index], strokeWidth: light.value ? 0 : 0.8 }));
+  return <AnimatedPath animatedProps={props} fill={color} stroke={color} strokeLinejoin="round" />;
 }
 
 interface MarksProps {

@@ -6,9 +6,9 @@ import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reani
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Ellipse, Rect } from 'react-native-svg';
 
-import { plural } from '../core/history';
 import { lowestWins } from '../core/options';
 import { DEFAULT_TIMER_MINUTES, type Counter, type ScoreMode } from '../core/shared';
+import { t } from '../i18n';
 import { removeCounter, useAppData } from '../state/appData';
 import { Button, IconButton } from '../ui/Button';
 import { Icon } from '../ui/Icon';
@@ -17,7 +17,7 @@ import { Screen } from '../ui/Screen';
 import { formatClock } from '../ui/TimerPanel';
 import { RADIUS, usePalette } from '../ui/theme';
 
-const MODE_BADGES: Record<ScoreMode, string> = { tap: 'Clic', manual: 'Libre', tennis: 'Raquette' };
+const MODE_BADGES: Record<ScoreMode, string> = t.modeBadges;
 
 export default function HomeScreen() {
   const p = usePalette();
@@ -32,14 +32,14 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <View style={styles.headerText}>
           <Text accessibilityRole="header" style={[styles.title, { color: p.textStrong }]}>
-            Tally
+            +1
           </Text>
           <Text style={[styles.tagline, { color: p.textMuted }]}>
-            {counters.length ? plural(counters.length, 'compteur') : 'Le score de tes équipes, sans prise de tête.'}
+            {counters.length ? t.count.counters(counters.length) : t.home.tagline}
           </Text>
         </View>
-        <Button label="Dés" icon="dice" variant="secondary" onPress={() => router.push('/dice')} />
-        <IconButton icon="gear" label="Réglages de l'app" onPress={() => router.push('/settings')} />
+        <Button label={t.common.dice} icon="dice" variant="secondary" onPress={() => router.push('/dice')} />
+        <IconButton icon="gear" label={t.home.appSettings} onPress={() => router.push('/settings')} />
       </View>
 
       <FlatList
@@ -53,7 +53,7 @@ export default function HomeScreen() {
       {counters.length > 0 && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Nouveau compteur"
+          accessibilityLabel={t.home.newCounter}
           onPress={() => setCreating(true)}
           style={({ pressed }) => [
             styles.fab,
@@ -89,11 +89,11 @@ function CounterRow({ counter, onOpen }: { counter: Counter; onOpen: () => void 
 
   const confirmDelete = (onCancel?: () => void) => {
     Alert.alert(
-      timer ? 'Supprimer le minuteur' : 'Supprimer le compteur',
-      timer ? `Supprimer le minuteur "${counter.name}" ?` : `Supprimer le compteur "${counter.name}" et toutes ses équipes ?`,
+      timer ? t.confirmDelete.timerTitle : t.confirmDelete.counterTitle,
+      timer ? t.confirmDelete.timer(counter.name) : t.confirmDelete.counter(counter.name),
       [
-        { text: 'Annuler', style: 'cancel', onPress: onCancel },
-        { text: 'Supprimer', style: 'destructive', onPress: () => removeCounter(counter.id) },
+        { text: t.common.cancel, style: 'cancel', onPress: onCancel },
+        { text: t.common.delete, style: 'destructive', onPress: () => removeCounter(counter.id) },
       ],
     );
   };
@@ -109,7 +109,7 @@ function CounterRow({ counter, onOpen }: { counter: Counter; onOpen: () => void 
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityActions={[{ name: 'delete', label: 'Supprimer' }]}
+        accessibilityActions={[{ name: 'delete', label: t.common.delete }]}
         onAccessibilityAction={event => {
           if (event.nativeEvent.actionName === 'delete') confirmDelete();
         }}
@@ -129,7 +129,7 @@ function CounterRow({ counter, onOpen }: { counter: Counter; onOpen: () => void 
             {counter.name}
           </Text>
           <Text style={[styles.badge, { color: p.textMuted, backgroundColor: p.bg1 }]}>
-            {timer ? 'Minuteur' : MODE_BADGES[counter.mode]}
+            {timer ? t.common.timer : MODE_BADGES[counter.mode]}
           </Text>
         </View>
         {counter.type === 'timer' ? (
@@ -137,7 +137,7 @@ function CounterRow({ counter, onOpen }: { counter: Counter; onOpen: () => void 
             {formatClock((counter.durationMinutes || DEFAULT_TIMER_MINUTES) * 60)}
           </Text>
         ) : !top ? (
-          <Text style={{ color: p.textMuted }}>Aucune équipe</Text>
+          <Text style={{ color: p.textMuted }}>{t.common.noTeam}</Text>
         ) : (
           <View style={styles.scores}>
             {sorted.map(team => {
@@ -167,12 +167,12 @@ function DeleteAction({ progress, name, onPress }: { progress: SharedValue<numbe
     <Animated.View style={reveal}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Supprimer ${name}`}
+        accessibilityLabel={t.home.deleteNamed(name)}
         onPress={onPress}
         style={[styles.deleteAction, { backgroundColor: p.danger }]}
       >
         <Icon name="trash" color={p.dangerContrast} />
-        <Text style={[styles.deleteText, { color: p.dangerContrast }]}>Supprimer</Text>
+        <Text style={[styles.deleteText, { color: p.dangerContrast }]}>{t.common.delete}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -188,8 +188,8 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
         <Rect x={82} y={46} width={36} height={74} rx={10} fill={p.primary} />
         <Rect x={124} y={82} width={36} height={38} rx={10} fill={p.art3} />
       </Svg>
-      <Text style={[styles.emptyTitle, { color: p.text }]}>Aucun compteur pour l'instant</Text>
-      <Button label="Créer mon premier compteur" icon="plus" onPress={onCreate} />
+      <Text style={[styles.emptyTitle, { color: p.text }]}>{t.home.empty}</Text>
+      <Button label={t.home.createFirst} icon="plus" onPress={onCreate} />
     </View>
   );
 }

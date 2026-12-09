@@ -29,4 +29,9 @@ jest.mock('expo-sensors', () => ({
   },
 }));
 
+// Les tests lisent les textes français ; english.test.tsx remplace cette langue.
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'fr', languageTag: 'fr-FR' }],
+}));
+
 require('react-native-gesture-handler/jestSetup');

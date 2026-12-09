@@ -207,7 +207,8 @@ function slerp(a: Vec, b: Vec, t: number): Vec {
  * Arrondit un dé dont toutes les faces sont à la même distance du centre : un noyau plus petit
  * « gonflé » d'une sphère de rayon `radius`. Les faces restent dans leur plan, les arêtes
  * deviennent des cylindres découpés en `segments` bandes et les coins des calottes de `rings`
- * anneaux. `faces` garde l'ordre de `facesOf`.
+ * anneaux. Les coins du cube, très visibles, sont plutôt découpés en une grille régulière de
+ * `segments` rangées. `faces` garde l'ordre de `facesOf`.
  */
 export function roundSolid(
   name: SolidName,
@@ -255,6 +256,25 @@ export function roundSolid(
     );
     const patch = (directions: Vec[]) =>
       bevels.push(polygon(directions.map(d => surface(vertex, d)), normalize(directions.reduce(add, [0, 0, 0]))));
+    if (name === 'cube') {
+      // Des morceaux de même taille, qui se raccordent aux bandes des trois arêtes. Un gros polygone
+      // central, d'une seule teinte, dessinait une étoile au milieu du coin.
+      const [a, b, c] = ordered;
+      const row = (i: number) => {
+        const left = slerp(a, b, i / segments);
+        const right = slerp(a, c, i / segments);
+        return Array.from({ length: i + 1 }, (_, j) => (i === 0 ? a : slerp(left, right, j / i)));
+      };
+      let above = row(0);
+      for (let i = 1; i <= segments; i++) {
+        const below = row(i);
+        for (let j = 0; j < i; j++) {
+          patch(j < i - 1 ? [above[j], below[j], below[j + 1], above[j + 1]] : [above[j], below[j], below[j + 1]]);
+        }
+        above = below;
+      }
+      continue;
+    }
     // Du sommet de la calotte jusqu'à son tour.
     const ring = (k: number) => rim.map(direction => slerp(axis, direction, k / rings));
     let inner = ring(1);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatPadInput, previewScore, pressKey, type PadKey } from '../core/scorePad';
+import { t } from '../i18n';
 import type { Team } from '../core/shared';
 import { Button } from './Button';
 import { haptic } from './haptics';
@@ -10,7 +11,7 @@ import { Sheet } from './Sheet';
 import { RADIUS, usePalette } from './theme';
 
 const ROWS: readonly (readonly [PadKey, string])[][] = [
-  [['7', '7'], ['8', '8'], ['9', '9'], ['erase', 'Effacer']],
+  [['7', '7'], ['8', '8'], ['9', '9'], ['erase', t.pad.erase]],
   [['4', '4'], ['5', '5'], ['6', '6'], ['+', '+']],
   [['1', '1'], ['2', '2'], ['3', '3'], ['-', '−']],
   [['clear', 'C'], ['0', '0'], ['*', '×']],
@@ -45,7 +46,7 @@ function Pad({ team, onClose, onSubmit }: ScorePadSheetProps & { team: Team }) {
     <View style={styles.pad}>
       <View style={[styles.screen, { backgroundColor: p.bg1 }]}>
         <Text style={[styles.input, { color: p.textMuted }]} numberOfLines={1}>
-          {input ? formatPadInput(input) : 'Nouveau score, ou +  −  × pour calculer'}
+          {input ? formatPadInput(input) : t.pad.placeholder}
         </Text>
         <Text testID="pad-preview" style={[styles.result, { color: p.textStrong }]} numberOfLines={1} adjustsFontSizeToFit>
           {result === team.score ? team.score : `${team.score} → ${result}`}
@@ -75,7 +76,7 @@ function Pad({ team, onClose, onSubmit }: ScorePadSheetProps & { team: Team }) {
           {index === ROWS.length - 1 && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Valider"
+              accessibilityLabel={t.pad.confirm}
               onPress={submit}
               style={({ pressed }) => [styles.key, { backgroundColor: p.primary }, pressed && styles.pressed]}
             >
@@ -84,7 +85,7 @@ function Pad({ team, onClose, onSubmit }: ScorePadSheetProps & { team: Team }) {
           )}
         </View>
       ))}
-      <Button label="Annuler" variant="ghost" onPress={onClose} />
+      <Button label={t.common.cancel} variant="ghost" onPress={onClose} />
     </View>
   );
 }

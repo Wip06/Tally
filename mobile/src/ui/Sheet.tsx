@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { RADIUS, usePalette } from './theme';
 
 interface SheetProps {
@@ -21,7 +22,7 @@ export function Sheet({ visible, title, onClose, children }: SheetProps) {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Pressable
-          accessibilityLabel="Fermer"
+          accessibilityLabel={t.common.close}
           style={[StyleSheet.absoluteFill, { backgroundColor: p.overlay }]}
           onPress={onClose}
         />

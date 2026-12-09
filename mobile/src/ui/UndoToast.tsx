@@ -2,6 +2,7 @@ import { StyleSheet, Text } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { undoLastAction } from '../state/appData';
 import { useUndo } from '../state/undo';
 import { Button } from './Button';
@@ -24,7 +25,7 @@ export function UndoToast({ counterId }: { counterId: string }) {
       <Text style={[styles.message, { color: p.text }]} numberOfLines={1}>
         {entry.message}
       </Text>
-      <Button label="Annuler" variant="secondary" onPress={undoLastAction} />
+      <Button label={t.undo.action} variant="secondary" onPress={undoLastAction} />
     </Animated.View>
   );
 }

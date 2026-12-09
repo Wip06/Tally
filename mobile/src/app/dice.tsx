@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { summarize } from '../core/dice/kinds';
+import { t } from '../i18n';
 import {
   clearDice,
   getDice,
@@ -97,15 +98,15 @@ export default function DiceScreen() {
   };
 
   const hint = !dice.length
-    ? 'Choisis au moins un dé ci-dessous'
+    ? t.diceScreen.pickOne
     : shaking
-      ? 'Arrête de secouer pour voir le résultat'
-      : `${shakeToRoll && canShake ? 'Secoue le téléphone' : 'Maintiens « Lancer »'} · Touche un dé pour le garder`;
+      ? t.diceScreen.stopShaking
+      : `${shakeToRoll && canShake ? t.diceScreen.shake : t.diceScreen.hold} · ${t.diceScreen.keep}`;
 
   return (
     <Screen>
       <KeepAwake />
-      <Header title="Dés" actions={dice.length > 0 && <IconButton icon="trash" label="Retirer tous les dés" onPress={clearDice} />} />
+      <Header title={t.common.dice} actions={dice.length > 0 && <IconButton icon="trash" label={t.diceScreen.clear} onPress={clearDice} />} />
 
       <View style={styles.result} accessibilityLiveRegion="polite">
         <Text testID="dice-total" style={[styles.total, { color: p.textStrong }]} numberOfLines={1} adjustsFontSizeToFit>
@@ -147,6 +148,7 @@ export default function DiceScreen() {
                 x={x}
                 y={y}
                 throwFrom={height * 0.75}
+                busy={dice.length > 1}
                 shaking={shaking && !die.held}
                 wander={wander}
                 result={parts[index]}
@@ -165,7 +167,7 @@ export default function DiceScreen() {
       </View>
 
       <Text style={[styles.history, { color: p.textMuted }]} numberOfLines={1}>
-        {history.length > 1 ? `Avant : ${history.slice(rolling ? 0 : 1).join('  ·  ')}` : ' '}
+        {history.length > 1 ? t.diceScreen.before(history.slice(rolling ? 0 : 1).join('  ·  ')) : ' '}
       </Text>
       {hints && <Text style={[styles.hint, { color: p.textMuted }]}>{hint}</Text>}
 
@@ -173,7 +175,7 @@ export default function DiceScreen() {
 
       {/* Un toucher lance ; maintenu, les dés roulent jusqu'à ce qu'on relâche. */}
       <Button
-        label={dice.some(die => die.held) ? 'Relancer les autres' : 'Lancer'}
+        label={dice.some(die => die.held) ? t.diceScreen.rerollOthers : t.diceScreen.roll}
         onPress={roll}
         onLongPress={start}
         onPressOut={stop}

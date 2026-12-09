@@ -1,18 +1,31 @@
 {
   "expo": {
-    "name": "Tally",
-    "slug": "tally",
+    "name": "Plus1",
+    "slug": "plus1",
     "version": "1.0.0",
-    "scheme": "tally",
+    "scheme": "plus1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.wip06.plus1",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDisplayName": "+1",
+        "ExpoLocalization_supportsRTL": false,
+        "CFBundleLocalizations": [
+          "en",
+          "fr"
+        ]
+      }
     },
     "android": {
+      "package": "com.wip06.plus1",
       "adaptiveIcon": {
-        "backgroundColor": "#f4f6fa",
+        "backgroundColor": "#2643b2",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -22,7 +35,40 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "expo-sqlite"
-    ]
+      "expo-sqlite",
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "+1 uses motion so that shaking your phone rolls the dice."
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "fr"
+          ],
+          "supportsRTL": false
+        }
+      ],
+      [
+        "./plugins/withAndroidLabel",
+        {
+          "label": "+1"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "supportsRTL": false,
+      "eas": {
+        "projectId": "a5e68f47-27e1-4be3-a386-ab7e348f0072"
+      }
+    }
   }
 }

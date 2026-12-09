@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { Backdrop } from './Backdrop';
 import { IconButton } from './Button';
 import { usePalette } from './theme';
@@ -30,7 +31,7 @@ export function Header({ title, actions }: { title: string; actions?: ReactNode 
   const p = usePalette();
   return (
     <View style={styles.header}>
-      <IconButton icon="back" label="Retour" onPress={goBack} />
+      <IconButton icon="back" label={t.common.back} onPress={goBack} />
       <Text accessibilityRole="header" style={[styles.title, { color: p.textStrong }]} numberOfLines={1}>
         {title}
       </Text>

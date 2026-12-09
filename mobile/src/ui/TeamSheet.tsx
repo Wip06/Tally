@@ -1,4 +1,5 @@
 import { TEAM_NAME_MAX_LENGTH, type Team } from '../core/shared';
+import { t } from '../i18n';
 import { renameTeam, setTeamColor } from '../state/appData';
 import { Button } from './Button';
 import { ColorPicker } from './ColorPicker';
@@ -15,20 +16,20 @@ interface TeamSheetProps {
 
 export function TeamSheet({ counterId, team, onClose }: TeamSheetProps) {
   return (
-    <Sheet visible={team !== null} title="Équipe" onClose={onClose}>
+    <Sheet visible={team !== null} title={t.common.team} onClose={onClose}>
       {team && (
         <>
           <Field
-            label="Nom"
+            label={t.common.name}
             value={team.name}
             maxLength={TEAM_NAME_MAX_LENGTH}
             returnKeyType="done"
             onChangeText={name => renameTeam(counterId, team.id, name)}
           />
-          <FieldLabel>Couleur</FieldLabel>
+          <FieldLabel>{t.team.color}</FieldLabel>
           <ColorPicker value={team.color} onPick={color => setTeamColor(counterId, team.id, color)} />
-          <Button label="Terminé" onPress={onClose} />
-          <Button label="Supprimer l'équipe" icon="trash" variant="ghost" onPress={() => confirmRemoveTeam(counterId, team, onClose)} />
+          <Button label={t.common.done} onPress={onClose} />
+          <Button label={t.confirmDelete.teamTitle} icon="trash" variant="ghost" onPress={() => confirmRemoveTeam(counterId, team, onClose)} />
         </>
       )}
     </Sheet>

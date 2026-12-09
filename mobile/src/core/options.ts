@@ -2,6 +2,7 @@
  * Options de partie propres à l'application. Elles sont rangées sur les compteurs et les parties :
  * le site les conserve (sauvegarde comprise) mais ne les interprète pas.
  */
+import { t } from '../i18n';
 import { hasReachedTarget, targetScoreOf, type Counter, type HistoryEntry, type Team } from './shared';
 
 export interface GameOptions {
@@ -36,9 +37,9 @@ export function isWinner(counter: Counter, team: Team): boolean {
 
 /** Annonce quand `team` vient d'atteindre l'objectif (ou la limite). */
 export function targetMessage(counter: Counter, team: Team): string {
-  if (!lowestWins(counter)) return `${team.name} atteint l'objectif !`;
-  const winners = counter.teams.filter(t => isWinner(counter, t)).map(t => t.name);
-  return `${team.name} atteint la limite : ${winners.join(' et ')} ${winners.length > 1 ? 'gagnent' : 'gagne'} !`;
+  if (!lowestWins(counter)) return t.target.reached(team.name);
+  const winners = counter.teams.filter(other => isWinner(counter, other)).map(other => other.name);
+  return t.target.limit(team.name, winners);
 }
 
 /** Corrige une partie archivée par la logique du site, qui désigne toujours le plus grand score. */

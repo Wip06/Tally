@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { boardLayout } from '../core/board';
 import { isWinner, stepOf } from '../core/options';
 import { otherTeamsMax, type Counter, type Team } from '../core/shared';
+import { t } from '../i18n';
 import { usePrefs } from '../state/prefs';
 import { TeamZone } from './TeamZone';
 import { usePalette } from './theme';
@@ -25,7 +26,7 @@ export function TeamBoard({ counter, leaderId, onPress, onMinus, onEdit, onServe
   if (!counter.teams.length) {
     return (
       <View style={styles.empty}>
-        <Text style={[styles.emptyText, { color: p.textMuted }]}>Aucune équipe. Ajoute-en une pour commencer !</Text>
+        <Text style={[styles.emptyText, { color: p.textMuted }]}>{t.game.emptyBoard}</Text>
       </View>
     );
   }

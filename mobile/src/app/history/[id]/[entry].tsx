@@ -5,14 +5,12 @@ import {
   formatDuration,
   formatLongDate,
   formatTime,
-  gamesLabel,
   MODE_LABELS,
-  plural,
-  rankLabel,
   rankScores,
   verdict,
 } from '../../../core/history';
 import { prefersDarkText } from '../../../core/shared';
+import { t } from '../../../i18n';
 import { useAppData } from '../../../state/appData';
 import { Header, Screen } from '../../../ui/Screen';
 import { RADIUS, usePalette } from '../../../ui/theme';
@@ -26,7 +24,7 @@ export default function HistoryEntryScreen() {
   if (!entry) {
     return (
       <Screen>
-        <Header title="Partie introuvable" />
+        <Header title={t.history.missing} />
       </Screen>
     );
   }
@@ -36,7 +34,7 @@ export default function HistoryEntryScreen() {
     formatTime(entry.date),
     entry.startedAt ? formatDuration(entry.startedAt, entry.date) : null,
     entry.mode ? MODE_LABELS[entry.mode] : null,
-    entry.targetScore ? `Objectif ${entry.targetScore}` : null,
+    entry.targetScore ? t.history.target(entry.targetScore) : null,
   ].filter(Boolean);
 
   return (
@@ -57,7 +55,7 @@ export default function HistoryEntryScreen() {
                   ]}
                 >
                   <View style={styles.cardHead}>
-                    <Text style={[styles.rank, { color: p.textMuted, backgroundColor: p.bg1 }]}>{rankLabel(s.rank)}</Text>
+                    <Text style={[styles.rank, { color: p.textMuted, backgroundColor: p.bg1 }]}>{t.history.rank(s.rank)}</Text>
                     <Text style={[styles.name, { color: p.text }]} numberOfLines={1}>
                       {s.name}
                     </Text>
@@ -67,8 +65,8 @@ export default function HistoryEntryScreen() {
                   </View>
                   {entry.mode === 'tennis' && (
                     <Text style={[styles.detail, { color: p.textMuted }]}>
-                      {plural(s.score, 'set')}
-                      {s.games ? ` · ${gamesLabel(s.games)}` : ''}
+                      {t.count.sets(s.score)}
+                      {s.games ? ` · ${t.count.games(s.games)}` : ''}
                     </Text>
                   )}
                 </View>

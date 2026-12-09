@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { formatShortDate, plural, rankScores, standings } from '../../../core/history';
+import { formatShortDate, rankScores, standings } from '../../../core/history';
 import type { HistoryEntry } from '../../../core/shared';
+import { t } from '../../../i18n';
 import { useAppData } from '../../../state/appData';
 import { Icon } from '../../../ui/Icon';
 import { Header, Screen } from '../../../ui/Screen';
@@ -15,7 +16,7 @@ export default function HistoryScreen() {
 
   return (
     <Screen>
-      <Header title="Historique des parties" />
+      <Header title={t.game.history} />
       <FlatList
         data={history}
         keyExtractor={(entry, index) => `${entry.date}-${index}`}
@@ -23,13 +24,13 @@ export default function HistoryScreen() {
         ListHeaderComponent={history.length ? <Palmares history={history} /> : undefined}
         ListEmptyComponent={
           <Text style={[styles.empty, { color: p.textMuted }]}>
-            Aucune partie terminée pour l'instant. Termine une partie et réinitialise les scores pour l'enregistrer ici.
+            {t.history.empty}
           </Text>
         }
         renderItem={({ item, index }) => (
           <Pressable
             accessibilityRole="button"
-            accessibilityHint="Voir le détail de la partie"
+            accessibilityHint={t.history.detailHint}
             onPress={() => router.push({ pathname: '/history/[id]/[entry]', params: { id, entry: String(index) } })}
             style={({ pressed }) => [styles.row, { backgroundColor: p.surface }, pressed && styles.pressed]}
           >
@@ -60,13 +61,13 @@ function Palmares({ history }: { history: readonly HistoryEntry[] }) {
   return (
     <View style={[styles.palmares, { borderColor: p.border, backgroundColor: p.surface }]}>
       <Text accessibilityRole="header" style={[styles.palmaresTitle, { color: p.textStrong }]}>
-        Palmarès · {plural(history.length, 'partie')}
+        {t.history.standings(history.length)}
       </Text>
       {standings(history).map(team => (
         <View
           key={team.name}
           accessible
-          accessibilityLabel={`${team.name} : ${plural(team.wins, 'victoire')} sur ${plural(team.played, 'partie')}`}
+          accessibilityLabel={t.history.standing(team.name, team.wins, team.played)}
           style={styles.standing}
         >
           <View style={[styles.dot, { backgroundColor: team.color }]} />

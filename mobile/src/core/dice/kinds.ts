@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { SolidName } from './geometry';
 
 export interface Side {
@@ -37,16 +38,16 @@ const symbols = (...names: string[]): Side[] => names.map(name => ({ name, text:
 
 // Les faces opposées sont la i-ème et la i-ème en partant de la fin (voir resultFaces).
 export const DIE_KINDS = [
-  { id: 'd6', label: 'd6', description: 'Dé classique', solid: 'cube', body: IVORY, ink: DARK_INK, sides: numbered(6, n => ({ name: String(n), pips: n, value: n })) },
-  { id: 'd4', label: 'd4', description: 'Dé à 4 faces', solid: 'tetrahedron', body: '#c4253f', ink: GOLD_INK, sides: numbered(4) },
-  { id: 'd8', label: 'd8', description: 'Dé à 8 faces', solid: 'octahedron', body: '#e07b12', ink: LIGHT_INK, sides: numbered(8) },
-  { id: 'd10', label: 'd10', description: 'Dé à 10 faces', solid: 'trapezohedron', body: '#0c8f63', ink: LIGHT_INK, sides: numbered(10) },
-  { id: 'd12', label: 'd12', description: 'Dé à 12 faces', solid: 'dodecahedron', body: '#2158c4', ink: LIGHT_INK, sides: numbered(12) },
-  { id: 'd20', label: 'd20', description: 'Dé à 20 faces', solid: 'icosahedron', body: '#7234b8', ink: GOLD_INK, sides: numbered(20) },
+  { id: 'd6', label: 'd6', description: t.dice.d6, solid: 'cube', body: IVORY, ink: DARK_INK, sides: numbered(6, n => ({ name: String(n), pips: n, value: n })) },
+  { id: 'd4', label: 'd4', description: t.dice.d4, solid: 'tetrahedron', body: '#c4253f', ink: GOLD_INK, sides: numbered(4) },
+  { id: 'd8', label: 'd8', description: t.dice.d8, solid: 'octahedron', body: '#e07b12', ink: LIGHT_INK, sides: numbered(8) },
+  { id: 'd10', label: 'd10', description: t.dice.d10, solid: 'trapezohedron', body: '#0c8f63', ink: LIGHT_INK, sides: numbered(10) },
+  { id: 'd12', label: 'd12', description: t.dice.d12, solid: 'dodecahedron', body: '#2158c4', ink: LIGHT_INK, sides: numbered(12) },
+  { id: 'd20', label: 'd20', description: t.dice.d20, solid: 'icosahedron', body: '#7234b8', ink: GOLD_INK, sides: numbered(20) },
   {
     id: 'd100',
     label: 'd%',
-    description: 'Dizaines, de 00 à 90',
+    description: t.dice.d100,
     solid: 'trapezohedron',
     body: '#0b7f8f',
     ink: LIGHT_INK,
@@ -55,20 +56,20 @@ export const DIE_KINDS = [
       return { name: tens, text: tens, value: (n - 1) * 10 };
     }),
   },
-  { id: 'd3', label: 'd3', description: 'Dé à 3 valeurs', solid: 'cube', body: '#d1366f', ink: LIGHT_INK, sides: [1, 2, 3, 3, 2, 1].map(n => ({ name: String(n), text: String(n), value: n })) },
+  { id: 'd3', label: 'd3', description: t.dice.d3, solid: 'cube', body: '#d1366f', ink: LIGHT_INK, sides: [1, 2, 3, 3, 2, 1].map(n => ({ name: String(n), text: String(n), value: n })) },
   {
     id: 'coin',
-    label: 'Pièce',
-    description: 'Pile ou face',
+    label: t.dice.coinLabel,
+    description: t.dice.coin,
     solid: 'coin',
     body: '#dba520',
     ink: '#5a3d05',
-    sides: [{ name: 'Pile', text: 'P' }, { name: 'Face', text: 'F' }],
+    sides: [t.dice.tails, t.dice.heads].map(({ name, mark }) => ({ name, text: mark })),
   },
   {
     id: 'fudge',
     label: '+/−',
-    description: 'Plus, rien ou moins',
+    description: t.dice.fudge,
     solid: 'cube',
     body: '#47617f',
     ink: LIGHT_INK,
@@ -81,23 +82,19 @@ export const DIE_KINDS = [
       { name: '−1', text: '−', value: -1 },
     ],
   },
-  { id: 'poker', label: 'Poker', description: '9, 10, J, Q, K, A', solid: 'cube', body: '#a3182c', ink: LIGHT_INK, sides: symbols('9', '10', 'J', 'Q', 'K', 'A') },
-  { id: 'yesno', label: 'Oui/Non', description: 'Pour trancher', solid: 'cube', body: '#424a7a', ink: GOLD_INK, sides: symbols('OUI', 'OUI', 'OUI', 'NON', 'NON', 'NON') },
+  { id: 'poker', label: 'Poker', description: t.dice.poker, solid: 'cube', body: '#a3182c', ink: LIGHT_INK, sides: symbols('9', '10', 'J', 'Q', 'K', 'A') },
+  { id: 'yesno', label: t.dice.yesNoLabel, description: t.dice.yesNo, solid: 'cube', body: '#424a7a', ink: GOLD_INK, sides: symbols(t.dice.yes, t.dice.yes, t.dice.yes, t.dice.no, t.dice.no, t.dice.no) },
   {
     id: 'color',
-    label: 'Couleurs',
-    description: 'Dé de couleurs',
+    label: t.dice.colorsLabel,
+    description: t.dice.colors,
     solid: 'cube',
     body: IVORY,
     ink: DARK_INK,
-    sides: [
-      { name: 'Rouge', color: '#e03131' },
-      { name: 'Orange', color: '#f76707' },
-      { name: 'Jaune', color: '#fab005' },
-      { name: 'Vert', color: '#2f9e44' },
-      { name: 'Bleu', color: '#1971c2' },
-      { name: 'Violet', color: '#9c36b5' },
-    ],
+    sides: ['#e03131', '#f76707', '#fab005', '#2f9e44', '#1971c2', '#9c36b5'].map((color, i) => ({
+      name: t.dice.colorNames[i],
+      color,
+    })),
   },
 ] as const satisfies readonly DieKind[];
 

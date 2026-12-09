@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { MODE_LABELS } from '../core/history';
 import { lowestWins, stepOf, STEPS } from '../core/options';
 import { SCORE_MODES, type Counter } from '../core/shared';
+import { t } from '../i18n';
 import { renameCounter, setLowestWins, setScoreMode, setStep, setTargetScore, setTimerDuration } from '../state/appData';
 import { Button } from './Button';
 import { Field, FieldLabel } from './Field';
@@ -44,9 +45,9 @@ function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onD
   };
 
   return (
-    <Sheet visible title={timer ? 'Réglages du minuteur' : 'Réglages du compteur'} onClose={close}>
+    <Sheet visible title={timer ? t.counterSettings.timerTitle : t.counterSettings.counterTitle} onClose={close}>
       <Field
-        label="Nom"
+        label={t.common.name}
         value={counter.name}
         maxLength={60}
         returnKeyType="done"
@@ -54,7 +55,7 @@ function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onD
       />
       {timer && (
         <Field
-          label="Durée (minutes)"
+          label={t.common.durationMinutes}
           value={minutes}
           placeholder="5"
           keyboardType="number-pad"
@@ -63,36 +64,36 @@ function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onD
         />
       )}
       <View>
-        <FieldLabel>{timer ? 'Mode de score des équipes' : 'Mode de score'}</FieldLabel>
+        <FieldLabel>{timer ? t.counterSettings.teamMode : t.counterSettings.mode}</FieldLabel>
         <Segmented options={MODE_OPTIONS} value={counter.mode} onChange={mode => setScoreMode(counter.id, mode)} />
       </View>
       {counter.mode === 'tap' && (
         <View>
-          <FieldLabel>Points par toucher</FieldLabel>
+          <FieldLabel>{t.counterSettings.step}</FieldLabel>
           <Segmented options={STEP_OPTIONS} value={String(stepOf(counter))} onChange={step => setStep(counter.id, Number(step))} />
         </View>
       )}
       {!timer && counter.mode !== 'tennis' && (
         <SwitchRow
-          label="Le plus petit score gagne"
-          hint="Pour les jeux où il faut marquer le moins possible."
+          label={t.counterSettings.lowestWins}
+          hint={t.counterSettings.lowestWinsHint}
           value={lowestWins(counter)}
           onChange={value => setLowestWins(counter.id, value)}
         />
       )}
       {!timer && (
         <Field
-          label={lowestWins(counter) ? 'Score limite (fin de partie)' : 'Objectif de score'}
+          label={lowestWins(counter) ? t.counterSettings.limit : t.counterSettings.target}
           value={target}
-          placeholder="Aucun"
+          placeholder={t.counterSettings.none}
           keyboardType="number-pad"
           maxLength={6}
           onChangeText={setTarget}
         />
       )}
-      <Button label="Terminé" onPress={close} />
+      <Button label={t.common.done} onPress={close} />
       <Button
-        label="Dupliquer"
+        label={t.counterSettings.duplicate}
         icon="copy"
         variant="secondary"
         onPress={() => {
@@ -101,14 +102,14 @@ function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onD
         }}
       />
       <Button
-        label="Réglages de l'app…"
+        label={t.counterSettings.appSettings}
         variant="secondary"
         onPress={() => {
           commit();
           onOpenAppSettings();
         }}
       />
-      <Button label={timer ? 'Supprimer le minuteur' : 'Supprimer le compteur'} icon="trash" variant="ghost" onPress={onDelete} />
+      <Button label={timer ? t.confirmDelete.timerTitle : t.confirmDelete.counterTitle} icon="trash" variant="ghost" onPress={onDelete} />
     </Sheet>
   );
 }

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
+import { t } from '../i18n';
 import type { TimerCounter } from '../core/shared';
 import { loadCountdown, toggleCountdown, useCountdown } from '../state/countdown';
 import { Button } from './Button';
@@ -46,7 +47,7 @@ export function TimerPanel({ counter, compact }: { counter: TimerCounter; compac
     <View style={[styles.panel, compact ? styles.compact : styles.full]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${running ? 'Mettre en pause' : 'Démarrer'}, ${formatClock(remaining)} restantes`}
+        accessibilityLabel={(running ? t.timer.pauseLabel : t.timer.startLabel)(formatClock(remaining))}
         onPress={toggleCountdown}
         style={{ width: size, height: size }}
       >
@@ -70,8 +71,8 @@ export function TimerPanel({ counter, compact }: { counter: TimerCounter; compac
         </View>
       </Pressable>
       <View style={compact ? styles.controlsColumn : styles.controlsRow}>
-        <Button label={running ? 'Pause' : 'Démarrer'} onPress={toggleCountdown} style={styles.toggle} />
-        <Button label="Réinitialiser" icon="reset" variant="ghost" onPress={() => loadCountdown(counter)} />
+        <Button label={running ? t.timer.pause : t.timer.start} onPress={toggleCountdown} style={styles.toggle} />
+        <Button label={t.common.reset} icon="reset" variant="ghost" onPress={() => loadCountdown(counter)} />
       </View>
     </View>
   );

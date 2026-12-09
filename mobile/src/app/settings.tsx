@@ -5,8 +5,9 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import { PALETTES } from '../core/palettes';
-import { plural } from '../core/history';
+import { backupError, themeText } from '../core/localized';
 import { createBackup, getTheme, parseBackup, THEMES, type Theme } from '../core/shared';
+import { t } from '../i18n';
 import { restoreBackup, setTheme, useAppData } from '../state/appData';
 import { setPref, usePrefs, type Prefs } from '../state/prefs';
 import { Button } from '../ui/Button';
@@ -17,13 +18,13 @@ import { SwitchRow } from '../ui/SwitchRow';
 import { RADIUS, usePalette } from '../ui/theme';
 
 const PREFERENCES: readonly { key: keyof Prefs; label: string; hint?: string }[] = [
-  { key: 'haptics', label: 'Vibrations' },
-  { key: 'keepAwake', label: 'Écran toujours allumé', hint: 'Pendant une partie et aux dés.' },
-  { key: 'shakeToRoll', label: 'Secouer pour lancer les dés' },
-  { key: 'faceToFace', label: 'Face à face', hint: "À deux équipes, la zone du haut est tournée vers l'adversaire." },
-  { key: 'confetti', label: 'Confettis' },
-  { key: 'backdrop', label: 'Décor de fond', hint: 'Le motif du thème derrière les écrans.' },
-  { key: 'hints', label: "Aide à l'écran", hint: 'Le rappel des gestes sous le tableau.' },
+  { key: 'haptics', label: t.settings.haptics },
+  { key: 'keepAwake', label: t.settings.keepAwake, hint: t.settings.keepAwakeHint },
+  { key: 'shakeToRoll', label: t.settings.shakeToRoll },
+  { key: 'faceToFace', label: t.settings.faceToFace, hint: t.settings.faceToFaceHint },
+  { key: 'confetti', label: t.settings.confetti },
+  { key: 'backdrop', label: t.settings.backdrop, hint: t.settings.backdropHint },
+  { key: 'hints', label: t.settings.hints, hint: t.settings.hintsHint },
 ];
 
 export default function SettingsScreen() {
@@ -33,16 +34,16 @@ export default function SettingsScreen() {
     <Screen edges={Platform.OS === 'ios' ? ['bottom', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={[styles.title, { color: p.textStrong }]}>
-          Réglages
+          {t.settings.title}
         </Text>
-        <Button label="Fermer" variant="ghost" onPress={goBack} />
+        <Button label={t.common.close} variant="ghost" onPress={goBack} />
       </View>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ThemeSection />
           <PreferencesSection />
           <BackupSection />
-          <Text style={[styles.version, { color: p.textMuted }]}>Version {Constants.expoConfig?.version}</Text>
+          <Text style={[styles.version, { color: p.textMuted }]}>{t.settings.version(Constants.expoConfig?.version ?? '')}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
@@ -52,11 +53,12 @@ export default function SettingsScreen() {
 function ThemeSection() {
   const p = usePalette();
   const { themeId } = useAppData();
+  const current = themeText(getTheme(themeId));
   return (
     <View style={styles.section}>
-      <Text style={[styles.sectionTitle, { color: p.textStrong }]}>Thème</Text>
+      <Text style={[styles.sectionTitle, { color: p.textStrong }]}>{t.settings.theme}</Text>
       <Text style={[styles.hint, { color: p.textMuted }]}>
-        S'applique tout de suite à toute l'application, et reste enregistré sur cet appareil.
+        {t.settings.themeHint}
       </Text>
       <View style={styles.grid}>
         {THEMES.map(theme => (
@@ -64,7 +66,7 @@ function ThemeSection() {
         ))}
       </View>
       <Text style={[styles.mood, { color: p.textMuted }]}>
-        {getTheme(themeId).name} : {getTheme(themeId).mood}
+        {t.settings.themeMood(current.name, current.mood)}
       </Text>
     </View>
   );
@@ -74,12 +76,13 @@ function ThemeSection() {
 function ThemeOption({ theme, selected }: { theme: Theme; selected: boolean }) {
   const p = usePalette();
   const preview = PALETTES[theme.id];
+  const { name, mood } = themeText(theme);
   return (
     <View style={styles.cell}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        accessibilityHint={theme.mood}
+        accessibilityHint={mood}
         onPress={() => setTheme(theme.id)}
         style={[styles.option, { backgroundColor: p.surface, borderColor: selected ? p.primary : 'transparent' }]}
       >
@@ -94,7 +97,7 @@ function ThemeOption({ theme, selected }: { theme: Theme; selected: boolean }) {
         </View>
         <View style={styles.optionName}>
           <Text style={[styles.optionNameText, { color: p.textStrong }]} numberOfLines={1}>
-            {theme.name}
+            {name}
           </Text>
           {selected && <Icon name="check" size={14} color={p.primary} />}
         </View>
@@ -108,7 +111,7 @@ function PreferencesSection() {
   const prefs = usePrefs();
   return (
     <View style={[styles.section, styles.separated, { borderTopColor: p.border }]}>
-      <Text style={[styles.sectionTitle, { color: p.textStrong }]}>Préférences</Text>
+      <Text style={[styles.sectionTitle, { color: p.textStrong }]}>{t.settings.preferences}</Text>
       {PREFERENCES.map(({ key, label, hint }) => (
         <SwitchRow key={key} label={label} hint={hint} value={prefs[key]} onChange={value => setPref(key, value)} />
       ))}
@@ -127,57 +130,56 @@ function BackupSection() {
     try {
       await Clipboard.setStringAsync(createBackup(counters, themeId));
       setStatus({
-        message: `Sauvegarde copiée (${plural(counters.length, 'compteur')}). Colle-la dans « Restaurer » sur l'autre app, ou dans tes notes pour la garder.`,
+        message: t.backup.copied(counters.length),
         error: false,
       });
     } catch {
-      setStatus({ message: 'Copie impossible. Utilise « Partager » à la place.', error: true });
+      setStatus({ message: t.backup.copyFailed, error: true });
     }
   };
 
   const share = () => {
     Share.share({ message: createBackup(counters, themeId) }).catch(() =>
-      setStatus({ message: 'Partage impossible.', error: true }),
+      setStatus({ message: t.backup.shareFailed, error: true }),
     );
   };
 
   const apply = () => {
     const parsed = parseBackup(input);
     if (!parsed.ok) {
-      setStatus({ message: parsed.error, error: true });
+      setStatus({ message: backupError(parsed.error), error: true });
       return;
     }
     const replace = () => {
       const count = restoreBackup(parsed.counters, parsed.theme);
       // Les écrans ouverts peuvent porter sur des compteurs disparus : retour à l'accueil.
       router.dismissTo('/');
-      Alert.alert('Sauvegarde restaurée', `${plural(count, 'compteur')}, historique compris.`);
+      Alert.alert(t.backup.restoredTitle, t.backup.restored(count));
     };
     if (!counters.length) {
       replace();
       return;
     }
     Alert.alert(
-      'Restaurer la sauvegarde',
-      `Remplacer tes ${plural(counters.length, 'compteur')} actuels par les ${parsed.counters.length} de la sauvegarde ?`,
+      t.backup.replaceTitle,
+      t.backup.replace(counters.length, parsed.counters.length),
       [
-        { text: 'Annuler', style: 'cancel' },
-        { text: 'Remplacer', style: 'destructive', onPress: replace },
+        { text: t.common.cancel, style: 'cancel' },
+        { text: t.backup.replaceAction, style: 'destructive', onPress: replace },
       ],
     );
   };
 
   return (
     <View style={[styles.section, styles.separated, { borderTopColor: p.border }]}>
-      <Text style={[styles.sectionTitle, { color: p.textStrong }]}>Sauvegarde</Text>
+      <Text style={[styles.sectionTitle, { color: p.textStrong }]}>{t.backup.title}</Text>
       <Text style={[styles.hint, { color: p.textMuted }]}>
-        Tes compteurs et ton historique ne sont enregistrés que sur cet appareil. La sauvegarde est la même que celle du
-        site : copie-la depuis l'un pour la restaurer dans l'autre.
+        {t.backup.explanation}
       </Text>
-      <Button label="Copier une sauvegarde" variant="secondary" onPress={() => void copy()} />
-      <Button label="Partager…" variant="ghost" onPress={share} />
+      <Button label={t.backup.copy} variant="secondary" onPress={() => void copy()} />
+      <Button label={t.backup.share} variant="ghost" onPress={share} />
       <Button
-        label="Restaurer une sauvegarde…"
+        label={t.backup.restoreOpen}
         variant="ghost"
         onPress={() => {
           setRestoring(value => !value);
@@ -187,7 +189,7 @@ function BackupSection() {
       {restoring && (
         <>
           <Field
-            label="Colle ta sauvegarde ici"
+            label={t.backup.field}
             value={input}
             onChangeText={setInput}
             multiline
@@ -196,11 +198,11 @@ function BackupSection() {
             style={styles.backupText}
           />
           <Button
-            label="Coller depuis le presse-papiers"
+            label={t.backup.paste}
             variant="secondary"
             onPress={() => void Clipboard.getStringAsync().then(setInput)}
           />
-          <Button label="Restaurer" onPress={apply} />
+          <Button label={t.backup.restore} onPress={apply} />
         </>
       )}
       {status && (

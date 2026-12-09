@@ -32,6 +32,7 @@ import {
   uid,
 } from '../core/shared';
 import { applyLowestWins, lowestWins, stepOf, type GameOptions } from '../core/options';
+import { t } from '../i18n';
 import { loadCountdown, getCountdown, releaseCountdown } from './countdown';
 import { dismissUndo, pushUndo, takeUndo } from './undo';
 
@@ -91,9 +92,19 @@ export function useAppData(): AppData {
 // ---------- Compteurs ----------
 
 export function createItem(type: CounterType, name: string, minutes: string): string {
-  const item = type === 'timer' ? createTimer(name, parseInt(minutes.trim(), 10)) : createCounter(name);
+  // Le code partagé nomme en français : on donne les noms par défaut dans la langue de l'app.
+  if (type === 'timer') {
+    const timer = createTimer(name.trim() || t.common.timer, parseInt(minutes.trim(), 10));
+    publish();
+    return timer.id;
+  }
+  const counter = createCounter(name.trim() || t.defaults.counter);
+  const [us, them] = counter.teams;
+  us.name = t.defaults.us;
+  them.name = t.defaults.them;
+  saveState();
   publish();
-  return item.id;
+  return counter.id;
 }
 
 export function removeCounter(counterId: string): void {
@@ -167,7 +178,7 @@ export function duplicateCounter(counterId: string): string | null {
   if (!source) return null;
   const copy = JSON.parse(JSON.stringify(source)) as Counter;
   copy.id = uid('c');
-  copy.name = `${source.name} (copie)`;
+  copy.name = t.defaults.copyOf(source.name);
   copy.teams = copy.teams.map(team => ({ ...team, id: uid('t') }));
   copy.history = undefined;
   copy.servingTeamId = null;
@@ -191,6 +202,8 @@ export function addTeam(counterId: string): void {
   update(counterId, counter => {
     dismissUndo();
     addTeamData(counter);
+    counter.teams[counter.teams.length - 1].name = t.defaults.team(counter.teams.length);
+    saveState();
   });
 }
 
@@ -244,11 +257,11 @@ export function scorePoint(counterId: string, teamId: string): boolean {
     if (counter.mode === 'manual') return;
     const previous = team.score;
     if (counter.mode === 'tennis') {
-      pushUndo(counter, `Point pour ${team.name}`);
+      pushUndo(counter, t.undo.point(team.name));
       scoreTennisPoint(counter, team);
     } else {
       const step = stepOf(counter);
-      pushUndo(counter, `+${step} pour ${team.name}`);
+      pushUndo(counter, t.undo.added(step, team.name));
       team.score += step;
     }
     commitScoreChange(counter);
@@ -262,11 +275,11 @@ export function removePoint(counterId: string, teamId: string): void {
     if (counter.mode === 'manual') return;
     if (counter.mode === 'tennis') {
       if (team.points === 0) return;
-      pushUndo(counter, `-1 point pour ${team.name}`);
+      pushUndo(counter, t.undo.removedPoint(team.name));
       team.points -= 1;
     } else {
       const step = stepOf(counter);
-      pushUndo(counter, `-${step} pour ${team.name}`);
+      pushUndo(counter, t.undo.removed(step, team.name));
       team.score -= step;
     }
     commitScoreChange(counter);
@@ -279,7 +292,7 @@ export function setScore(counterId: string, teamId: string, score: number): bool
   updateTeam(counterId, teamId, (counter, team) => {
     const previous = team.score;
     if (score === previous) return;
-    pushUndo(counter, `Score de ${team.name} modifié`);
+    pushUndo(counter, t.undo.edited(team.name));
     team.score = score;
     commitScoreChange(counter);
     reached = crossedTarget(counter, team, previous);
@@ -291,7 +304,7 @@ export function setScore(counterId: string, teamId: string, score: number): bool
 export function resetMatch(counterId: string): void {
   update(counterId, counter => {
     // L'instantané est pris avant l'ajout à l'historique : « Annuler » retire aussi la partie enregistrée.
-    pushUndo(counter, 'Scores réinitialisés');
+    pushUndo(counter, t.undo.reset);
     if (counter.type === 'score') {
       const previous = counter.history?.[0];
       logMatchToHistory(counter);
