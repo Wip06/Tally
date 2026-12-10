@@ -3,6 +3,12 @@
     "name": "Plus1",
     "slug": "plus1",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a5e68f47-27e1-4be3-a386-ab7e348f0072"
+    },
     "scheme": "plus1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

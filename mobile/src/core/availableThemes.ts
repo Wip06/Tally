@@ -8,11 +8,11 @@
 import { THEMES, THEME_IDS, type Theme, type ThemeId } from './shared';
 
 /**
- * Mettre à `true` pour ne proposer que les thèmes gratuits (version publiée).
- * Passé à `false` temporairement pour essayer tous les thèmes ; les tests qui vérifient la
- * restriction ne tournent que lorsqu'elle est active.
+ * `true` : seuls les thèmes gratuits sont proposés (version publiée).
+ * À mettre à `false` uniquement pour essayer tous les thèmes dans un build de test ; les tests qui
+ * vérifient la restriction ne tournent que lorsqu'elle est active.
  */
-export const PREMIUM_THEMES_HIDDEN = false;
+export const PREMIUM_THEMES_HIDDEN = true;
 
 const FREE_THEME_IDS: readonly ThemeId[] = ['frappe', 'carnet', 'contraste', 'ardoise'];
 

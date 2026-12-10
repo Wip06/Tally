@@ -29,11 +29,26 @@ npx eas-cli@latest build --platform ios --profile production --auto-submit
 
 The build is made and signed on Expo's servers (`eas.json`), then sent to App Store Connect. It needs a paid Apple Developer account, and asks for the Apple sign-in in the terminal. Build numbers are kept by Expo.
 
+### Updates without a new build
+
+Builds of the `production` profile listen to the `production` update channel (`expo-updates`). A change to JavaScript or images only (themes, texts, fixes) is sent to installed apps with:
+
+```sh
+cd mobile
+npx eas-cli@latest update --channel production --message "What changed"
+```
+
+The app downloads the update when it starts, and uses it from the next start.
+
+The runtime version is a fingerprint of the native side (`runtimeVersion: { policy: "fingerprint" }` in `app.json`). An update only reaches builds with the same fingerprint. Adding or upgrading a native library, or changing the icon, permissions or `app.json` native settings, changes the fingerprint: that needs a new build.
+
+Test an update before sending it: it reaches every user of the channel at once.
+
 ## Free and premium
 
 The app is free, without ads or purchases. A one-time "+1 Premium" purchase is planned for later (not built yet). What stays free for good: the three scoring modes, unlimited counters and teams, timers, all dice, history, backups, the options, and four themes (Frappé, Carnet, Contraste, Ardoise). Never move something already free behind the purchase.
 
-- Only the four free themes are offered when `PREMIUM_THEMES_HIDDEN` is `true` in `src/core/availableThemes.ts`. **It is currently `false` so that every theme can be tried; set it back to `true` before building a release** (the tests that check the restriction are skipped while it is `false`). The eight others (Feutre, Terrain, Arcade, Braise, Provence, Lagon, Sakura, Cosmos) stay in the shared code with their colors and backdrops, ready to become the premium themes. Nothing else needs to change to hide or show them.
+- Only the four free themes are offered when `PREMIUM_THEMES_HIDDEN` is `true` in `src/core/availableThemes.ts`. It is `true` for releases. Set it to `false` only to try every theme in a test build (the tests that check the restriction are then skipped). The eight others (Feutre, Terrain, Arcade, Braise, Provence, Lagon, Sakura, Cosmos) stay in the shared code with their colors and backdrops, ready to become the premium themes. Nothing else needs to change to hide or show them.
 - A premium theme already saved on the device falls back to Frappé at startup, and one found in a restored backup is ignored.
 - Planned premium extras: ready-made game models, longer history with statistics, a shareable result card.
 - The purchase will need a purchase library (RevenueCat or `expo-iap`) and a "Restore purchases" button.
