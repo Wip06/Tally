@@ -40,13 +40,14 @@ The app is free, without ads or purchases. A one-time "+1 Premium" purchase is p
 
 ### Premium theme scenes
 
-A premium theme is more than colors. Cosmos and Lagon are the first two done (the others still have the simple backdrop of `src/ui/Backdrop.tsx`).
+A premium theme is more than colors. Each of the 8 premium themes (Feutre, Terrain, Arcade, Braise, Provence, Lagon, Sakura, Cosmos) has two parts in `src/ui/scenes/<Theme>.tsx`, registered in `src/ui/scenes/index.ts` (`THEME_SCENES`). The free themes keep the simple backdrop of `src/ui/Backdrop.tsx`.
 
-- `src/ui/scenes/Cosmos.tsx`, `Lagon.tsx`: an animated scene behind every screen. Each layer is a static SVG, moved by `Motion` (`scenes/motion.tsx`) with opacity and transforms only, so the drawing is computed once. Scenes stand still when the screen is not in front, or when the phone asks for reduced motion.
-- `src/ui/scenes/skins.tsx`: a light relief and a pattern over each team zone (`ZoneSkin`), so the theme shows during a game. It follows the "theme backdrop" preference.
+- `<Theme>Scene`: an animated scene behind every screen. Each layer is a static SVG, moved by `Motion` (`scenes/motion.tsx`) with opacity and transforms only, so the drawing is computed once. Scenes stand still when the screen is not in front, or when the phone asks for reduced motion.
+- `<Theme>Skin`: a static relief and pattern over each team zone, drawn by `ZoneSkin` (`scenes/skins.tsx`), so the theme shows during a game. It is seeded per team, follows the "theme backdrop" preference, and must stay readable on light and dark team colors (`onLight`).
+- Team colors of Cosmos, Lagon and Feutre are app-only (`src/core/teamColors.ts`), applied over the shared themes in `src/core/shared.ts`. The web site keeps its own.
 - `react-native-svg` has no blur or filters: use gradients, clip paths and opacity.
-- Keep the top of a scene dark enough for the light interface text, and avoid the "+" button (bottom right) for important shapes.
-- Preview in development, without creating counters by hand: open `exp://<host>:8081/--/preview?theme=cosmos&screen=game` (`screen`: `home`, `game`, `settings`, `dice`). It creates sample counters if there are none. Without a simulator tap tool, `xcrun simctl openurl booted <url>` then `xcrun simctl io booted screenshot file.png` gives screenshots.
+- Keep the top of a scene and the bottom hint line quiet, so the interface text stays readable, and avoid the "+" button (bottom right) for important shapes.
+- Preview in development, without creating counters by hand: open `exp://<host>:8081/--/preview?theme=cosmos&screen=game` (`screen`: `home`, `game`, `settings`, `dice`). It creates sample counters if there are none. Without a simulator tap tool, `xcrun simctl openurl booted <url>` then `xcrun simctl io booted screenshot file.png` gives screenshots. When Expo Go is already open, iOS first asks to confirm the link, which needs a tap.
 
 ## Languages
 

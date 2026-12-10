@@ -1,11 +1,11 @@
 /** Cosmos : une nuit profonde, des nébuleuses, une planète à anneau et des étoiles qui scintillent. */
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { Motion } from './motion';
-import { noise } from './random';
-import type { SceneProps } from './types';
+import { noise, speckles } from './random';
+import type { SceneProps, SkinProps } from './types';
 
 const fill = StyleSheet.absoluteFill;
 
@@ -270,3 +270,41 @@ export function CosmosScene({ width, height }: SceneProps) {
     </View>
   );
 }
+
+/** Zone d'équipe : un reflet, des orbites, une poussière d'étoiles et deux étoiles brillantes. */
+export const CosmosSkin = memo(function CosmosSkin({ width, height, seed, onLight }: SkinProps) {
+  const ink = onLight ? '#0a0f24' : '#ffffff';
+  const stars = useMemo(() => speckles({ width, height }, seed, 1 / 6500, 12, 48), [width, height, seed]);
+  const reach = Math.min(width, height);
+  // Deux étoiles brillantes, loin du nom en haut à gauche et du score au centre.
+  const bright = [
+    [width * (0.72 + noise(seed + 5) * 0.18), height * (0.1 + noise(seed + 9) * 0.12), 6],
+    [width * (0.1 + noise(seed + 22) * 0.18), height * (0.8 + noise(seed + 31) * 0.1), 8],
+  ];
+  return (
+    <Svg width={width} height={height} style={fill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id="zc-sheen" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#ffffff" stopOpacity={onLight ? 0.26 : 0.18} />
+          <Stop offset="0.45" stopColor="#ffffff" stopOpacity={0} />
+          <Stop offset="1" stopColor="#0a0f24" stopOpacity={onLight ? 0.2 : 0.34} />
+        </LinearGradient>
+        <RadialGradient id="zc-glow" cx="0.12" cy="0" r="0.95">
+          <Stop offset="0" stopColor="#dfe8ff" stopOpacity={0.3} />
+          <Stop offset="1" stopColor="#dfe8ff" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Rect width={width} height={height} fill="url(#zc-sheen)" />
+      <Rect width={width} height={height} fill="url(#zc-glow)" />
+      {/* Orbites, centrées sur le coin du bas. */}
+      <Circle cx={width} cy={height} r={reach * 0.8} fill="none" stroke={ink} strokeOpacity={0.12} strokeWidth={1.2} />
+      <Circle cx={width} cy={height} r={reach * 1.1} fill="none" stroke={ink} strokeOpacity={0.08} strokeWidth={1.2} />
+      {stars.map((star, i) => (
+        <Circle key={i} cx={star.x} cy={star.y} r={0.5 + star.r * 0.9} fill={ink} fillOpacity={0.25 + star.alpha * 0.55} />
+      ))}
+      {bright.map(([x, y, size], i) => (
+        <Path key={i} d={sparklePath(size)} transform={`translate(${x} ${y})`} fill={ink} fillOpacity={0.7} />
+      ))}
+    </Svg>
+  );
+});

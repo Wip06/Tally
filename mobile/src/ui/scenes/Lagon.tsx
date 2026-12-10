@@ -1,11 +1,11 @@
 /** Lagon : l'eau turquoise vue de dessous, avec ses rayons, ses bulles, ses poissons et ses coraux. */
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { Motion } from './motion';
-import { noise } from './random';
-import type { SceneProps } from './types';
+import { clamp, noise } from './random';
+import type { SceneProps, SkinProps } from './types';
 
 const fill = StyleSheet.absoluteFill;
 
@@ -266,3 +266,59 @@ export function LagonScene({ width, height }: SceneProps) {
     </View>
   );
 }
+
+/** Zone d'équipe : la lumière qui tombe de la surface, des vagues et quelques bulles. */
+export const LagonSkin = memo(function LagonSkin({ width, height, seed, onLight }: SkinProps) {
+  const ink = onLight ? '#06323f' : '#ffffff';
+  const bubbles = useMemo(
+    () =>
+      Array.from({ length: clamp(Math.round(width / 55), 3, 7) }, (_, i) => ({
+        x: noise(seed + i * 5) * width,
+        y: height * (0.35 + noise(seed + i * 5 + 1) * 0.6),
+        r: 2 + noise(seed + i * 5 + 2) * 3.5,
+      })),
+    [width, height, seed],
+  );
+  const wave = (level: number, alpha: number) => {
+    const step = width / 4;
+    return (
+      <Path
+        key={level}
+        d={`M0 ${height * level}q${step / 2} -7 ${step} 0t${step} 0t${step} 0t${step} 0`}
+        fill="none"
+        stroke={ink}
+        strokeOpacity={alpha}
+        strokeWidth={1.6}
+      />
+    );
+  };
+  return (
+    <Svg width={width} height={height} style={fill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id="zl-sheen" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#e8fffa" stopOpacity={onLight ? 0.22 : 0.2} />
+          <Stop offset="0.5" stopColor="#e8fffa" stopOpacity={0} />
+          <Stop offset="1" stopColor="#031c27" stopOpacity={onLight ? 0.18 : 0.3} />
+        </LinearGradient>
+        <LinearGradient id="zl-ray" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#ffffff" stopOpacity={onLight ? 0.22 : 0.16} />
+          <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
+        </LinearGradient>
+      </Defs>
+      <Rect width={width} height={height} fill="url(#zl-sheen)" />
+      {[0.04, 0.34, 0.62].map((at, i) => (
+        <Path
+          key={at}
+          d={`M${width * at} 0L${width * (at + 0.12)} 0L${width * (at + 0.4 + i * 0.05)} ${height * 0.78}L${width * (at + 0.18)} ${height * 0.78}Z`}
+          fill="url(#zl-ray)"
+        />
+      ))}
+      {wave(0.74, 0.2)}
+      {wave(0.82, 0.14)}
+      {wave(0.9, 0.09)}
+      {bubbles.map((bubble, i) => (
+        <Circle key={i} cx={bubble.x} cy={bubble.y} r={bubble.r} fill="none" stroke={ink} strokeOpacity={0.4} strokeWidth={1.1} />
+      ))}
+    </Svg>
+  );
+});

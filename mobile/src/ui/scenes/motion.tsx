@@ -32,6 +32,8 @@ interface MotionProps {
   /** En degrés. */
   rotate?: Keyframes;
   scale?: Keyframes;
+  /** Étirement horizontal seul : un battement d'ailes, une feuille qui tourne sur elle-même. */
+  scaleX?: Keyframes;
   /** Durée d'un tour, en millisecondes. */
   duration: number;
   /** Décalage au départ, pour que les éléments ne battent pas ensemble. */
@@ -55,6 +57,7 @@ export function Motion({
   y,
   rotate,
   scale,
+  scaleX,
   duration,
   delay = 0,
   mode = 'pingpong',
@@ -90,6 +93,7 @@ export function Motion({
     if (y) transform.push({ translateY: at(y) });
     if (rotate) transform.push({ rotate: `${at(rotate)}deg` });
     if (scale) transform.push({ scale: at(scale) });
+    if (scaleX) transform.push({ scaleX: at(scaleX) });
     return opacity ? { opacity: at(opacity), transform } : { transform };
   });
 

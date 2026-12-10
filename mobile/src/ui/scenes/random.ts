@@ -17,6 +17,17 @@ export const scatter = (count: number, { width, height }: Size, salt: number) =>
     angle: noise(i + salt + 307) * 360,
   }));
 
+export const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+
+/** Points fixes pour une texture : leur nombre suit la surface. */
+export const speckles = ({ width, height }: Size, seed: number, perPixel: number, min: number, max: number) =>
+  Array.from({ length: clamp(Math.round(width * height * perPixel), min, max) }, (_, i) => ({
+    x: noise(seed + i * 3) * width,
+    y: noise(seed + i * 3 + 1) * height,
+    r: noise(seed + i * 3 + 2),
+    alpha: noise(seed + i + 200),
+  }));
+
 /** Valeur stable tirée d'un texte (un identifiant d'équipe, par exemple). */
 export function seedOf(text: string): number {
   let hash = 7;
