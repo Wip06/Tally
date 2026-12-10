@@ -1,0 +1,168 @@
+# Fiche App Store de +1
+
+Textes et réglages à recopier dans App Store Connect. Les limites de caractères sont celles d'Apple ; les nombres entre parenthèses sont les longueurs réelles. À relire avant d'envoyer : si l'app change, la fiche doit suivre.
+
+Les mots-clés ne répètent pas les mots du nom et du sous-titre, qu'Apple indexe déjà.
+
+## Français (langue principale)
+
+**Nom / Name** (23/30)
+
+```
++1 – Compteur de points
+```
+
+**Sous-titre / Subtitle** (24/30)
+
+```
+Scores, minuteurs et dés
+```
+
+**Texte promotionnel / Promotional text** (151/170)
+
+```
+Belote, tarot, fléchettes, pétanque, tennis… Comptez les points de vos parties en équipes colorées, avec minuteurs et dés. Sans compte, sans publicité.
+```
+
+**Mots-clés / Keywords** (97/100)
+
+```
+belote,tarot,pétanque,fléchettes,padel,tennis,jeu de société,partie,manche,marqueur,équipe,chrono
+```
+
+**Description** (1563/4000)
+
+```
++1 compte les points de vos parties, du premier au dernier tour. Touchez une zone pour ajouter un point, glissez vers le bas pour en retirer un. C’est tout.
+
+POUR TOUS VOS JEUX
+• Jusqu’à 4 équipes en grandes zones colorées, au-delà une liste défilante
+• Trois modes : Clic +1 (1, 2, 5 ou 10 points par touche), Libre (clavier : 12, +5, -3, ×2) et Tennis-Padel (jeux, sets et service)
+• Annuler en un toucher, score cible, « le plus petit score gagne »
+• Tirage au sort de l’équipe qui commence
+• Le badge « En tête » désigne le leader : les zones ne bougent jamais pendant la partie
+• Mode face à face : à deux équipes, la zone du haut est tournée vers votre adversaire
+• Confettis à la victoire, vibrations, écran qui reste allumé
+
+MINUTEURS
+• Un compte à rebours pour les parties chronométrées ou les tours de jeu
+
+DÉS
+• d3, d4, d6, d8, d10, d%, d12, d20, pièce, dés Fudge, poker, oui/non et dés de couleur
+• Jusqu’à 8 dés vus de dessus, qui roulent sur un tapis de feutre
+• Secouez le téléphone pour lancer : les dés roulent tant que vous secouez
+
+HISTORIQUE ET SAUVEGARDE
+• L’historique des parties, avec le tableau des victoires de chaque équipe
+• Copiez une sauvegarde pour la garder ou la restaurer sur un autre appareil
+
+QUATRE THÈMES
+• Frappé (pastel), Carnet (papier quadrillé), Ardoise (craie) et Contraste, avec des couleurs pensées pour les daltoniens
+
+SIMPLE ET DISCRET
+• Pas de compte, pas de publicité
+• Vos compteurs et votre historique restent sur votre appareil, et tout fonctionne sans connexion
+• En français et en anglais
+```
+
+## English (second localization)
+
+**Nom / Name** (18/30)
+
+```
++1 – Score Counter
+```
+
+**Sous-titre / Subtitle** (23/30)
+
+```
+Scores, timers and dice
+```
+
+**Texte promotionnel / Promotional text** (111/170)
+
+```
+Cards, darts, tennis, board games… Keep score in colorful team areas, with timers and dice. No account, no ads.
+```
+
+**Mots-clés / Keywords** (96/100)
+
+```
+tally,scoreboard,card games,darts,padel,tennis,board game,game night,team,chrono,petanque,belote
+```
+
+**Description** (1318/4000)
+
+```
++1 keeps score for your games, from the first round to the last. Tap an area to add a point, swipe down to remove one. That’s it.
+
+FOR ALL YOUR GAMES
+• Up to 4 teams in large colored areas, a scrolling list beyond that
+• Three modes: Tap +1 (1, 2, 5 or 10 points per tap), Free (keypad: 12, +5, -3, ×2) and Tennis-Padel (games, sets and serve)
+• Undo with one tap, target score, “lowest score wins”
+• Draw which team starts
+• An “In the lead” badge marks the leader: areas never move during a game
+• Face-to-face mode: with two teams, the top area is turned toward your opponent
+• Confetti on a win, haptics, screen that stays on
+
+TIMERS
+• A countdown for timed games or turns
+
+DICE
+• d3, d4, d6, d8, d10, d%, d12, d20, coin, Fudge, poker, yes/no and color dice
+• Up to 8 dice seen from above, rolling on a felt mat
+• Shake your phone to roll: the dice keep rolling as long as you shake
+
+HISTORY AND BACKUP
+• A history of games, with a table of wins for each team
+• Copy a backup to keep it or restore it on another device
+
+FOUR THEMES
+• Frappé (pastel), Carnet (squared paper), Ardoise (chalk) and Contraste, with colors designed for color-blind players
+
+SIMPLE AND DISCREET
+• No account, no ads
+• Your counters and history stay on your device, and everything works offline
+• In French and English
+```
+
+## Informations de l'app
+
+| Champ | Valeur |
+|---|---|
+| Identifiant de bundle | `com.wip06.plus1` |
+| Catégorie principale | Utilitaires |
+| Catégorie secondaire | Divertissement |
+| Prix | Gratuit |
+| Disponibilité | Tous les pays |
+| Sortie de la version | « Manuellement » après l'approbation (pour choisir le jour) |
+| URL de support | l'adresse de la politique de confidentialité (elle contient le contact), ou une autre page de votre choix |
+| URL marketing | laisser vide |
+| URL de la politique de confidentialité | voir `privacy-policy.md`, à héberger à une adresse publique |
+| Copyright | `2026 <votre nom>` |
+| Classification d'âge | répondre « Aucun » à tout : 4+ |
+| Contrôle de chiffrement | déjà réglé dans l'app (`usesNonExemptEncryption: false`) |
+| Connexion pour la validation | Aucune. Notes : « Aucun compte requis. L'app fonctionne hors connexion. Aucun achat dans cette version. » |
+
+## Confidentialité de l'app (étiquette « App Privacy »)
+
+`expo-updates` contacte les serveurs d'Expo à chaque lancement pour chercher une mise à jour. D'après le guide d'Expo (https://docs.expo.dev/eas-update/store-privacy-declarations/, à relire au moment de remplir), il faut donc répondre **« Oui, nous collectons des données »** :
+
+| Type de donnée Apple | Liée à l'utilisateur | Suivi (tracking) | Finalités |
+|---|---|---|---|
+| Identifiants > ID de l'appareil (identifiant d'installation aléatoire) | Non | Non | Fonctionnalité de l'app, Analytique |
+| Diagnostics > Données de plantage (identifiants de mises à jour échouées, texte d'erreur au lancement) | Non | Non | Fonctionnalité de l'app |
+
+Rien d'autre : pas de compte, pas de publicité, pas de mesure d'audience, pas de suivi. L'achat éventuel passe par Apple, qui ne transmet aucune donnée de paiement.
+
+À refaire sur Google Play (formulaire « Sécurité des données ») le jour d'Android : « Identifiants de l'appareil ou autres » et « Journaux de plantage », collectés, non partagés, chiffrés en transit.
+
+## Captures d'écran
+
+D'après la page d'Apple (https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), à confirmer au moment de l'envoi car App Store Connect indique les tailles demandées :
+
+- iPhone (écran moyen avec Dynamic Island) : 1179 × 2556 ou 1206 × 2622 px, portrait. Au moins 1, jusqu'à 10.
+- iPad 13 pouces (obligatoire, l'app est compatible iPad) : 2064 × 2752 ou 2048 × 2732 px, portrait. Au moins 1, jusqu'à 10.
+- Formats PNG ou JPEG, sans transparence.
+
+Écrans suggérés (5 à 6) : la partie à 3 équipes en cours, le mode Libre avec le clavier, les dés sur le tapis, l'accueil avec plusieurs compteurs, les thèmes dans les réglages, l'historique.
