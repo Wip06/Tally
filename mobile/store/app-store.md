@@ -30,7 +30,7 @@ Belote, tarot, fléchettes, pétanque, tennis… Comptez les points de vos parti
 belote,tarot,pétanque,fléchettes,padel,tennis,jeu de société,partie,manche,marqueur,équipe,chrono
 ```
 
-**Description** (1563/4000)
+**Description** (1581/4000)
 
 ```
 +1 compte les points de vos parties, du premier au dernier tour. Touchez une zone pour ajouter un point, glissez vers le bas pour en retirer un. C’est tout.
@@ -53,7 +53,7 @@ DÉS
 • Secouez le téléphone pour lancer : les dés roulent tant que vous secouez
 
 HISTORIQUE ET SAUVEGARDE
-• L’historique des parties, avec le tableau des victoires de chaque équipe
+• L’historique des parties (les 20 dernières de chaque compteur), avec le tableau des victoires de chaque équipe
 • Copiez une sauvegarde pour la garder ou la restaurer sur un autre appareil
 
 QUATRE THÈMES
@@ -91,7 +91,7 @@ Cards, darts, tennis, board games… Keep score in colorful team areas, with tim
 tally,scoreboard,card games,darts,padel,tennis,board game,game night,team,chrono,petanque,belote
 ```
 
-**Description** (1318/4000)
+**Description** (1320/4000)
 
 ```
 +1 keeps score for your games, from the first round to the last. Tap an area to add a point, swipe down to remove one. That’s it.
@@ -101,7 +101,7 @@ FOR ALL YOUR GAMES
 • Three modes: Tap +1 (1, 2, 5 or 10 points per tap), Free (keypad: 12, +5, -3, ×2) and Tennis-Padel (games, sets and serve)
 • Undo with one tap, target score, “lowest score wins”
 • Draw which team starts
-• An “In the lead” badge marks the leader: areas never move during a game
+• A “LEADING” badge marks the leader: areas never move during a game
 • Face-to-face mode: with two teams, the top area is turned toward your opponent
 • Confetti on a win, haptics, screen that stays on
 
@@ -114,11 +114,11 @@ DICE
 • Shake your phone to roll: the dice keep rolling as long as you shake
 
 HISTORY AND BACKUP
-• A history of games, with a table of wins for each team
+• A history of games (the last 20 of each counter), with a table of wins for each team
 • Copy a backup to keep it or restore it on another device
 
 FOUR THEMES
-• Frappé (pastel), Carnet (squared paper), Ardoise (chalk) and Contraste, with colors designed for color-blind players
+• Frappé (pastel), Notebook (graph paper), Slate (chalk) and Contrast, with colors designed for color-blind players
 
 SIMPLE AND DISCREET
 • No account, no ads
@@ -162,7 +162,7 @@ Rien d'autre : pas de compte, pas de publicité, pas de mesure d'audience, pas d
 D'après la page d'Apple (https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), à confirmer au moment de l'envoi car App Store Connect indique les tailles demandées :
 
 - iPhone (écran moyen avec Dynamic Island) : 1179 × 2556 ou 1206 × 2622 px, portrait. Au moins 1, jusqu'à 10.
-- iPad 13 pouces (obligatoire, l'app est compatible iPad) : 2064 × 2752 ou 2048 × 2732 px, portrait. Au moins 1, jusqu'à 10.
+- iPad : aucune capture à fournir pour la 1.0, l'app n'est pas déclarée compatible iPad (`supportsTablet: false` dans `app.json`). Elle reste installable sur iPad en mode iPhone. Si on l'active un jour : iPad 13 pouces, 2064 × 2752 ou 2048 × 2732 px, portrait.
 - Formats PNG ou JPEG, sans transparence.
 
 Écrans suggérés (5 à 6) : la partie à 3 équipes en cours, le mode Libre avec le clavier, les dés sur le tapis, l'accueil avec plusieurs compteurs, les thèmes dans les réglages, l'historique.
