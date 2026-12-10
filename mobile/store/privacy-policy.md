@@ -90,7 +90,7 @@ Deleting the app erases all the data saved on the device. The only server-side d
 
 ## Contact
 
-Responsible: [name of the person responsible]. For any question: [contact e-mail address].
+Responsible: CANDELA Yannick. For any question: yannick.candela@gmail.com.
 
 ## Changes
 
