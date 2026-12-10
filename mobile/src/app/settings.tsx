@@ -1,15 +1,16 @@
 import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
-import { AVAILABLE_THEMES } from '../core/availableThemes';
+import { AVAILABLE_THEMES, isAvailableTheme, isFreeTheme, PREMIUM_THEMES_HIDDEN } from '../core/availableThemes';
 import { PALETTES } from '../core/palettes';
 import { backupError, themeText } from '../core/localized';
 import { createBackup, getTheme, parseBackup, type Theme } from '../core/shared';
 import { t } from '../i18n';
 import { restoreBackup, setTheme, useAppData } from '../state/appData';
+import { clearPremiumNotice, restorePremium, usePremium } from '../state/premium';
 import { setPref, usePrefs, type Prefs } from '../state/prefs';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
@@ -42,6 +43,7 @@ export default function SettingsScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ThemeSection />
+          {!PREMIUM_THEMES_HIDDEN && <PremiumSection />}
           <PreferencesSection />
           <BackupSection />
           <Text style={[styles.version, { color: p.textMuted }]}>{t.settings.version(Constants.expoConfig?.version ?? '')}</Text>
@@ -55,20 +57,39 @@ function ThemeSection() {
   const p = usePalette();
   const { themeId } = useAppData();
   const current = themeText(getTheme(themeId));
+  const premiumOnSale = !PREMIUM_THEMES_HIDDEN;
   return (
     <View style={styles.section}>
       <Text style={[styles.sectionTitle, { color: p.textStrong }]}>{t.settings.theme}</Text>
       <Text style={[styles.hint, { color: p.textMuted }]}>
         {t.settings.themeHint}
       </Text>
-      <View style={styles.grid}>
-        {AVAILABLE_THEMES.map(theme => (
-          <ThemeOption key={theme.id} theme={theme} selected={theme.id === themeId} />
-        ))}
-      </View>
+      {/* Les gratuits d'abord. Les intitulés n'apparaissent que lorsqu'il y a deux groupes. */}
+      <ThemeGrid themes={AVAILABLE_THEMES.filter(theme => isFreeTheme(theme.id))} themeId={themeId} title={premiumOnSale ? t.premium.freeThemes : undefined} />
+      {premiumOnSale && (
+        <ThemeGrid themes={AVAILABLE_THEMES.filter(theme => !isFreeTheme(theme.id))} themeId={themeId} title={t.premium.badge} />
+      )}
       <Text style={[styles.mood, { color: p.textMuted }]}>
         {t.settings.themeMood(current.name, current.mood)}
       </Text>
+    </View>
+  );
+}
+
+function ThemeGrid({ themes, themeId, title }: { themes: readonly Theme[]; themeId: string; title?: string }) {
+  const p = usePalette();
+  return (
+    <View>
+      {title && (
+        <Text accessibilityRole="header" style={[styles.groupTitle, { color: p.textMuted }]}>
+          {title}
+        </Text>
+      )}
+      <View style={styles.grid}>
+        {themes.map(theme => (
+          <ThemeOption key={theme.id} theme={theme} selected={theme.id === themeId} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -78,13 +99,17 @@ function ThemeOption({ theme, selected }: { theme: Theme; selected: boolean }) {
   const p = usePalette();
   const preview = PALETTES[theme.id];
   const { name, mood } = themeText(theme);
+  const { owned } = usePremium();
+  const locked = !isAvailableTheme(theme.id, owned);
   return (
     <View style={styles.cell}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
+        accessibilityLabel={locked ? `${name}, ${t.premium.locked}` : name}
         accessibilityHint={mood}
-        onPress={() => setTheme(theme.id)}
+        // Un thème premium non acheté ouvre l'écran d'achat, avec son aperçu.
+        onPress={() => (locked ? router.push({ pathname: '/premium', params: { theme: theme.id } }) : setTheme(theme.id))}
         style={[styles.option, { backgroundColor: p.surface, borderColor: selected ? p.primary : 'transparent' }]}
       >
         <View style={[styles.preview, { backgroundColor: preview.bg1, borderColor: preview.border }]}>
@@ -101,8 +126,42 @@ function ThemeOption({ theme, selected }: { theme: Theme; selected: boolean }) {
             {name}
           </Text>
           {selected && <Icon name="check" size={14} color={p.primary} />}
+          {locked && <Icon name="lock" size={13} color={p.textMuted} />}
         </View>
       </Pressable>
+    </View>
+  );
+}
+
+function PremiumSection() {
+  const p = usePalette();
+  const { owned, busy, notice } = usePremium();
+  // Un message d'une opération précédente ne doit pas rester d'une ouverture à l'autre.
+  useEffect(() => clearPremiumNotice, []);
+  return (
+    <View style={[styles.section, styles.separated, { borderTopColor: p.border }]}>
+      <Text style={[styles.sectionTitle, { color: p.textStrong }]}>{t.premium.title}</Text>
+      {owned ? (
+        <View style={styles.ownedRow}>
+          <Icon name="check" size={18} color={p.primary} />
+          <Text style={[styles.hint, { color: p.text }]}>{t.premium.ownedTitle}</Text>
+        </View>
+      ) : (
+        <>
+          <Text style={[styles.hint, { color: p.textMuted }]}>{t.premium.settingsHint}</Text>
+          <Button label={t.premium.discover} icon="crown" variant="secondary" onPress={() => router.push('/premium')} />
+          <Button
+            label={busy === 'restoring' ? t.premium.restoring : t.premium.restore}
+            variant="ghost"
+            onPress={() => void restorePremium()}
+          />
+        </>
+      )}
+      {notice && (
+        <Text accessibilityLiveRegion="polite" style={[styles.status, { color: notice === 'failed' ? p.danger : p.textStrong }]}>
+          {t.premium.notice[notice]}
+        </Text>
+      )}
     </View>
   );
 }
@@ -224,6 +283,7 @@ const styles = StyleSheet.create({
   separated: { borderTopWidth: 1, paddingTop: 18, marginTop: 10 },
   sectionTitle: { fontSize: 18, fontWeight: '700' },
   hint: { fontSize: 14, lineHeight: 20 },
+  groupTitle: { fontSize: 13, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 6, marginBottom: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   cell: { width: '33.333%', padding: 4 },
   option: { flex: 1, borderWidth: 2, borderRadius: RADIUS.md, padding: 6, gap: 4 },
@@ -234,6 +294,7 @@ const styles = StyleSheet.create({
   optionName: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
   optionNameText: { flexShrink: 1, fontSize: 13, fontWeight: '700' },
   mood: { fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  ownedRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backupText: { minHeight: 100, maxHeight: 160, paddingTop: 10, fontSize: 12, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), textAlignVertical: 'top' },
   status: { fontSize: 14, fontWeight: '600', lineHeight: 20 },
   version: { fontSize: 12, textAlign: 'center', paddingVertical: 12 },

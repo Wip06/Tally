@@ -1,25 +1,27 @@
 /**
  * Thèmes proposés dans l'app. Les autres existent dans le code partagé avec le site, avec leurs couleurs
- * et leurs décors, mais sont gardés pour une offre premium : un thème offert ne se reprend jamais,
+ * et leurs décors, mais sont gardés pour l'offre premium : un thème offert ne se reprend jamais,
  * donc on ne le propose pas avant de le vendre.
  *
  * « Contraste » (couleurs adaptées aux daltoniens) reste gratuit par principe.
  */
+import { PREMIUM_THEMES_HIDDEN } from './premiumSwitch';
 import { THEMES, THEME_IDS, type Theme, type ThemeId } from './shared';
 
-/**
- * `true` : seuls les thèmes gratuits sont proposés (version publiée).
- * À mettre à `false` uniquement pour essayer tous les thèmes dans un build de test ; les tests qui
- * vérifient la restriction ne tournent que lorsqu'elle est active.
- */
-export const PREMIUM_THEMES_HIDDEN = true;
+export { PREMIUM_THEMES_HIDDEN };
 
-const FREE_THEME_IDS: readonly ThemeId[] = ['frappe', 'carnet', 'contraste', 'ardoise'];
+export const FREE_THEME_IDS: readonly ThemeId[] = ['frappe', 'carnet', 'contraste', 'ardoise'];
 
+/** Thèmes montrés dans les réglages : les gratuits, plus les premium (verrouillés) une fois l'offre en vente. */
 export const AVAILABLE_THEME_IDS: readonly ThemeId[] = PREMIUM_THEMES_HIDDEN ? FREE_THEME_IDS : THEME_IDS;
 
 export const AVAILABLE_THEMES: readonly Theme[] = THEMES.filter(theme => AVAILABLE_THEME_IDS.includes(theme.id));
 
-export function isAvailableTheme(id: ThemeId): boolean {
-  return AVAILABLE_THEME_IDS.includes(id);
+export function isFreeTheme(id: ThemeId): boolean {
+  return FREE_THEME_IDS.includes(id);
+}
+
+/** Le thème peut être appliqué : il est gratuit, ou premium et acheté. */
+export function isAvailableTheme(id: ThemeId, premiumOwned = false): boolean {
+  return isFreeTheme(id) || (!PREMIUM_THEMES_HIDDEN && premiumOwned);
 }

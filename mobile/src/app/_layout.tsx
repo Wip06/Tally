@@ -6,10 +6,16 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { tickCountdown } from '../state/countdown';
+import { startPremium } from '../state/premium';
 import { usePalette } from '../ui/theme';
 
 export default function RootLayout() {
   const p = usePalette();
+
+  // Relit le prix et les achats du compte (sans effet tant que l'offre premium n'est pas en vente).
+  useEffect(() => {
+    void startPremium();
+  }, []);
 
   // Les intervalles sont suspendus en arrière-plan : on rattrape le retard dès le retour.
   useEffect(() => {
@@ -38,6 +44,7 @@ export default function RootLayout() {
             <Stack.Screen name="index" />
             <Stack.Screen name="counter/[id]" />
             <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="premium" options={{ presentation: 'modal' }} />
           </Stack>
           <StatusBar style={p.dark ? 'light' : 'dark'} />
         </ThemeProvider>

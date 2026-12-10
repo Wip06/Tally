@@ -248,6 +248,36 @@ export const en: Messages = {
     hintsHint: 'The gesture reminder under the board.',
   },
 
+  premium: {
+    title: '+1 Premium',
+    badge: 'Premium',
+    freeThemes: 'Free',
+    locked: 'locked',
+    lead: 'An animated scene behind every screen and a finish on the team areas: the theme shows during the game too.',
+    perks: [
+      'The 8 premium themes: Felt, Court, Arcade, Embers, Provence, Lagoon, Sakura and Cosmos.',
+      'One purchase, for good. No subscription.',
+      'Get it back on your other devices with “Restore purchases”.',
+    ],
+    buy: price => `Unlock for ${price}`,
+    buying: 'Purchasing…',
+    restore: 'Restore purchases',
+    restoring: 'Restoring…',
+    unavailable: 'The purchase is not available right now. Check your connection.',
+    retry: 'Try again',
+    ownedTitle: 'Premium unlocked',
+    owned: 'Thank you! Every theme is yours.',
+    useTheme: name => `Use ${name}`,
+    notice: {
+      pending: 'Purchase waiting for approval. Premium turns on as soon as it is confirmed.',
+      restored: 'Purchase found. Thank you!',
+      nothingToRestore: 'No purchase to restore on this account.',
+      failed: 'That did not work. Check your connection and try again.',
+    },
+    settingsHint: 'The premium themes, in a single purchase.',
+    discover: 'Discover +1 Premium',
+  },
+
   backup: {
     title: 'Backup',
     explanation:

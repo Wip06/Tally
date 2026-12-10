@@ -237,6 +237,36 @@ export const fr = {
     hintsHint: 'Le rappel des gestes sous le tableau.',
   },
 
+  premium: {
+    title: '+1 Premium',
+    badge: 'Premium',
+    freeThemes: 'Gratuits',
+    locked: 'verrouillé',
+    lead: 'Un décor animé derrière chaque écran et un habillage sur les zones : le thème se voit aussi pendant la partie.',
+    perks: [
+      'Les 8 thèmes premium : Feutre, Terrain, Arcade, Braise, Provence, Lagon, Sakura et Cosmos.',
+      'Un seul achat, pour toujours. Pas d’abonnement.',
+      'À retrouver sur tes autres appareils avec « Restaurer mes achats ».',
+    ],
+    buy: (price: string) => `Débloquer pour ${price}`,
+    buying: 'Achat en cours…',
+    restore: 'Restaurer mes achats',
+    restoring: 'Restauration…',
+    unavailable: 'L’achat n’est pas disponible pour le moment. Vérifie ta connexion.',
+    retry: 'Réessayer',
+    ownedTitle: 'Premium débloqué',
+    owned: 'Merci ! Tous les thèmes sont à toi.',
+    useTheme: (name: string) => `Utiliser ${name}`,
+    notice: {
+      pending: 'Achat en attente de validation. Le premium s’activera dès qu’il sera confirmé.',
+      restored: 'Achat retrouvé. Merci !',
+      nothingToRestore: 'Aucun achat à restaurer sur ce compte.',
+      failed: 'L’opération a échoué. Vérifie ta connexion et réessaie.',
+    },
+    settingsHint: 'Les thèmes premium, en un seul achat.',
+    discover: 'Découvrir +1 Premium',
+  },
+
   backup: {
     title: 'Sauvegarde',
     explanation:

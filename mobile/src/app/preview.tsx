@@ -1,7 +1,7 @@
 /**
  * Aperçu d'un thème pendant le développement, sans avoir à tout recréer à la main :
  * `plus1://preview?theme=cosmos&screen=game` (ou, dans Expo Go, `exp://…/--/preview?theme=cosmos&screen=game`).
- * `screen` vaut `home`, `game`, `settings` ou `dice`. Des compteurs d'exemple sont créés s'il n'y en a aucun.
+ * `screen` vaut `home`, `game`, `settings`, `dice` ou `premium` (l'écran d'achat, visible une fois l'offre en vente). Des compteurs d'exemple sont créés s'il n'y en a aucun.
  * Hors développement, cette route renvoie simplement à l'accueil.
  */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
@@ -30,12 +30,14 @@ export default function Preview() {
 
   useEffect(() => {
     if (!__DEV__) return;
-    if (isThemeId(theme)) setTheme(theme);
+    // L'écran d'achat montre le thème sans l'appliquer.
+    if (isThemeId(theme) && screen !== 'premium') setTheme(theme);
     const counters = getAppData().counters;
     const gameId = counters.find(counter => counter.mode && counter.teams.length > 2)?.id ?? seedDemo();
     if (screen === 'game') router.replace({ pathname: '/counter/[id]', params: { id: gameId } });
     else if (screen === 'settings') router.replace('/settings');
     else if (screen === 'dice') router.replace('/dice');
+    else if (screen === 'premium') router.replace({ pathname: '/premium', params: { theme } });
     else router.replace('/');
   }, [theme, screen]);
 

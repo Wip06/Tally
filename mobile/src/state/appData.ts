@@ -36,6 +36,7 @@ import { isAvailableTheme } from '../core/availableThemes';
 import { applyLowestWins, lowestWins, stepOf, type GameOptions } from '../core/options';
 import { t } from '../i18n';
 import { loadCountdown, getCountdown, releaseCountdown } from './countdown';
+import { getPremium, subscribePremium } from './premium';
 import { dismissUndo, pushUndo, takeUndo } from './undo';
 
 export interface AppData {
@@ -71,8 +72,17 @@ function takeSnapshot(): AppData {
 let snapshot = takeSnapshot();
 const listeners = new Set<() => void>();
 
+/** Un thème premium ne s'applique qu'une fois le premium acheté. */
+function canUseTheme(id: ThemeId): boolean {
+  return isAvailableTheme(id, getPremium().owned);
+}
+
 // Un thème gardé pour le premium, choisi dans une version d'essai, revient au thème par défaut.
-if (!isAvailableTheme(currentTheme().id)) setTheme(DEFAULT_THEME_ID);
+if (!canUseTheme(currentTheme().id)) setTheme(DEFAULT_THEME_ID);
+// Un achat remboursé ou annulé referme aussi le thème premium qui était appliqué.
+subscribePremium(() => {
+  if (!canUseTheme(currentTheme().id)) setTheme(DEFAULT_THEME_ID);
+});
 
 function publish(): void {
   snapshot = takeSnapshot();
@@ -373,7 +383,7 @@ export function restoreBackup(counters: readonly unknown[], theme: ThemeId | nul
   leaderMemory.clear();
   const count = replaceAllCounters(counters);
   // Le thème d'une sauvegarde du site peut être réservé au premium : on garde alors le thème actuel.
-  if (theme && isAvailableTheme(theme)) setCurrentTheme(theme);
+  if (theme && canUseTheme(theme)) setCurrentTheme(theme);
   publish();
   return count;
 }

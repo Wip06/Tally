@@ -46,12 +46,29 @@ Test an update before sending it: it reaches every user of the channel at once.
 
 ## Free and premium
 
-The app is free, without ads or purchases. A one-time "+1 Premium" purchase is planned for later (not built yet). What stays free for good: the three scoring modes, unlimited counters and teams, timers, all dice, history, backups, the options, and four themes (Frappé, Carnet, Contraste, Ardoise). Never move something already free behind the purchase.
+The app is free and has no ads. A one-time **"+1 Premium"** in-app purchase (one non-consumable product, no subscription) unlocks the eight premium themes. What stays free for good: the three scoring modes, unlimited counters and teams, timers, all dice, history, backups, the options, and four themes (Frappé, Carnet, Contraste, Ardoise). Never move something already free behind the purchase. Planned premium extras: ready-made game models, longer history with statistics, a shareable result card.
 
-- Only the four free themes are offered when `PREMIUM_THEMES_HIDDEN` is `true` in `src/core/availableThemes.ts`. It is `true` for releases. Set it to `false` only to try every theme in a test build (the tests that check the restriction are then skipped). The eight others (Feutre, Terrain, Arcade, Braise, Provence, Lagon, Sakura, Cosmos) stay in the shared code with their colors and backdrops, ready to become the premium themes. Nothing else needs to change to hide or show them.
-- A premium theme already saved on the device falls back to Frappé at startup, and one found in a restored backup is ignored.
-- Planned premium extras: ready-made game models, longer history with statistics, a shareable result card.
-- The purchase will need a purchase library (RevenueCat or `expo-iap`) and a "Restore purchases" button.
+**The switch.** `PREMIUM_THEMES_HIDDEN` in `src/core/premiumSwitch.ts`:
+
+- `true` (what is published today): only the four free themes exist, there is no purchase screen, and the app never contacts the store. A premium theme already saved on the device falls back to Frappé at startup, and one found in a restored backup is ignored.
+- `false`: the premium themes are listed after the free ones, locked, with the "+1 Premium" screen and "Restore purchases" (in Settings and on that screen). Only set it to `false` once the product exists in the stores (below). Set it back to `true` for any build that must not sell yet.
+
+**Code.**
+
+- `src/purchases/`: `store.ts` (what the app asks the store, and the product id), `expoIap.ts` (the real store, with `expo-iap`: StoreKit 2 and Play Billing, no server and no third-party account), `mockStore.ts` (simulated), `index.ts` (picks one).
+- `src/state/premium.ts`: "owned" is kept on the device so it works offline, and rechecked against the store at each launch. A refund closes premium (and a premium theme in use) at the next launch the store answers. A purchase waiting for approval (Ask to Buy) unlocks when the store confirms it. Buy and restore live here.
+- `src/app/premium.tsx` (purchase screen, with a live preview of the theme touched) and `src/ui/ThemePreview.tsx`. The Settings screen shows the themes in two groups, free first.
+- Tests: `premiumStore` (expo-iap with a fake module), `premiumState`, `premiumScreens` (switch forced to `false`), `premiumHidden` (switch on `true`).
+- Not done on purpose: no server-side receipt check. The system verifies purchases, and a tampered app could unlock locally; fine for a small one-time purchase.
+
+**Before turning it on.**
+
+1. App Store Connect: the Paid Apps agreement, tax and banking info must be signed. Then In-App Purchases → create a **Non-Consumable** with product id `com.wip06.plus1.premium` (`PREMIUM_PRODUCT_ID`), a price, a name and description in French and English, and a screenshot of the purchase screen for review. The first in-app purchase is sent for review together with an app version.
+2. Google Play Console: Monetize → In-app products → create the same product id, with a price, and activate it. Add license testers to try it.
+3. Make a new native build (`expo-iap` is a native module). TestFlight purchases use the sandbox and cost nothing.
+4. Try, on a real phone: buy, cancel, restore after deleting and reinstalling, airplane mode (stays unlocked), and a second device with the same Apple ID.
+
+In development, Expo Go has no purchase module, so a simulated store answers (price 2,99 €, instant purchase). Preview the screens with `exp://<host>:8081/--/preview?theme=cosmos&screen=premium` (needs the switch on `false`).
 
 ### Premium theme scenes
 
