@@ -161,8 +161,18 @@ Rien d'autre : pas de compte, pas de publicité, pas de mesure d'audience, pas d
 
 D'après la page d'Apple (https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), à confirmer au moment de l'envoi car App Store Connect indique les tailles demandées :
 
-- iPhone (écran moyen avec Dynamic Island) : 1179 × 2556 ou 1206 × 2622 px, portrait. Au moins 1, jusqu'à 10.
+- iPhone, emplacement « iPhone avec Dynamic Island (écran moyen) » (iPhone de 6,1 et 6,3 pouces) : 1206 × 2622 px (ou 1179 × 2556), portrait. Au moins 1, jusqu'à 10. App Store Connect a refusé le format 6,9" (1320 × 2868) dans cet emplacement.
 - iPad : aucune capture à fournir pour la 1.0, l'app n'est pas déclarée compatible iPad (`supportsTablet: false` dans `app.json`). Elle reste installable sur iPad en mode iPhone. Si on l'active un jour : iPad 13 pouces, 2064 × 2752 ou 2048 × 2732 px, portrait.
 - Formats PNG ou JPEG, sans transparence.
 
-Écrans suggérés (5 à 6) : la partie à 3 équipes en cours, le mode Libre avec le clavier, les dés sur le tapis, l'accueil avec plusieurs compteurs, les thèmes dans les réglages, l'historique.
+Les 7 images prêtes à l'envoi sont dans `screenshots/fr/` (localisation Français) et `screenshots/en/` (English U.S.), à 1206 × 2622 px, sans transparence. Ordre d'affichage, à respecter (les 3 premières comptent le plus) :
+
+1. `1-game.png` : partie à 3 équipes, « Un tap, un point » / « One tap, one point »
+2. `2-manual.png` : mode Libre et son clavier, « Saisissez n'importe quel score » / « Enter any score »
+3. `3-tennis.png` : mode Tennis-Padel, « Tennis et padel » / « Tennis and padel »
+4. `4-dice.png` : 8 dés sur le tapis, « Lancez vos dés » / « Roll the dice »
+5. `5-timer.png` : minuteur, « Un minuteur pour chaque tour » / « A timer for every turn »
+6. `6-history.png` : historique et palmarès, « Gardez l'historique » / « Keep your history »
+7. `7-themes.png` : les 4 thèmes gratuits, « Quatre thèmes au choix » / « Four themes to choose from »
+
+Elles ont été composées à partir de captures du simulateur iPhone 17 (heure 9:41, batterie pleine), avec les 4 thèmes gratuits uniquement : aucun thème premium n'y figure puisque la 1.0 n'en propose pas. À refaire si l'interface change beaucoup.
