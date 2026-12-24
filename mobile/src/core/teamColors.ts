@@ -34,4 +34,35 @@ export const MOBILE_TEAM_COLORS: Partial<Record<ThemeId, readonly string[]>> = {
     '#5fc27a', '#2fb5a0', '#5aa9e6', '#3b6fd4',
     '#8a6fe0', '#c2467f', '#f2a3b4', '#b9976a',
   ],
+  // Les matières vivantes (materials.ts), qui n'existent que dans l'app.
+  soie: [
+    '#c4304f', '#c4572a', '#b9791f', '#7f8f2c',
+    '#12765a', '#147a86', '#3b86b8', '#3a5cc8',
+    '#6a45bb', '#9a3aa0', '#c44a86', '#7b7480',
+  ],
+  aurore: [
+    '#ff5f6d', '#ff9350', '#ffd35a', '#b4f04e',
+    '#3df5a0', '#2fe6d4', '#38c8ff', '#5a8bff',
+    '#9a6bff', '#d565ff', '#ff5fa2', '#c4d6f0',
+  ],
+  encre: [
+    '#c8372d', '#d0641f', '#c08a14', '#7f9a2a',
+    '#1f7a63', '#1c8494', '#3f8fc4', '#24489c',
+    '#5b3f9e', '#9a3a90', '#cc4f7c', '#5a5c66',
+  ],
+  kintsugi: [
+    '#8f2f2a', '#97491f', '#8a6418', '#5f6b22',
+    '#2c6249', '#1f6268', '#2f6f96', '#1f4e79',
+    '#5b3a78', '#7a3270', '#93405f', '#55504c',
+  ],
+  opale: [
+    '#ff8a8a', '#ffa679', '#ffd166', '#c5e27a',
+    '#6fdcae', '#6fdcdc', '#66bdff', '#8aa4ff',
+    '#b196ff', '#e08cf0', '#ff86ad', '#d5cfe4',
+  ],
+  abysses: [
+    '#f2524a', '#ff7a45', '#e0a02c', '#8fb436',
+    '#23b07a', '#12b5b0', '#2ea3e6', '#4a7dff',
+    '#7a5cf0', '#b04fd8', '#e8559a', '#7f98a8',
+  ],
 };

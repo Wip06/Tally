@@ -38,10 +38,10 @@ it('se choisit dans les réglages et s\'affiche en jeu', async () => {
   expect(getAppData().counters[0].teams[0].score).toBe(1);
 });
 
-it('le thème Braise est une matière, sans passer par l\'essai, et suit le réglage du décor', async () => {
+it.each(MATERIAL_IDS)('le thème %s est une matière, sans passer par l\'essai, et suit le réglage du décor', async themeId => {
   const id = createItem('score', '', '');
   // `setTheme` ne filtre pas : un thème premium s'applique une fois acheté.
-  setTheme('braise');
+  setTheme(themeId);
   await renderRouter('src/app', { initialUrl: `/counter/${id}` });
   type Node = ReturnType<typeof screen.getByTestId>;
   const walk = (node: Node): Node[] => [node, ...node.children.flatMap(child => (typeof child === 'string' ? [] : walk(child)))];

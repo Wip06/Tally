@@ -1,6 +1,6 @@
 import { PALETTES, type Palette } from '../core/palettes';
 import { useAppData } from '../state/appData';
-import { MATERIALS, THEME_MATERIALS, type MaterialId } from '../core/materials';
+import { MATERIALS, materialOf, type MaterialId } from '../core/materials';
 import { useMaterialId } from '../state/material';
 import { usePrefs } from '../state/prefs';
 
@@ -15,7 +15,7 @@ export function useActiveMaterial(): MaterialId | null {
   const { themeId } = useAppData();
   const trial = useMaterialId();
   const { backdrop } = usePrefs();
-  return backdrop ? (trial ?? THEME_MATERIALS[themeId] ?? null) : null;
+  return backdrop ? (trial ?? materialOf(themeId)) : null;
 }
 
 export const RADIUS = { sm: 10, md: 16, lg: 24 } as const;

@@ -1,5 +1,5 @@
 // Tous les textes de l'app en français. en.ts doit offrir exactement les mêmes entrées (vérifié par TypeScript).
-import type { ThemeId } from '../../../src/themes';
+import type { ThemeId } from '../core/shared';
 
 export interface ThemeText {
   name: string;
@@ -335,7 +335,8 @@ export const fr = {
     locked: 'verrouillé',
     lead: 'Un décor animé derrière chaque écran et un habillage sur les zones : le thème se voit aussi pendant la partie.',
     perks: [
-      'Les 8 thèmes premium : Feutre, Terrain, Arcade, Braise, Provence, Lagon, Sakura et Cosmos.',
+      '7 matières vivantes, qui réagissent au toucher : Soie, Aurore, Encre, Kintsugi, Opale, Abysses et Braise.',
+      '7 décors animés : Feutre, Terrain, Arcade, Provence, Lagon, Sakura et Cosmos.',
       'Un seul achat, pour toujours. Pas d’abonnement.',
       'À retrouver sur tes autres appareils avec « Restaurer mes achats ».',
     ],

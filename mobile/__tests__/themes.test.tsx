@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { isMaterialId } from '../src/core/materials';
 import { PALETTES, type Palette } from '../src/core/palettes';
 import { getTheme, luminance, prefersDarkText, setCurrentTheme, THEMES, THEME_IDS } from '../src/core/shared';
 import { MOBILE_TEAM_COLORS } from '../src/core/teamColors';
@@ -28,7 +29,8 @@ describe.each(THEME_IDS)('thème %s', id => {
   const palette = PALETTES[id];
   const { teamColors } = THEMES.find(t => t.id === id)!;
 
-  it('a les mêmes couleurs sur le site et sur mobile', () => {
+  // Les matières n'existent que dans l'app, sauf Braise, aussi un thème du site.
+  (isMaterialId(id) && id !== 'braise' ? it.skip : it)('a les mêmes couleurs sur le site et sur mobile', () => {
     const block = new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`).exec(css)?.[1];
     expect(block).toBeDefined();
     const vars = new Map([...block!.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));

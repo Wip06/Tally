@@ -135,4 +135,41 @@ export const PALETTES: Record<ThemeId, Palette> = {
     gold: '#ffd27a', inkDark: '#0a0f24', overlay: 'rgba(3, 5, 16, 0.7)',
     art1: '#6fe3d2', art3: '#ffd27a',
   },
+  // Les matières vivantes n'existent que dans l'app : pas d'équivalent dans styles.css.
+  soie: {
+    dark: true, bg1: '#171316', bg2: '#0f0c0e', surface: '#2a2328', border: '#4a3f46',
+    text: '#eadfe4', textStrong: '#ffffff', textMuted: '#b8a9b1',
+    primary: '#e8c9a0', primaryContrast: '#2a1d14', danger: '#e8637a', dangerContrast: '#1c0a0f',
+    gold: '#e8c98a', inkDark: '#171316', overlay: 'rgba(10, 7, 9, 0.6)', art1: '#c4304f', art3: '#3a5cc8',
+  },
+  aurore: {
+    dark: true, bg1: '#071020', bg2: '#040a16', surface: '#12203a', border: '#27405f',
+    text: '#d6e8f5', textStrong: '#ffffff', textMuted: '#93adc4',
+    primary: '#4df0ac', primaryContrast: '#04231a', danger: '#ff7a94', dangerContrast: '#2a0610',
+    gold: '#ffe08a', inkDark: '#071020', overlay: 'rgba(2, 6, 14, 0.6)', art1: '#3df5a0', art3: '#b46bff',
+  },
+  encre: {
+    dark: false, bg1: '#f1f0ec', bg2: '#e4e3de', surface: '#fbfbf9', border: '#cfcec8',
+    text: '#26272e', textStrong: '#111216', textMuted: '#5e606a',
+    primary: '#24489c', primaryContrast: '#ffffff', danger: '#b92f26', dangerContrast: '#ffffff',
+    gold: '#c07a14', inkDark: '#15161b', overlay: 'rgba(20, 21, 27, 0.4)', art1: '#24489c', art3: '#c8372d',
+  },
+  kintsugi: {
+    dark: true, bg1: '#161514', bg2: '#0e0d0d', surface: '#292624', border: '#57493a',
+    text: '#eee3d0', textStrong: '#fff6e2', textMuted: '#b8a88e',
+    primary: '#e6b655', primaryContrast: '#291b06', danger: '#e2705c', dangerContrast: '#230b06',
+    gold: '#f3c765', inkDark: '#161514', overlay: 'rgba(8, 7, 7, 0.6)', art1: '#e6b655', art3: '#1f4e79',
+  },
+  opale: {
+    dark: false, bg1: '#f6f3fb', bg2: '#eae5f5', surface: '#ffffff', border: '#d8d0ea',
+    text: '#3a3262', textStrong: '#211a45', textMuted: '#686089',
+    primary: '#6a4fd0', primaryContrast: '#ffffff', danger: '#c73863', dangerContrast: '#ffffff',
+    gold: '#e8a53a', inkDark: '#2b2350', overlay: 'rgba(43, 35, 80, 0.35)', art1: '#ff86ad', art3: '#66bdff',
+  },
+  abysses: {
+    dark: true, bg1: '#04222f', bg2: '#021520', surface: '#0c3444', border: '#1f5566',
+    text: '#d5eef2', textStrong: '#ffffff', textMuted: '#8fb9c4',
+    primary: '#4fe0d2', primaryContrast: '#03272a', danger: '#ff7f68', dangerContrast: '#2b0b05',
+    gold: '#ffd77a', inkDark: '#04222f', overlay: 'rgba(1, 12, 19, 0.6)', art1: '#12b5b0', art3: '#4a7dff',
+  },
 };

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { MATERIALS, THEME_MATERIALS } from '../core/materials';
+import { MATERIALS, materialOf } from '../core/materials';
 import { PALETTES } from '../core/palettes';
 import { getTheme, prefersDarkText, type ThemeId } from '../core/shared';
 import { MaterialView, PreviewClock } from './MaterialView';
@@ -28,7 +28,7 @@ export function ThemePreview({ themeId }: { themeId: ThemeId }) {
   const reducedMotion = useReducedMotion();
   const palette = PALETTES[themeId];
   const scenes = THEME_SCENES[themeId];
-  const materialId = THEME_MATERIALS[themeId];
+  const materialId = materialOf(themeId);
   const material = materialId && MATERIALS[materialId];
   const colors = getTheme(themeId).teamColors;
   const zone: Size = { width: (size.width - GAP * 3) / 2, height: size.height - GAP * 2 };

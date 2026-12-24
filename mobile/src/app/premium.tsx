@@ -9,7 +9,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import { isFreeTheme } from '../core/availableThemes';
 import { PREMIUM_THEMES_HIDDEN } from '../core/premiumSwitch';
 import { themeText } from '../core/localized';
-import { getTheme, isThemeId, THEMES, type ThemeId } from '../core/shared';
+import { getTheme, isThemeId, type ThemeId } from '../core/shared';
 import { t } from '../i18n';
 import { setTheme } from '../state/appData';
 import { buyPremium, clearPremiumNotice, reloadPrice, restorePremium, usePremium } from '../state/premium';
@@ -19,7 +19,8 @@ import { goBack, Screen } from '../ui/Screen';
 import { ThemePreview } from '../ui/ThemePreview';
 import { usePalette } from '../ui/theme';
 
-const FIRST_PREMIUM_THEME = THEMES.find(theme => !isFreeTheme(theme.id))!.id;
+/** Montré quand l'écran s'ouvre sans thème précis. */
+const FIRST_PREMIUM_THEME: ThemeId = 'soie';
 
 export default function PremiumScreen() {
   const p = usePalette();

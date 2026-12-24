@@ -7,11 +7,12 @@ import { renderRouter } from 'expo-router/testing-library';
 import { createMockStore, type MockStoreOptions } from '../src/purchases/mockStore';
 import { setStore } from '../src/purchases';
 import type { PremiumStore } from '../src/purchases/store';
-import { getAppData, restoreBackup } from '../src/state/appData';
+import { createBackup, parseBackup } from '../src/core/shared';
+import { getAppData, restoreBackup, setTheme } from '../src/state/appData';
 import { resetPremiumForTests } from '../src/state/premium';
 
 const FREE_NAMES = ['Frappé', 'Carnet', 'Contraste', 'Ardoise'];
-const PREMIUM_NAMES = ['Feutre', 'Terrain', 'Arcade', 'Braise', 'Provence', 'Lagon', 'Sakura', 'Cosmos'];
+const PREMIUM_NAMES = ['Soie', 'Aurore', 'Encre', 'Kintsugi', 'Opale', 'Abysses', 'Braise', 'Feutre', 'Terrain', 'Arcade', 'Provence', 'Lagon', 'Sakura', 'Cosmos'];
 
 async function openSettingsWith(store: PremiumStore) {
   setStore(store);
@@ -83,6 +84,16 @@ describe("écran d'achat", () => {
     expect(await screen.findByText('Premium débloqué')).toBeTruthy();
     await fireEvent.press(screen.getByText('Utiliser Lagon'));
     expect(getAppData().themeId).toBe('lagon');
+  });
+
+  it('retrouve une matière achetée au lancement suivant, et dans une sauvegarde', async () => {
+    await openSettings({ owned: true });
+    setTheme('soie');
+    expect(parseBackup(createBackup([], 'soie'))).toMatchObject({ ok: true, theme: 'soie' });
+    jest.isolateModules(() => {
+      const next = require('../src/state/appData') as typeof import('../src/state/appData');
+      expect(next.getAppData().themeId).toBe('soie');
+    });
   });
 
   it("garde l'écran et reste verrouillé quand l'utilisateur annule", async () => {

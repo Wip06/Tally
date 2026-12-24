@@ -1,5 +1,5 @@
 // English texts. Same entries as fr.ts: TypeScript rejects a missing one.
-import type { ThemeId } from '../../../src/themes';
+import type { ThemeId } from '../core/shared';
 import type { Messages, ThemeText } from './fr';
 
 /** In English only one stays singular. */
@@ -30,6 +30,12 @@ const themes: Record<ThemeId, ThemeText> = {
   lagon: { name: 'Lagoon', mood: 'Turquoise water and coral.' },
   sakura: { name: 'Sakura', mood: 'Cherry trees in bloom. Light theme.' },
   cosmos: { name: 'Cosmos', mood: 'A starry night, far from city lights.' },
+  soie: { name: 'Silk', mood: 'Fabric rippling in the light.' },
+  aurore: { name: 'Aurora', mood: 'Veils of light in the northern sky.' },
+  encre: { name: 'Ink', mood: 'Ink unfurling in water. Light theme.' },
+  kintsugi: { name: 'Kintsugi', mood: 'Pottery mended with gold.' },
+  opale: { name: 'Opal', mood: 'Mother-of-pearl reflections. Light theme.' },
+  abysses: { name: 'Abyss', mood: 'Glimmers from the bottom of the sea.' },
 };
 
 export const en: Messages = {
@@ -346,7 +352,8 @@ export const en: Messages = {
     locked: 'locked',
     lead: 'An animated scene behind every screen and a finish on the team areas: the theme shows during the game too.',
     perks: [
-      'The 8 premium themes: Felt, Court, Arcade, Embers, Provence, Lagoon, Sakura and Cosmos.',
+      '7 living materials that react to your touch: Silk, Aurora, Ink, Kintsugi, Opal, Abyss and Embers.',
+      '7 animated scenes: Felt, Court, Arcade, Provence, Lagoon, Sakura and Cosmos.',
       'One purchase, for good. No subscription.',
       'Get it back on your other devices with “Restore purchases”.',
     ],
