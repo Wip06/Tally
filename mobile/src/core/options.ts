@@ -3,6 +3,7 @@
  * le site les conserve (sauvegarde comprise) mais ne les interprète pas.
  */
 import { t } from '../i18n';
+import { countdownStart } from './rounds';
 import { hasReachedTarget, targetScoreOf, type Counter, type HistoryEntry, type Team } from './shared';
 
 export interface GameOptions {
@@ -20,8 +21,8 @@ export function stepOf(counter: Counter): number {
 }
 
 export function lowestWins(counter: Counter): boolean {
-  // Le tennis a ses propres règles.
-  return counter.mode !== 'tennis' && (counter as Counter & GameOptions).lowestWins === true;
+  // Le tennis et le décompte ont leurs propres règles.
+  return counter.mode !== 'tennis' && countdownStart(counter) === null && (counter as Counter & GameOptions).lowestWins === true;
 }
 
 export function isLowestWinsEntry(entry: HistoryEntry): boolean {
@@ -37,6 +38,7 @@ export function isWinner(counter: Counter, team: Team): boolean {
 
 /** Annonce quand `team` vient d'atteindre l'objectif (ou la limite). */
 export function targetMessage(counter: Counter, team: Team): string {
+  if (countdownStart(counter) !== null) return t.target.zero(team.name);
   if (!lowestWins(counter)) return t.target.reached(team.name);
   const winners = counter.teams.filter(other => isWinner(counter, other)).map(other => other.name);
   return t.target.limit(team.name, winners);

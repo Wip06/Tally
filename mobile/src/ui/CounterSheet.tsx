@@ -3,10 +3,10 @@ import { View } from 'react-native';
 
 import { MODE_LABELS } from '../core/history';
 import { lowestWins, stepOf, STEPS } from '../core/options';
-import { GAME_MODES, gameModeOf } from '../core/rounds';
+import { GAME_MODES, gameModeOf, type RoundOptions } from '../core/rounds';
 import { type Counter } from '../core/shared';
 import { t } from '../i18n';
-import { addTeam, renameCounter, setLowestWins, setScoreMode, setStep, setTargetScore, setTimerDuration } from '../state/appData';
+import { addTeam, renameCounter, setCountdown, setLowestWins, setScoreMode, setStep, setTargetScore, setTimerDuration } from '../state/appData';
 import { Button } from './Button';
 import { Field, FieldLabel } from './Field';
 import { Segmented } from './Segmented';
@@ -14,6 +14,7 @@ import { Sheet } from './Sheet';
 import { SwitchRow } from './SwitchRow';
 
 const MODE_OPTIONS = GAME_MODES.map(value => ({ value, label: MODE_LABELS[value] }));
+const DEFAULT_COUNTDOWN = 501;
 const STEP_OPTIONS = STEPS.map(step => ({ value: String(step), label: `+${step}` }));
 
 interface CounterSheetProps {
@@ -33,6 +34,7 @@ export function CounterSheet(props: CounterSheetProps) {
 function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onDelete }: CounterSheetProps) {
   const timer = counter.type === 'timer';
   const mode = gameModeOf(counter);
+  const countdown = mode === 'rounds' && (counter as Counter & RoundOptions).countdown === true;
   const [target, setTarget] = useState(counter.type === 'score' ? String(counter.targetScore ?? '') : '');
   const [minutes, setMinutes] = useState(counter.type === 'timer' ? String(counter.durationMinutes) : '');
 
@@ -80,7 +82,21 @@ function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onD
           <Segmented options={STEP_OPTIONS} value={String(stepOf(counter))} onChange={step => setStep(counter.id, Number(step))} />
         </View>
       )}
-      {!timer && counter.mode !== 'tennis' && (
+      {mode === 'rounds' && (
+        <SwitchRow
+          label={t.counterSettings.countdown}
+          hint={t.counterSettings.countdownHint}
+          value={countdown}
+          onChange={value => {
+            // Un décompte a besoin d'un départ : 501, comme aux fléchettes, tant qu'on n'en choisit pas un autre.
+            const start = target.trim() || (value ? String(DEFAULT_COUNTDOWN) : '');
+            setTarget(start);
+            setTargetScore(counter.id, start);
+            setCountdown(counter.id, value);
+          }}
+        />
+      )}
+      {!timer && !countdown && counter.mode !== 'tennis' && (
         <SwitchRow
           label={t.counterSettings.lowestWins}
           hint={t.counterSettings.lowestWinsHint}
@@ -90,7 +106,7 @@ function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onD
       )}
       {!timer && (
         <Field
-          label={lowestWins(counter) ? t.counterSettings.limit : t.counterSettings.target}
+          label={countdown ? t.counterSettings.start : lowestWins(counter) ? t.counterSettings.limit : t.counterSettings.target}
           value={target}
           placeholder={t.counterSettings.none}
           keyboardType="number-pad"

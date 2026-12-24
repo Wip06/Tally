@@ -9,7 +9,7 @@ import {
   rankScores,
   verdict,
 } from '../../../core/history';
-import { entryRounds } from '../../../core/rounds';
+import { entryRounds, entryStart, shownScore } from '../../../core/rounds';
 import { prefersDarkText } from '../../../core/shared';
 import { t } from '../../../i18n';
 import { useAppData } from '../../../state/appData';
@@ -33,11 +33,12 @@ export default function HistoryEntryScreen() {
 
   const ranked = rankScores(entry);
   const rounds = entryRounds(entry);
+  const start = entryStart(entry);
   const meta = [
     formatTime(entry.date),
     entry.startedAt ? formatDuration(entry.startedAt, entry.date) : null,
     entryModeLabel(entry),
-    entry.targetScore ? t.history.target(entry.targetScore) : null,
+    entry.targetScore ? (start === null ? t.history.target(entry.targetScore) : t.history.countdown(start)) : null,
   ].filter(Boolean);
 
   return (
@@ -64,7 +65,7 @@ export default function HistoryEntryScreen() {
                     </Text>
                   </View>
                   <View style={[styles.score, { backgroundColor: s.color }]}>
-                    <Text style={[styles.scoreText, { color: ink }]}>{s.score}</Text>
+                    <Text style={[styles.scoreText, { color: ink }]}>{shownScore(s.score, start)}</Text>
                   </View>
                   {entry.mode === 'tennis' && (
                     <Text style={[styles.detail, { color: p.textMuted }]}>
@@ -80,11 +81,12 @@ export default function HistoryEntryScreen() {
         {rounds.length > 0 && (
           <RoundTable
             rounds={rounds}
+            start={start}
             columns={entry.scores.map((s, i) => ({
               key: String(i),
               name: s.name,
               color: s.color,
-              total: s.score,
+              total: shownScore(s.score, start),
               leading: entry.winners.length === 1 && entry.winners[0].name === s.name,
             }))}
           />

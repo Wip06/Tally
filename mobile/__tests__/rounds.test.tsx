@@ -2,7 +2,8 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
 import { entryModeLabel } from '../src/core/history';
-import { entryRounds, gameModeOf, roundsOf } from '../src/core/rounds';
+import { targetMessage } from '../src/core/options';
+import { countdownStart, entryRounds, entryStart, gameModeOf, roundsOf, shownScore } from '../src/core/rounds';
 import { toggleSign } from '../src/core/scorePad';
 import { createBackup, parseBackup } from '../src/core/shared';
 import {
@@ -15,6 +16,7 @@ import {
   restoreBackup,
   saveRound,
   scorePoint,
+  setCountdown,
   setLowestWins,
   setScoreMode,
   setTargetScore,
@@ -180,5 +182,77 @@ describe('écrans', () => {
     expect(gameModeOf(counter())).toBe('rounds');
     await fireEvent.press(screen.getByText('Ajouter une équipe'));
     expect(counter().teams).toHaveLength(3);
+  });
+});
+
+describe('décompte', () => {
+  const left = () => counter().teams.map(team => shownScore(team.score, countdownStart(counter())));
+
+  function darts(): string {
+    const id = createItem('score', '', '', 'darts');
+    setTargetScore(id, '301');
+    return id;
+  }
+
+  it('descend à zéro pile, et ignore une manche qui dépasse', () => {
+    const id = darts();
+    expect(left()).toEqual([301, 301]);
+    saveRound(id, null, round(180, 60));
+    expect(left()).toEqual([121, 241]);
+    // 122 pour 121 restants : dépassé, le score ne bouge pas.
+    expect(saveRound(id, null, round(122, 60))).toBeNull();
+    expect(left()).toEqual([121, 181]);
+    expect(getAppData().leaders[id]).toBe(counter().teams[0].id);
+
+    expect(saveRound(id, null, round(121, 0))).toBe(counter().teams[0].id);
+    expect(left()).toEqual([0, 181]);
+    expect(targetMessage(counter(), counter().teams[0])).toBe('Joueur 1 arrive à 0 !');
+
+    // Corriger une manche ancienne rejuge les suivantes.
+    saveRound(id, 0, round(179, 60));
+    expect(left()).toEqual([0, 181]);
+    expect(roundsOf(counter())).toHaveLength(3);
+
+    resetMatch(id);
+    const entry = counter().history![0];
+    expect(entryStart(entry)).toBe(301);
+    expect(entry.winners.map(w => w.name)).toEqual(['Joueur 1']);
+    expect(left()).toEqual([301, 301]);
+  });
+
+  it('change de départ ou de sens en cours de partie sans perdre les manches', () => {
+    const id = darts();
+    saveRound(id, null, round(180, 60));
+    setTargetScore(id, '501');
+    expect(left()).toEqual([321, 441]);
+    setCountdown(id, false);
+    expect(left()).toEqual([180, 60]);
+    setCountdown(id, true);
+    setTargetScore(id, '');
+    // Sans départ, pas de décompte.
+    expect(left()).toEqual([180, 60]);
+  });
+
+  it('annonce le reste, puis le dépassement, pendant la saisie', async () => {
+    const id = darts();
+    setTargetScore(id, '101');
+    await renderRouter('src/app', { initialUrl: `/counter/${id}` });
+    await fireEvent.press(screen.getByText('Manche 1'));
+    await fireEvent.press(screen.getByLabelText('6'));
+    await fireEvent.press(screen.getByLabelText('0'));
+    expect(screen.getByText('reste 41')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText('0'));
+    expect(screen.getByText('dépassé')).toBeOnTheScreen();
+  });
+
+  it("s'active dans les réglages, avec un départ modifiable", async () => {
+    const id = newSheet();
+    await renderRouter('src/app', { initialUrl: `/counter/${id}` });
+    await fireEvent.press(screen.getByLabelText('Réglages'));
+    await fireEvent(screen.getByLabelText('Décompte'), 'valueChange', true);
+    expect(left()).toEqual([501, 501]);
+    await fireEvent.changeText(screen.getByLabelText('Score de départ'), '301');
+    await fireEvent.press(screen.getByText('Terminé'));
+    expect(left()).toEqual([301, 301]);
   });
 });

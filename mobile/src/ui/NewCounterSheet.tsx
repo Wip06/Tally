@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { t } from '../i18n';
+import { GAMES, type GameId } from '../core/games';
 import type { CounterType } from '../core/shared';
-import { createItem } from '../state/appData';
+import { createItem, setTargetScore } from '../state/appData';
 import { Button } from './Button';
 import { Field, FieldLabel } from './Field';
+import { GamePicker } from './GamePicker';
 import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
 
@@ -26,10 +28,23 @@ export function NewCounterSheet(props: NewCounterSheetProps) {
 
 function NewCounterForm({ onClose, onCreated }: NewCounterSheetProps) {
   const [type, setType] = useState<CounterType>('score');
+  const [game, setGame] = useState<GameId | null>(null);
+  const [target, setTarget] = useState('');
   const [name, setName] = useState('');
   const [minutes, setMinutes] = useState('');
 
-  const create = () => onCreated(createItem(type, name, minutes));
+  const model = type === 'score' && game ? GAMES[game] : null;
+  const hasTarget = model !== null && model.target !== null;
+
+  const pickGame = (id: GameId | null) => {
+    setGame(id);
+    setTarget(id ? String(GAMES[id].target ?? '') : '');
+  };
+  const create = () => {
+    const id = createItem(type, name, minutes, type === 'score' ? game : null);
+    if (hasTarget) setTargetScore(id, target);
+    onCreated(id);
+  };
 
   return (
     <Sheet visible title={t.newCounter.title} onClose={onClose}>
@@ -37,9 +52,20 @@ function NewCounterForm({ onClose, onCreated }: NewCounterSheetProps) {
         <FieldLabel>{t.newCounter.type}</FieldLabel>
         <Segmented options={TYPE_OPTIONS} value={type} onChange={setType} />
       </View>
+      {type === 'score' && <GamePicker value={game} onChange={pickGame} />}
+      {hasTarget && (
+        <Field
+          label={model.countdown ? t.counterSettings.start : model.lowestWins ? t.counterSettings.limit : t.counterSettings.target}
+          value={target}
+          placeholder={t.counterSettings.none}
+          keyboardType="number-pad"
+          maxLength={6}
+          onChangeText={setTarget}
+        />
+      )}
       <Field
         label={t.common.name}
-        placeholder={t.newCounter.placeholder}
+        placeholder={type === 'score' && game ? t.games.names[game] : t.newCounter.placeholder}
         value={name}
         maxLength={60}
         returnKeyType="done"

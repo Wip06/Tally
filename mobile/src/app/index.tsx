@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Ellipse, Rect } from 'react-native-svg';
 
 import { lowestWins } from '../core/options';
-import { gameModeOf, type GameMode } from '../core/rounds';
+import { countdownStart, gameModeOf, shownScore, type GameMode } from '../core/rounds';
 import { DEFAULT_TIMER_MINUTES, type Counter } from '../core/shared';
 import { t } from '../i18n';
 import { removeCounter, useAppData } from '../state/appData';
@@ -149,7 +149,7 @@ function CounterRow({ counter, onOpen }: { counter: Counter; onOpen: () => void 
                   <Text style={[styles.teamName, { color: leading ? p.textStrong : p.text }, leading && styles.bold]} numberOfLines={1}>
                     {team.name}
                   </Text>
-                  <Text style={[styles.teamScore, { color: p.textStrong }]}>{team.score}</Text>
+                  <Text style={[styles.teamScore, { color: p.textStrong }]}>{shownScore(team.score, countdownStart(counter))}</Text>
                 </View>
               );
             })}

@@ -42,6 +42,7 @@ export const fr = {
     us: 'Nous',
     them: 'Eux',
     team: (number: number) => `Équipe ${number}`,
+    player: (number: number) => `Joueur ${number}`,
     unnamed: 'Sans nom',
     copyOf: (name: string) => `${name} (copie)`,
   },
@@ -75,6 +76,26 @@ export const fr = {
     create: 'Créer',
   },
 
+  games: {
+    title: 'Jeu',
+    none: 'Autre',
+    noneHint: 'Deux équipes, +1 à chaque toucher. Tout se change ensuite dans les réglages.',
+    names: {
+      belote: 'Belote',
+      tarot: 'Tarot',
+      petanque: 'Pétanque',
+      darts: 'Fléchettes',
+      tennis: 'Tennis, padel',
+      rummy: 'Rami',
+      tenThousand: '10 000',
+      hearts: 'Dame de pique',
+    },
+    teams: (count: number) => `${count} équipes`,
+    players: (count: number) => `${count} joueurs`,
+    countdown: 'décompte jusqu’à 0',
+    lowest: 'le plus petit score gagne',
+  },
+
   counterSettings: {
     timerTitle: 'Réglages du minuteur',
     counterTitle: 'Réglages du compteur',
@@ -84,6 +105,9 @@ export const fr = {
     lowestWins: 'Le plus petit score gagne',
     lowestWinsHint: 'Pour les jeux où il faut marquer le moins possible.',
     limit: 'Score limite (fin de partie)',
+    countdown: 'Décompte',
+    countdownHint: 'Partir du score choisi et descendre à 0 pile, comme aux fléchettes.',
+    start: 'Score de départ',
     target: 'Objectif de score',
     none: 'Aucun',
     addTeam: 'Ajouter une équipe',
@@ -147,6 +171,9 @@ export const fr = {
     next: 'Équipe suivante',
     sign: 'Changer le signe',
     toEnter: 'à saisir',
+    left: (left: string) => `reste ${left}`,
+    bust: 'dépassé',
+    bustHint: 'Il faut finir à 0 pile : au-delà, la manche ne compte pas.',
   },
 
   undo: {
@@ -163,6 +190,7 @@ export const fr = {
   },
 
   target: {
+    zero: (name: string) => `${name} arrive à 0 !`,
     reached: (name: string) => `${name} atteint l'objectif !`,
     limit: (name: string, winners: string[]) =>
       `${name} atteint la limite : ${winners.join(' et ')} ${winners.length > 1 ? 'gagnent' : 'gagne'} !`,
@@ -182,6 +210,7 @@ export const fr = {
     standing: (name: string, won: number, played: number) => `${name} : ${wins(won)} sur ${matches(played)}`,
     missing: 'Partie introuvable',
     target: (score: number) => `Objectif ${score}`,
+    countdown: (start: number) => `De ${start} à 0`,
     underMinute: "moins d'une minute",
     rank: (rank: number) => (rank === 1 ? '1er' : `${rank}e`),
     tie: (names: string[]) => `Égalité entre ${names.join(' et ')}`,

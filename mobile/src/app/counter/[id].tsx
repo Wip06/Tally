@@ -4,7 +4,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { MAX_TILES } from '../../core/board';
 import { stepOf, targetMessage } from '../../core/options';
-import { gameModeOf, roundsOf } from '../../core/rounds';
+import { countdownStart, gameModeOf, roundsOf, shownScore } from '../../core/rounds';
 import { targetScoreOf, type Counter, type Team } from '../../core/shared';
 import { t } from '../../i18n';
 import {
@@ -50,7 +50,8 @@ function hintFor(counter: Counter): string {
   if (gameModeOf(counter) === 'rounds') {
     const target = targetScoreOf(counter);
     const hint = roundsOf(counter).length ? t.rounds.hintCorrect : t.rounds.hintStart;
-    return target === null ? hint : `${t.history.target(target)} · ${hint}`;
+    if (target === null) return hint;
+    return `${countdownStart(counter) === null ? t.history.target(target) : t.history.countdown(target)} · ${hint}`;
   }
   const remove = t.game.hintSwipeLeft;
   if (counter.mode === 'manual') return `${t.game.hintEnter} · ${remove}`;
@@ -224,9 +225,10 @@ export default function CounterScreen() {
               key: team.id,
               name: team.name,
               color: team.color,
-              total: team.score,
+              total: shownScore(team.score, countdownStart(counter)),
               leading: team.id === data.leaders[counter.id],
             }))}
+            start={countdownStart(counter)}
             rounds={rounds.map(round => counter.teams.map(team => round[team.id] ?? null))}
             onPressColumn={setEditedTeamId}
             onPressRound={setEditedRound}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { roundsOf, type Round } from '../core/rounds';
+import { countdownStart, roundsOf, shownScore, tally, type Round } from '../core/rounds';
 import { formatPadInput, pressKey, previewScore, toggleSign, type PadKey } from '../core/scorePad';
 import { prefersDarkText, type Counter } from '../core/shared';
 import { t } from '../i18n';
@@ -59,6 +59,16 @@ function Entry({ counter, index, onClose, onSubmit }: Omit<RoundSheetProps, 'rou
   const following = [...teams.slice(activeIndex + 1), ...teams.slice(0, activeIndex)];
   const nextTeam = following.find(team => !inputOf(team.id));
 
+  const start = countdownStart(counter);
+  /** Total de l'équipe si on validait la saisie telle quelle. */
+  const preview = (id: string) => {
+    const values = roundsOf(counter).map(round => round[id]);
+    values.splice(index ?? values.length, 1, valueOf(id));
+    const { total, busts } = tally(values, start);
+    if (start === null) return t.rounds.total(signed(total));
+    return busts[index ?? values.length - 1] ? t.rounds.bust : t.rounds.left(signed(shownScore(total, start)));
+  };
+
   const activate = (id: string) => {
     setActiveId(id);
     setFresh(true);
@@ -110,7 +120,6 @@ function Entry({ counter, index, onClose, onSubmit }: Omit<RoundSheetProps, 'rou
         {teams.map(team => {
           const ink = prefersDarkText(team.color) ? p.inkDark : '#ffffff';
           const input = inputOf(team.id);
-          const total = team.score - (saved[team.id] ?? 0) + valueOf(team.id);
           const active = team.id === activeId;
           return (
             <Pressable
@@ -118,7 +127,7 @@ function Entry({ counter, index, onClose, onSubmit }: Omit<RoundSheetProps, 'rou
               testID={`round-team-${team.name}`}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              accessibilityLabel={`${team.name}, ${input ? signed(valueOf(team.id)) : t.rounds.toEnter}, ${t.rounds.total(signed(total))}`}
+              accessibilityLabel={`${team.name}, ${input ? signed(valueOf(team.id)) : t.rounds.toEnter}, ${preview(team.id)}`}
               onPress={() => activate(team.id)}
               style={[styles.team, { width, backgroundColor: team.color, borderColor: active ? p.textStrong : team.color }]}
             >
@@ -129,14 +138,14 @@ function Entry({ counter, index, onClose, onSubmit }: Omit<RoundSheetProps, 'rou
                 {/^-?\d+$/.test(input) ? signed(Number(input)) : input ? formatPadInput(input) : '–'}
               </Text>
               <Text style={[styles.total, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit>
-                {t.rounds.total(signed(total))}
+                {preview(team.id)}
               </Text>
             </Pressable>
           );
         })}
       </ScrollView>
       <Text style={[styles.sum, { color: p.text }]}>
-        {t.rounds.sum(signed(teams.reduce((sum, team) => sum + valueOf(team.id), 0)))}
+        {start === null ? t.rounds.sum(signed(teams.reduce((sum, team) => sum + valueOf(team.id), 0))) : t.rounds.bustHint}
       </Text>
       {ROWS.map((row, i) => (
         <View key={i} style={styles.row}>

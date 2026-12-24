@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedRef, useAnimatedStyle, useScrollOffset } from 'react-native-reanimated';
 
+import { tally } from '../core/rounds';
 import { prefersDarkText } from '../core/shared';
 import { t } from '../i18n';
 import { Icon } from './Icon';
@@ -25,6 +26,8 @@ interface RoundTableProps {
   columns: readonly RoundColumn[];
   /** Points de chaque manche, dans l'ordre des colonnes ; `null` : équipe absente. */
   rounds: readonly (readonly (number | null)[])[];
+  /** Score de départ d'un décompte : les manches qui passent sous zéro sont barrées. */
+  start?: number | null;
   /** Vrai : occupe la hauteur disponible, et les manches défilent sous les totaux. */
   fill?: boolean;
   onPressColumn?: (key: string) => void;
@@ -38,7 +41,7 @@ export function columnWidth(available: number, count: number): number {
   return Math.max(MIN_COLUMN, (available - GAP * (count - 1)) / count);
 }
 
-export function RoundTable({ columns, rounds, fill = false, onPressColumn, onPressRound }: RoundTableProps) {
+export function RoundTable({ columns, rounds, start = null, fill = false, onPressColumn, onPressRound }: RoundTableProps) {
   const p = usePalette();
   const [available, setAvailable] = useState(0);
   const width = columnWidth(available, columns.length);
@@ -72,11 +75,13 @@ export function RoundTable({ columns, rounds, fill = false, onPressColumn, onPre
     </Pressable>
   ));
 
+  const busts = columns.map((_, i) => tally(rounds.map(round => round[i]), start).busts);
+
   const rows = rounds.map((round, index) => {
-    const played = round.filter(value => value !== null);
+    const played = round.filter((value, i): value is number => value !== null && !busts[i][index]);
     const best = Math.max(...played);
     const single = played.filter(value => value === best).length === 1;
-    const summary = columns.map((column, i) => `${column.name} ${round[i] === null ? '–' : signed(round[i])}`).join(', ');
+    const summary = columns.map((column, i) => `${column.name} ${round[i] === null ? '–' : signed(round[i])}${busts[i][index] ? ` (${t.rounds.bust})` : ''}`).join(', ');
     return (
       <Pressable
         key={index}
@@ -89,13 +94,14 @@ export function RoundTable({ columns, rounds, fill = false, onPressColumn, onPre
         style={({ pressed }) => [styles.row, line(index), pressed && { backgroundColor: p.surface }]}
       >
         {round.map((value, i) => {
-          const strong = single && value === best;
+          const bust = busts[i][index];
+          const strong = single && !bust && value === best;
           return (
             <Text
               key={columns[i].key}
               numberOfLines={1}
               adjustsFontSizeToFit
-              style={[styles.cell, { width, color: strong ? p.textStrong : p.text, fontWeight: strong ? '800' : '500' }]}
+              style={[styles.cell, { width, color: strong ? p.textStrong : p.text, fontWeight: strong ? '800' : '500' }, bust && { color: p.textMuted, textDecorationLine: 'line-through' }]}
             >
               {value === null ? '–' : signed(value)}
             </Text>

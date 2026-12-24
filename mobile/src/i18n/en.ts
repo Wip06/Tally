@@ -55,6 +55,7 @@ export const en: Messages = {
     us: 'Us',
     them: 'Them',
     team: number => `Team ${number}`,
+    player: number => `Player ${number}`,
     unnamed: 'Unnamed',
     copyOf: name => `${name} (copy)`,
   },
@@ -88,6 +89,26 @@ export const en: Messages = {
     create: 'Create',
   },
 
+  games: {
+    title: 'Game',
+    none: 'Other',
+    noneHint: 'Two teams, +1 per tap. Everything can be changed later in the settings.',
+    names: {
+      belote: 'Belote',
+      tarot: 'French tarot',
+      petanque: 'Pétanque',
+      darts: 'Darts',
+      tennis: 'Tennis, padel',
+      rummy: 'Rummy',
+      tenThousand: '10,000',
+      hearts: 'Hearts',
+    },
+    teams: count => `${count} teams`,
+    players: count => `${count} players`,
+    countdown: 'count down to 0',
+    lowest: 'lowest score wins',
+  },
+
   counterSettings: {
     timerTitle: 'Timer settings',
     counterTitle: 'Counter settings',
@@ -97,6 +118,9 @@ export const en: Messages = {
     lowestWins: 'Lowest score wins',
     lowestWinsHint: 'For games where you want as few points as possible.',
     limit: 'Score limit (ends the game)',
+    countdown: 'Count down',
+    countdownHint: 'Start from the chosen score and reach exactly 0, as in darts.',
+    start: 'Starting score',
     target: 'Target score',
     none: 'None',
     addTeam: 'Add a team',
@@ -160,6 +184,9 @@ export const en: Messages = {
     next: 'Next team',
     sign: 'Change the sign',
     toEnter: 'to enter',
+    left: left => `${left} left`,
+    bust: 'bust',
+    bustHint: 'You must finish on exactly 0: past it, the round does not count.',
   },
 
   undo: {
@@ -177,6 +204,7 @@ export const en: Messages = {
 
   // The team may be "Us" or "Them": these sentences avoid verbs that would have to agree with it.
   target: {
+    zero: name => `${name} reached 0!`,
     reached: name => `${name} reached the target!`,
     limit: (name, winners) => `${name} hit the limit. ${winners.length > 1 ? 'Winners' : 'Winner'}: ${winners.join(' and ')}!`,
   },
@@ -195,6 +223,7 @@ export const en: Messages = {
     standing: (name, won, played) => `${name}: ${wins(won)} out of ${matches(played)}`,
     missing: 'Match not found',
     target: score => `Target ${score}`,
+    countdown: start => `From ${start} to 0`,
     underMinute: 'less than a minute',
     rank: ordinal,
     tie: names => `Tie between ${names.join(' and ')}`,

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatShortDate, rankScores, standings } from '../../../core/history';
+import { entryStart, shownScore } from '../../../core/rounds';
 import type { HistoryEntry } from '../../../core/shared';
 import { t } from '../../../i18n';
 import { useAppData } from '../../../state/appData';
@@ -41,7 +42,7 @@ export default function HistoryScreen() {
                 <Text style={[styles.winners, { color: p.textStrong }]} numberOfLines={2}>
                   {item.winners.map(w => w.name).join(' & ')} (
                   {rankScores(item)
-                    .map(s => s.score)
+                    .map(s => shownScore(s.score, entryStart(item)))
                     .join(' - ')}
                   )
                 </Text>

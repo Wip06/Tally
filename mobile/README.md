@@ -121,7 +121,9 @@ The names below are the French ones.
 - "Lowest score wins": the target becomes the limit that ends the game.
 - Duplicate a counter with its settings and teams.
 
-**Rounds** (`src/core/rounds.ts`) are an option of a "Free" counter (`sheet`, `rounds`), so the shared model is unchanged: the web app keeps them in backups and shows the totals. Points scored in another mode become a round when switching to the sheet. Finished games keep their rounds in the history.
+**Game models** (`src/core/games.ts`): when creating a counter, pick a game (belote, tarot, pétanque, darts…) to get its mode, teams, target and "lowest wins" setting. Everything stays editable. Only public-domain games, no brand names.
+
+**Rounds** (`src/core/rounds.ts`) are an option of a "Free" counter (`sheet`, `rounds`), so the shared model is unchanged: the web app keeps them in backups and shows the totals. With **count down**, the target is the starting score and the first at exactly 0 wins (darts): a round that would go below 0 does not count and is struck through. The stored score stays the sum of points, only the display is reversed (`shownScore`). Points scored in another mode become a round when switching to the sheet. Finished games keep their rounds in the history.
 
 **Preferences** (app settings): vibrations, keep the screen on, shake to roll, face-to-face (with two teams, the top area is turned toward the other player), confetti, theme background art, on-screen help.
 
