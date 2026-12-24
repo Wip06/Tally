@@ -119,7 +119,7 @@ export const en: Messages = {
     lowestWinsHint: 'For games where you want as few points as possible.',
     limit: 'Score limit (ends the game)',
     countdown: 'Count down',
-    countdownHint: 'Start from the chosen score and reach exactly 0, as in darts.',
+    countdownHint: 'Start from the chosen score and reach exactly 0, as in darts. A round that goes past it does not count.',
     start: 'Starting score',
     target: 'Target score',
     none: 'None',
@@ -161,6 +161,8 @@ export const en: Messages = {
   },
 
   team: {
+    usual: 'Usual players',
+    pickName: name => `Pick ${name}`,
     color: 'Color',
     pickColor: color => `Pick color ${color}`,
     colorCode: 'Color code',
@@ -186,7 +188,16 @@ export const en: Messages = {
     toEnter: 'to enter',
     left: left => `${left} left`,
     bust: 'bust',
-    bustHint: 'You must finish on exactly 0: past it, the round does not count.',
+  },
+
+  darts: {
+    board: 'Dartboard',
+    boardHint: 'With VoiceOver, choose "Keypad" to enter the total instead.',
+    target: 'Board',
+    keypad: 'Keypad',
+    remove: 'Remove the last dart',
+    dart: (number, label) => `Dart ${number}: ${label}`,
+    toThrow: 'to throw',
   },
 
   undo: {

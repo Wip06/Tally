@@ -106,7 +106,7 @@ export const fr = {
     lowestWinsHint: 'Pour les jeux où il faut marquer le moins possible.',
     limit: 'Score limite (fin de partie)',
     countdown: 'Décompte',
-    countdownHint: 'Partir du score choisi et descendre à 0 pile, comme aux fléchettes.',
+    countdownHint: 'Partir du score choisi et descendre à 0 pile, comme aux fléchettes. Une manche qui dépasse ne compte pas.',
     start: 'Score de départ',
     target: 'Objectif de score',
     none: 'Aucun',
@@ -148,6 +148,8 @@ export const fr = {
   },
 
   team: {
+    usual: 'Joueurs habituels',
+    pickName: (name: string) => `Choisir ${name}`,
     color: 'Couleur',
     pickColor: (color: string) => `Choisir la couleur ${color}`,
     colorCode: 'Code couleur',
@@ -173,7 +175,16 @@ export const fr = {
     toEnter: 'à saisir',
     left: (left: string) => `reste ${left}`,
     bust: 'dépassé',
-    bustHint: 'Il faut finir à 0 pile : au-delà, la manche ne compte pas.',
+  },
+
+  darts: {
+    board: 'Cible de fléchettes',
+    boardHint: 'Avec VoiceOver, choisis plutôt « Clavier » pour saisir le total.',
+    target: 'Cible',
+    keypad: 'Clavier',
+    remove: 'Retirer la dernière fléchette',
+    dart: (number: number, label: string) => `Fléchette ${number} : ${label}`,
+    toThrow: 'à lancer',
   },
 
   undo: {

@@ -123,7 +123,9 @@ The names below are the French ones.
 
 **Game models** (`src/core/games.ts`): when creating a counter, pick a game (belote, tarot, pétanque, darts…) to get its mode, teams, target and "lowest wins" setting. Everything stays editable. Only public-domain games, no brand names.
 
-**Rounds** (`src/core/rounds.ts`) are an option of a "Free" counter (`sheet`, `rounds`), so the shared model is unchanged: the web app keeps them in backups and shows the totals. With **count down**, the target is the starting score and the first at exactly 0 wins (darts): a round that would go below 0 does not count and is struck through. The stored score stays the sum of points, only the display is reversed (`shownScore`). Points scored in another mode become a round when switching to the sheet. Finished games keep their rounds in the history.
+**Usual players** (`src/core/players.ts`): the team panel suggests names already used in other counters and in the history, most used first. They are computed from existing data, nothing more is stored.
+
+**Rounds** (`src/core/rounds.ts`) are an option of a "Free" counter (`sheet`, `rounds`), so the shared model is unchanged: the web app keeps them in backups and shows the totals. With **count down**, the target is the starting score and the first at exactly 0 wins (darts): a round that would go below 0 does not count and is struck through. The stored score stays the sum of points, only the display is reversed (`shownScore`). In count down, scores can be entered on a dartboard (`src/core/darts.ts`, `src/ui/Dartboard.tsx`): touch, slide to adjust, release to plant the dart, three per turn. Its double and triple rings are wider than real ones, to be touchable. A switch goes back to the keypad. Points scored in another mode become a round when switching to the sheet. Finished games keep their rounds in the history.
 
 **Preferences** (app settings): vibrations, keep the screen on, shake to roll, face-to-face (with two teams, the top area is turned toward the other player), confetti, theme background art, on-screen help.
 

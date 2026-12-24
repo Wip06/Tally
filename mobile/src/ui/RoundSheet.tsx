@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { DARTS_PER_TURN } from '../core/darts';
 import { countdownStart, roundsOf, shownScore, tally, type Round } from '../core/rounds';
 import { formatPadInput, pressKey, previewScore, toggleSign, type PadKey } from '../core/scorePad';
 import { prefersDarkText, type Counter } from '../core/shared';
 import { t } from '../i18n';
+import { setPref, usePrefs } from '../state/prefs';
 import { Button } from './Button';
+import { Dartboard, type Dart } from './Dartboard';
 import { haptic } from './haptics';
 import { Icon } from './Icon';
 import { columnWidth, signed } from './RoundTable';
+import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
 import { RADIUS, usePalette } from './theme';
 
@@ -21,6 +25,10 @@ const ROWS: readonly (readonly RoundKey[])[] = [
   ['clear', '0', 'sign', 'next'],
 ];
 const TILE_GAP = 6;
+const ENTRY_OPTIONS = [
+  { value: 'board', label: t.darts.target },
+  { value: 'keypad', label: t.darts.keypad },
+] as const;
 
 interface RoundSheetProps {
   counter: Counter;
@@ -91,7 +99,20 @@ function Entry({ counter, index, onClose, onSubmit }: Omit<RoundSheetProps, 'rou
     }
     const replaces = fresh && /\d/.test(key);
     setFresh(false);
+    // Un total tapé remplace les fléchettes plantées.
+    setDarts({ ...darts, [activeId]: [] });
     setInputs({ ...inputs, [activeId]: key === 'sign' ? toggleSign(input) : pressKey(replaces ? '' : input, key) });
+  };
+
+  const board = usePrefs().dartboard && start !== null;
+  const [darts, setDarts] = useState<Record<string, Dart[]>>({});
+  const thrown = darts[activeId] ?? [];
+  const window = useWindowDimensions();
+  const boardSize = Math.min(window.width - 40, window.height * 0.42);
+  /** Le score de l'équipe suit ses fléchettes ; sans fléchette, il redevient à saisir. */
+  const throwDarts = (next: Dart[]) => {
+    setDarts({ ...darts, [activeId]: next });
+    setInputs({ ...inputs, [activeId]: next.length ? String(next.reduce((sum, dart) => sum + dart.points, 0)) : '' });
   };
 
   // Au-delà de quatre équipes les cases défilent : celle qu'on remplit reste visible.
@@ -144,10 +165,61 @@ function Entry({ counter, index, onClose, onSubmit }: Omit<RoundSheetProps, 'rou
           );
         })}
       </ScrollView>
-      <Text style={[styles.sum, { color: p.text }]}>
-        {start === null ? t.rounds.sum(signed(teams.reduce((sum, team) => sum + valueOf(team.id), 0))) : t.rounds.bustHint}
-      </Text>
-      {ROWS.map((row, i) => (
+      {start === null ? (
+        <Text style={[styles.sum, { color: p.text }]}>
+          {t.rounds.sum(signed(teams.reduce((sum, team) => sum + valueOf(team.id), 0)))}
+        </Text>
+      ) : (
+        <Segmented
+          options={ENTRY_OPTIONS}
+          value={board ? 'board' : 'keypad'}
+          onChange={value => setPref('dartboard', value === 'board')}
+        />
+      )}
+      {board && (
+        <>
+          <Dartboard
+            size={boardSize}
+            darts={thrown}
+            enabled={thrown.length < DARTS_PER_TURN}
+            onDart={dart => throwDarts([...thrown, dart])}
+          />
+          <View style={styles.row}>
+            {Array.from({ length: DARTS_PER_TURN }, (_, i) => (
+              <View
+                key={i}
+                accessible
+                accessibilityLabel={t.darts.dart(i + 1, thrown[i]?.label ?? t.darts.toThrow)}
+                style={[styles.slot, { borderColor: thrown[i] ? p.primary : p.border }]}
+              >
+                <Text style={[styles.slotText, { color: thrown[i] ? p.textStrong : p.textMuted }]}>{thrown[i]?.label ?? '–'}</Text>
+              </View>
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.darts.remove}
+              accessibilityState={{ disabled: !thrown.length }}
+              disabled={!thrown.length}
+              onPress={() => {
+                haptic.key();
+                throwDarts(thrown.slice(0, -1));
+              }}
+              style={({ pressed }) => [styles.key, { backgroundColor: p.bg1 }, (pressed || !thrown.length) && styles.pressed]}
+            >
+              <Icon name="erase" color={p.textMuted} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={label('next')}
+              onPress={() => press('next')}
+              style={({ pressed }) => [styles.key, { backgroundColor: p.primary }, pressed && styles.pressed]}
+            >
+              <Icon name={nextTeam ? 'forward' : 'check'} size={26} color={p.primaryContrast} />
+            </Pressable>
+          </View>
+        </>
+      )}
+      {!board && ROWS.map((row, i) => (
         <View key={i} style={styles.row}>
           {row.map(key => (
             <Pressable
@@ -197,6 +269,8 @@ const styles = StyleSheet.create({
   sum: { fontSize: 14, fontWeight: '600', marginVertical: 4 },
   row: { flexDirection: 'row', gap: 8 },
   key: { flex: 1, height: 54, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center' },
+  slot: { flex: 1, height: 54, borderRadius: RADIUS.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  slotText: { fontSize: 18, fontWeight: '800', fontVariant: ['tabular-nums'] },
   keyText: { fontSize: 24, fontWeight: '700' },
   action: { flex: 1 },
   pressed: { opacity: 0.6 },

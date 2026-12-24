@@ -13,6 +13,8 @@ export interface Prefs {
   hints: boolean;
   backdrop: boolean;
   shakeToRoll: boolean;
+  /** En décompte, saisir sur la cible plutôt qu'au clavier. Retient le dernier choix. */
+  dartboard: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -23,6 +25,7 @@ export const DEFAULT_PREFS: Prefs = {
   hints: true,
   backdrop: true,
   shakeToRoll: true,
+  dartboard: true,
 };
 
 const STORAGE_KEY = 'tally-mobile-prefs-v1';

@@ -238,6 +238,7 @@ describe('décompte', () => {
     setTargetScore(id, '101');
     await renderRouter('src/app', { initialUrl: `/counter/${id}` });
     await fireEvent.press(screen.getByText('Manche 1'));
+    await fireEvent.press(screen.getByText('Clavier'));
     await fireEvent.press(screen.getByLabelText('6'));
     await fireEvent.press(screen.getByLabelText('0'));
     expect(screen.getByText('reste 41')).toBeOnTheScreen();
