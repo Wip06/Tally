@@ -17,6 +17,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { backSource, zoneSource } from '../core/materialShaders';
 import { MATERIALS, type MaterialId } from '../core/materials';
 import { useMaterialId } from '../state/material';
+import { useActiveMaterial } from './theme';
 
 /** Soixante images par seconde au plus, même sur un écran à 120 Hz. */
 const FRAME_MS = 15;
@@ -32,10 +33,17 @@ const clock = makeMutable(START);
 
 /** Fait avancer l'heure des matières tant que son écran est visible. Un par écran. */
 export function MaterialClock() {
-  return useMaterialId() ? <Clock /> : null;
+  // Mesure de fluidité pendant l'essai : une matière ne s'essaie qu'en développement.
+  const trial = useMaterialId() !== null;
+  return useActiveMaterial() ? <Clock meter={trial} /> : null;
 }
 
-function Clock() {
+/** Pour un aperçu : l'heure n'avance que si l'écran ne la fait pas déjà avancer. */
+export function PreviewClock() {
+  return useActiveMaterial() ? null : <Clock meter={false} />;
+}
+
+function Clock({ meter }: { meter: boolean }) {
   const live = useIsFocused();
   const still = useReducedMotion();
   const pending = useSharedValue(0);
@@ -51,7 +59,7 @@ function Clock() {
     }
     const total = { frames: count.value.frames + (drawn ? 1 : 0), ms: count.value.ms + ms };
     if (total.ms >= 1000) {
-      scheduleOnRN(setRate, Math.round((total.frames * 1000) / total.ms));
+      if (meter) scheduleOnRN(setRate, Math.round((total.frames * 1000) / total.ms));
       total.frames = 0;
       total.ms = 0;
     }
@@ -62,8 +70,7 @@ function Clock() {
     return () => frame.setActive(false);
   }, [frame, live, still]);
 
-  // Mesure de l'essai : les matières n'existent qu'en développement (voir state/material.ts).
-  if (rate === null) return null;
+  if (!meter || rate === null) return null;
   return (
     <View pointerEvents="none" style={styles.meter} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Text allowFontScaling={false} style={styles.meterText}>{`${rate} images/s`}</Text>

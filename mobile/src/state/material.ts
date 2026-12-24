@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 
 // Installe localStorage avant la première lecture.
 import '../core/shared';
-import { isMaterialId, MATERIALS, type Material, type MaterialId } from '../core/materials';
+import { isMaterialId, type MaterialId } from '../core/materials';
 
 const STORAGE_KEY = 'tally-mobile-material-trial';
 const stored = __DEV__ ? localStorage.getItem(STORAGE_KEY) : null;
@@ -34,9 +34,4 @@ export function subscribeMaterial(listener: () => void): () => void {
 
 export function useMaterialId(): MaterialId | null {
   return useSyncExternalStore(subscribeMaterial, getMaterialId);
-}
-
-export function useMaterial(): Material | null {
-  const id = useMaterialId();
-  return id && MATERIALS[id];
 }

@@ -178,7 +178,8 @@ it('affiche un minuteur sans équipe, puis avec', async () => {
 
   for (const name of ['Frappé', 'Carnet', 'Contraste', 'Ardoise']) expect(screen.getByText(name)).toBeTruthy();
   for (const name of ['Feutre', 'Terrain', 'Arcade', 'Braise', 'Provence', 'Lagon', 'Sakura', 'Cosmos']) {
-    expect(screen.queryByText(name)).toBeNull();
+    // Par l'étiquette des thèmes : les matières à l'essai, visibles en développement, ont la leur.
+    expect(screen.queryByLabelText(new RegExp(`^${name}`))).toBeNull();
   }
 });
 

@@ -19,6 +19,7 @@ export function MaterialTrial() {
             <Pressable
               key={id ?? 'none'}
               accessibilityRole="button"
+              accessibilityLabel={id ? `Matière ${MATERIALS[id].name}` : 'Aucune matière'}
               accessibilityState={{ selected }}
               onPress={() => setMaterial(id)}
               style={[styles.chip, { backgroundColor: selected ? p.primary : p.surface, borderColor: p.border }]}

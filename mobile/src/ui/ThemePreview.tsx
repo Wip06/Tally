@@ -7,8 +7,10 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { MATERIALS, THEME_MATERIALS } from '../core/materials';
 import { PALETTES } from '../core/palettes';
 import { getTheme, prefersDarkText, type ThemeId } from '../core/shared';
+import { MaterialView, PreviewClock } from './MaterialView';
 import { THEME_SCENES } from './scenes';
 import { SceneMotion } from './scenes/motion';
 import type { Size } from './scenes/random';
@@ -26,6 +28,8 @@ export function ThemePreview({ themeId }: { themeId: ThemeId }) {
   const reducedMotion = useReducedMotion();
   const palette = PALETTES[themeId];
   const scenes = THEME_SCENES[themeId];
+  const materialId = THEME_MATERIALS[themeId];
+  const material = materialId && MATERIALS[materialId];
   const colors = getTheme(themeId).teamColors;
   const zone: Size = { width: (size.width - GAP * 3) / 2, height: size.height - GAP * 2 };
 
@@ -37,6 +41,12 @@ export function ThemePreview({ themeId }: { themeId: ThemeId }) {
       onLayout={event => setSize(event.nativeEvent.layout)}
       style={[styles.card, { backgroundColor: palette.bg1, borderColor: palette.border }]}
     >
+      {size.width > 0 && materialId && (
+        <>
+          <PreviewClock />
+          <MaterialView id={materialId} kind="back" {...size} />
+        </>
+      )}
       {size.width > 0 && scenes && (
         <SceneMotion.Provider value={focused && !reducedMotion}>
           <View style={StyleSheet.absoluteFill}>
@@ -49,10 +59,12 @@ export function ThemePreview({ themeId }: { themeId: ThemeId }) {
           {SCORES.map((score, i) => {
             const color = colors[i === 0 ? 1 : 6];
             const dark = prefersDarkText(color);
+            const ink = material?.ink ?? (dark ? palette.inkDark : '#ffffff');
             return (
               <View key={i} style={[styles.zone, { backgroundColor: color }]}>
+                {materialId && <MaterialView id={materialId} kind="zone" {...zone} color={color} seed={i + 1} />}
                 {scenes && <scenes.Skin {...zone} seed={seedOf(`preview-${themeId}-${i}`)} onLight={dark} />}
-                <Text style={[styles.score, { color: dark ? palette.inkDark : '#ffffff' }]}>{score}</Text>
+                <Text style={[styles.score, { color: ink }, material?.font]}>{score}</Text>
               </View>
             );
           })}

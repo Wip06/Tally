@@ -1,6 +1,6 @@
 /**
  * Décor derrière chaque écran. Les thèmes gratuits ont un motif discret ; les thèmes premium
- * ont une scène animée, dans `scenes/`.
+ * ont une matière vivante (`MaterialView`) ou une scène animée, dans `scenes/`.
  */
 import { useIsFocused } from 'expo-router';
 import { memo, useState, type ReactNode } from 'react';
@@ -11,12 +11,12 @@ import Svg, { Circle, Defs, Line, Path, RadialGradient, Stop } from 'react-nativ
 import { PALETTES, type Palette } from '../core/palettes';
 import type { ThemeId } from '../core/shared';
 import { useAppData } from '../state/appData';
-import { useMaterialId } from '../state/material';
 import { usePrefs } from '../state/prefs';
 import { MaterialView } from './MaterialView';
 import { THEME_SCENES } from './scenes';
 import { SceneMotion } from './scenes/motion';
 import { scatter, type Size } from './scenes/random';
+import { useActiveMaterial } from './theme';
 
 const steps = (length: number, gap: number) => Array.from({ length: Math.ceil(length / gap) }, (_, i) => (i + 1) * gap);
 
@@ -85,7 +85,7 @@ const Art = memo(function Art({ themeId, width, height }: Size & { themeId: Them
 export function Backdrop() {
   const { themeId } = useAppData();
   const { backdrop } = usePrefs();
-  const material = useMaterialId();
+  const material = useActiveMaterial();
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
   // Une scène ne bouge que sur l'écran visible, et pas quand les animations réduites sont demandées.
   const focused = useIsFocused();

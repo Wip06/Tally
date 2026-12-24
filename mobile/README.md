@@ -72,7 +72,7 @@ In development, Expo Go has no purchase module, so a simulated store answers (pr
 
 ### Premium theme scenes
 
-A premium theme is more than colors. Each of the 8 premium themes (Feutre, Terrain, Arcade, Braise, Provence, Lagon, Sakura, Cosmos) has two parts in `src/ui/scenes/<Theme>.tsx`, registered in `src/ui/scenes/index.ts` (`THEME_SCENES`). The free themes keep the simple backdrop of `src/ui/Backdrop.tsx`.
+A premium theme is more than colors. Braise is a living material (see **Materials**). Each of the 7 others (Feutre, Terrain, Arcade, Provence, Lagon, Sakura, Cosmos) has two parts in `src/ui/scenes/<Theme>.tsx`, registered in `src/ui/scenes/index.ts` (`THEME_SCENES`). The free themes keep the simple backdrop of `src/ui/Backdrop.tsx`.
 
 - `<Theme>Scene`: an animated scene behind every screen. Each layer is a static SVG, moved by `Motion` (`scenes/motion.tsx`) with opacity and transforms only, so the drawing is computed once. Scenes stand still when the screen is not in front, or when the phone asks for reduced motion.
 - `<Theme>Skin`: a static relief and pattern over each team zone, drawn by `ZoneSkin` (`scenes/skins.tsx`), so the theme shows during a game. It is seeded per team, follows the "theme backdrop" preference, and must stay readable on light and dark team colors (`onLight`).
@@ -127,7 +127,7 @@ The names below are the French ones.
 
 **Result image** (`src/core/result.ts`, `src/ui/ResultImage.tsx`): a 4:5 picture of the ranking, or of the winner with every round (up to 20), in the colours of the current theme. Shared from the end-of-game banner, the counter settings or the history. It uses `react-native-view-shot` and `expo-sharing`, which are native: it needs a new build, not an update.
 
-**Materials on trial** (`src/core/materials.ts`, `src/core/materialShaders.ts`, `src/ui/MaterialView.tsx`): seven animated Skia shaders (silk, aurora, ink, kintsugi, opal, deep sea, embers) that fill each player's zone in their colour and ripple under the finger. Candidates for the premium themes. Development only: pick one at the top of the settings; release builds never show them.
+**Materials** (`src/core/materials.ts`, `src/core/materialShaders.ts`, `src/ui/MaterialView.tsx`): seven animated Skia shaders (silk, aurora, ink, kintsugi, opal, deep sea, embers) that fill each player's zone in their colour and ripple under the finger. The premium theme Braise uses one (`THEME_MATERIALS`). The others are candidates for the premium themes, on trial in development only: pick one at the top of the settings; release builds never show them.
 
 **Usual players** (`src/core/players.ts`): the team panel suggests names already used in other counters and in the history, most used first. They are computed from existing data, nothing more is stored.
 

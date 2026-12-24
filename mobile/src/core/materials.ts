@@ -1,5 +1,7 @@
-/** Les sept matières vivantes à l'essai : noms, couleurs d'interface et couleurs de joueur. */
+/** Les sept matières vivantes : noms, couleurs d'interface et couleurs de joueur. */
 import { PALETTES, type Palette } from './palettes';
+import type { ThemeId } from './shared';
+import { MOBILE_TEAM_COLORS } from './teamColors';
 
 export const MATERIAL_IDS = ['soie', 'aurore', 'encre', 'kintsugi', 'opale', 'abysses', 'braise'] as const;
 export type MaterialId = (typeof MATERIAL_IDS)[number];
@@ -103,13 +105,16 @@ export const MATERIALS: Record<MaterialId, Material> = {
     teamColors: ['#f2524a', '#ff7a45', '#e0a02c', '#8fb436', '#23b07a', '#12b5b0', '#2ea3e6', '#4a7dff', '#7a5cf0', '#b04fd8', '#e8559a', '#7f98a8'],
   },
   braise: {
-    name: 'Braise vivante',
+    name: 'Braise',
     quality: 0.42,
     ...LIGHT,
     font: { fontFamily: 'Avenir Next', fontWeight: '700' },
     palette: PALETTES.braise,
-    teamColors: ['#ff4630', '#ff7a26', '#ffb02e', '#a8d62f', '#2fd07c', '#1fc9c4', '#3aa8ff', '#4a6dff', '#8f5cff', '#d24ff0', '#ff4f96', '#c9b8ac'],
+    teamColors: MOBILE_TEAM_COLORS.braise!,
   },
 };
+
+/** Thèmes dont le décor et les zones sont une matière. Les autres matières ne sont encore qu'à l'essai. */
+export const THEME_MATERIALS: Partial<Record<ThemeId, MaterialId>> = { braise: 'braise' };
 
 export const isMaterialId = (value: unknown): value is MaterialId => MATERIAL_IDS.includes(value as MaterialId);

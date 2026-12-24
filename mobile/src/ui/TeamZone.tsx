@@ -5,12 +5,12 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 
 import { t } from '../i18n';
 import { pointLabel, prefersDarkText, type ScoreMode, type Team } from '../core/shared';
-import { useMaterial, useMaterialId } from '../state/material';
+import { MATERIALS } from '../core/materials';
 import { Icon } from './Icon';
 import { MaterialView, type Pulse } from './MaterialView';
 import { seedOf } from './scenes/random';
 import { ZoneSkin } from './scenes/skins';
-import { RADIUS, usePalette } from './theme';
+import { RADIUS, useActiveMaterial, usePalette } from './theme';
 
 /** Distance de glissement vers le bas qui retire un point. */
 const SWIPE_DISTANCE = 40;
@@ -46,8 +46,8 @@ export function TeamZone(props: TeamZoneProps) {
   const tennis = mode === 'tennis';
   const canRemove = mode !== 'manual';
 
-  const materialId = useMaterialId();
-  const material = useMaterial();
+  const materialId = useActiveMaterial();
+  const material = materialId && MATERIALS[materialId];
   const dark = material ? !material.palette.dark : prefersDarkText(team.color);
   const ink = material?.ink ?? (dark ? p.inkDark : '#ffffff');
   const veil = dark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.22)';

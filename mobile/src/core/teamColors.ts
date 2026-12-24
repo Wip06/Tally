@@ -16,6 +16,12 @@ export const MOBILE_TEAM_COLORS: Partial<Record<ThemeId, readonly string[]>> = {
     '#2fd3a0', '#2ec9d6', '#6fc6ff', '#4a7bf5',
     '#8a5cf6', '#d24fd9', '#ff82bd', '#c8d0ea',
   ],
+  // Des flammes de toutes les couleurs, et la cendre en neutre.
+  braise: [
+    '#ff4630', '#ff7a26', '#ffb02e', '#a8d62f',
+    '#2fd07c', '#1fc9c4', '#3aa8ff', '#4a6dff',
+    '#8f5cff', '#d24ff0', '#ff4f96', '#c9b8ac',
+  ],
   // Corail, mangue, lagune, orchidée : des tons tropicaux francs, le sable en neutre.
   lagon: [
     '#ff5a5f', '#ff9a4a', '#ffd23f', '#9ddc5a',

@@ -1,5 +1,5 @@
 /**
- * Matières vivantes : six thèmes à l'essai, dessinés par la puce graphique (SkSL, le langage de Skia).
+ * Matières vivantes, dessinées par la puce graphique (SkSL, le langage de Skia).
  * Chaque matière donne `back`, le fond de l'écran, et `zone`, la zone d'un joueur dans sa couleur.
  *
  * Unités : la largeur de l'écran vaut 1, l'origine est le coin de l'écran (`back`) ou le centre de la zone (`zone`).
