@@ -219,6 +219,7 @@ export const fr = {
 
   settings: {
     title: 'Réglages',
+    rate: 'Noter +1 sur l’App Store',
     version: (version: string) => `Version ${version}`,
     theme: 'Thème',
     themeHint: "S'applique tout de suite à toute l'application, et reste enregistré sur cet appareil.",

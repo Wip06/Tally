@@ -1,0 +1,18 @@
+Hello,
+
++1 is a score keeper for card games, board games and sports. No account, login or sample file is needed, and the core features work offline.
+
+WHAT CHANGED IN 1.0.1
+- After at least three finished games, the app may ask for a rating with Apple's standard review prompt (SKStoreReviewController), at most once per app version. It never blocks the app and nothing is offered in exchange.
+- Settings has a "Rate +1 on the App Store" button that opens the App Store review page.
+
+HOW TO SEE IT
+Create a counter, score a few points, then tap "Reset" and confirm. After the third finished game, the system may show the review prompt.
+
+EXTERNAL SERVICES
+Only Expo's EAS Update, contacted at launch to check for bug fixes (technical information and a random installation identifier). No analytics, advertising or tracking.
+
+IN-APP PURCHASES
+None in this version. The code contains a one-time purchase for extra themes, planned for a later version. It is switched off: no purchase screen can be reached and the app does not contact the store for it. It will be submitted with its In-App Purchase product for review before it is enabled.
+
+Best regards

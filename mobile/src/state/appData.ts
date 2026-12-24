@@ -316,7 +316,9 @@ export function setScore(counterId: string, teamId: string, score: number): bool
 }
 
 /** Remet les scores à zéro. Pour un compteur de score, la partie rejoint l'historique. */
-export function resetMatch(counterId: string): void {
+/** Renvoie vrai si une partie a été ajoutée à l'historique. */
+export function resetMatch(counterId: string): boolean {
+  let saved = false;
   update(counterId, counter => {
     // L'instantané est pris avant l'ajout à l'historique : « Annuler » retire aussi la partie enregistrée.
     pushUndo(counter, t.undo.reset);
@@ -324,13 +326,15 @@ export function resetMatch(counterId: string): void {
       const previous = counter.history?.[0];
       logMatchToHistory(counter);
       const logged = counter.history?.[0];
-      if (logged && logged !== previous && lowestWins(counter)) applyLowestWins(logged);
+      saved = !!logged && logged !== previous;
+      if (logged && saved && lowestWins(counter)) applyLowestWins(logged);
       counter.servingTeamId = null;
     }
     resetScores(counter);
     leaderMemory.delete(counter.id);
     saveState();
   });
+  return saved;
 }
 
 export function undoLastAction(): void {

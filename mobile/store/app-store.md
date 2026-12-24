@@ -12,10 +12,10 @@ Les mots-clés ne répètent pas les mots du nom et du sous-titre, qu'Apple inde
 +1 – Compteur de points
 ```
 
-**Sous-titre / Subtitle** (24/30)
+**Sous-titre / Subtitle** (30/30)
 
 ```
-Scores, minuteurs et dés
+Belote, tarot, jeux de société
 ```
 
 **Texte promotionnel / Promotional text** (151/170)
@@ -24,10 +24,10 @@ Scores, minuteurs et dés
 Belote, tarot, fléchettes, pétanque, tennis… Comptez les points de vos parties en équipes colorées, avec minuteurs et dés. Sans compte, sans publicité.
 ```
 
-**Mots-clés / Keywords** (97/100)
+**Mots-clés / Keywords** (94/100)
 
 ```
-belote,tarot,pétanque,fléchettes,padel,tennis,jeu de société,partie,manche,marqueur,équipe,chrono
+score,marqueur,feuille,pétanque,fléchettes,padel,tennis,coinche,rami,carte,dés,minuteur,manche
 ```
 
 **Description** (1581/4000)
@@ -67,16 +67,16 @@ SIMPLE ET DISCRET
 
 ## English (second localization)
 
-**Nom / Name** (18/30)
+**Nom / Name** (27/30)
 
 ```
-+1 – Score Counter
++1 – Score Counter & Keeper
 ```
 
-**Sous-titre / Subtitle** (23/30)
+**Sous-titre / Subtitle** (28/30)
 
 ```
-Scores, timers and dice
+Board game & card scoreboard
 ```
 
 **Texte promotionnel / Promotional text** (111/170)
@@ -85,10 +85,10 @@ Scores, timers and dice
 Cards, darts, tennis, board games… Keep score in colorful team areas, with timers and dice. No account, no ads.
 ```
 
-**Mots-clés / Keywords** (96/100)
+**Mots-clés / Keywords** (93/100)
 
 ```
-tally,scoreboard,card games,darts,padel,tennis,board game,game night,team,chrono,petanque,belote
+tally,tracker,points,darts,padel,tennis,dice,roller,timer,night,team,pad,dominoes,rummy,sheet
 ```
 
 **Description** (1320/4000)
@@ -124,6 +124,16 @@ SIMPLE AND DISCREET
 • No account, no ads
 • Your counters and history stay on your device, and everything works offline
 • In French and English
+```
+
+## Nouveautés de la 1.0.1 / What's New
+
+```
+Plus simple de donner votre avis : un bouton « Noter +1 » dans les réglages. Merci de jouer avec +1 !
+```
+
+```
+Sharing your opinion is easier: there is now a “Rate +1” button in the settings. Thanks for playing with +1!
 ```
 
 ## Informations de l'app
@@ -167,7 +177,7 @@ D'après la page d'Apple (https://developer.apple.com/help/app-store-connect/ref
 
 Les 7 images prêtes à l'envoi sont dans `screenshots/fr/` (localisation Français) et `screenshots/en/` (English U.S.), à 1206 × 2622 px, sans transparence. Ordre d'affichage, à respecter (les 3 premières comptent le plus) :
 
-1. `1-game.png` : partie à 3 équipes, « Un tap, un point » / « One tap, one point »
+1. `1-game.png` : partie à 3 équipes, « Comptez les points de tous vos jeux » / « Keep score for all your games »
 2. `2-manual.png` : mode Libre et son clavier, « Saisissez n'importe quel score » / « Enter any score »
 3. `3-tennis.png` : mode Tennis-Padel, « Tennis et padel » / « Tennis and padel »
 4. `4-dice.png` : 8 dés sur le tapis, « Lancez vos dés » / « Roll the dice »

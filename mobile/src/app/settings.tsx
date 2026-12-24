@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import { AVAILABLE_THEMES, isAvailableTheme, isFreeTheme, PREMIUM_THEMES_HIDDEN } from '../core/availableThemes';
 import { PALETTES } from '../core/palettes';
@@ -29,6 +29,9 @@ const PREFERENCES: readonly { key: keyof Prefs; label: string; hint?: string }[]
   { key: 'hints', label: t.settings.hints, hint: t.settings.hintsHint },
 ];
 
+/** Ouvre directement la rédaction d'un avis. */
+const REVIEW_URL = 'https://apps.apple.com/app/id6844603641?action=write-review';
+
 export default function SettingsScreen() {
   const p = usePalette();
   return (
@@ -46,6 +49,9 @@ export default function SettingsScreen() {
           {!PREMIUM_THEMES_HIDDEN && <PremiumSection />}
           <PreferencesSection />
           <BackupSection />
+          {Platform.OS === 'ios' && (
+            <Button label={t.settings.rate} variant="ghost" onPress={() => void Linking.openURL(REVIEW_URL).catch(() => undefined)} />
+          )}
           <Text style={[styles.version, { color: p.textMuted }]}>{t.settings.version(Constants.expoConfig?.version ?? '')}</Text>
         </ScrollView>
       </KeyboardAvoidingView>

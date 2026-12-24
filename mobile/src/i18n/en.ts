@@ -230,6 +230,7 @@ export const en: Messages = {
 
   settings: {
     title: 'Settings',
+    rate: 'Rate +1 on the App Store',
     version: version => `Version ${version}`,
     theme: 'Theme',
     themeHint: 'Applies to the whole app right away, and stays saved on this device.',

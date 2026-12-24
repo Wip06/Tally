@@ -21,6 +21,7 @@ import {
 } from '../../state/appData';
 import { onCountdownFinish } from '../../state/countdown';
 import { usePrefs } from '../../state/prefs';
+import { askForReviewIfDue, countFinishedMatch } from '../../state/review';
 import { dismissUndo } from '../../state/undo';
 import { Button, IconButton } from '../../ui/Button';
 import { Celebration } from '../../ui/Celebration';
@@ -38,6 +39,8 @@ import { usePalette } from '../../ui/theme';
 
 /** Durée de fermeture d'un panneau avant de naviguer (iOS refuse deux transitions à la fois). */
 const SHEET_CLOSE_MS = 350;
+/** Laisse voir la remise à zéro avant de demander un avis. */
+const REVIEW_DELAY_MS = 1500;
 
 function hintFor(counter: Counter): string {
   const remove = t.game.hintSwipeLeft;
@@ -60,6 +63,7 @@ export default function CounterScreen() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [celebration, setCelebration] = useState<{ key: number; message: string; confetti: boolean } | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const reviewTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const celebrate = useCallback(
     (message: string, confetti = true) => setCelebration({ key: Date.now(), message, confetti }),
@@ -71,6 +75,7 @@ export default function CounterScreen() {
   useEffect(
     () => () => {
       clearTimeout(pending.current);
+      clearTimeout(reviewTimer.current);
       dismissUndo();
     },
     [],
@@ -133,10 +138,21 @@ export default function CounterScreen() {
     removePoint(counter.id, team.id);
   };
 
+  const reset = () => {
+    if (!resetMatch(counter.id)) return;
+    countFinishedMatch();
+    clearTimeout(reviewTimer.current);
+    reviewTimer.current = setTimeout(() => {
+      // Partie déjà relancée (ou remise à zéro annulée) : ne pas déranger, la prochaine fin de partie redemandera.
+      const current = getAppData().counters.find(c => c.id === counter.id);
+      if (current?.teams.every(team => !team.score)) void askForReviewIfDue();
+    }, REVIEW_DELAY_MS);
+  };
+
   const confirmReset = () => {
     Alert.alert(t.common.reset, timer ? t.game.resetTimerConfirm : t.game.resetConfirm, [
       { text: t.common.cancel, style: 'cancel' },
-      { text: t.common.reset, style: 'destructive', onPress: () => resetMatch(counter.id) },
+      { text: t.common.reset, style: 'destructive', onPress: reset },
     ]);
   };
 
