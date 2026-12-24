@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { t } from '../i18n';
-import { GAMES, type GameId } from '../core/games';
+import { modelOf, type CustomGame, type GameChoice } from '../core/games';
 import type { CounterType } from '../core/shared';
-import { createItem, setTargetScore } from '../state/appData';
+import { createItem, gameName, setTargetScore } from '../state/appData';
 import { Button } from './Button';
 import { Field, FieldLabel } from './Field';
+import { GameForm } from './GameForm';
 import { GamePicker } from './GamePicker';
 import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
@@ -28,17 +29,19 @@ export function NewCounterSheet(props: NewCounterSheetProps) {
 
 function NewCounterForm({ onClose, onCreated }: NewCounterSheetProps) {
   const [type, setType] = useState<CounterType>('score');
-  const [game, setGame] = useState<GameId | null>(null);
+  const [game, setGame] = useState<GameChoice>(null);
+  /** Modèle ouvert dans le formulaire, à la place de la création. */
+  const [form, setForm] = useState<CustomGame | 'new' | null>(null);
   const [target, setTarget] = useState('');
   const [name, setName] = useState('');
   const [minutes, setMinutes] = useState('');
 
-  const model = type === 'score' && game ? GAMES[game] : null;
+  const model = type === 'score' && game ? modelOf(game) : null;
   const hasTarget = model !== null && model.target !== null;
 
-  const pickGame = (id: GameId | null) => {
-    setGame(id);
-    setTarget(id ? String(GAMES[id].target ?? '') : '');
+  const pickGame = (choice: GameChoice) => {
+    setGame(choice);
+    setTarget(choice ? String(modelOf(choice).target ?? '') : '');
   };
   const create = () => {
     const id = createItem(type, name, minutes, type === 'score' ? game : null);
@@ -46,13 +49,33 @@ function NewCounterForm({ onClose, onCreated }: NewCounterSheetProps) {
     onCreated(id);
   };
 
+  if (form) {
+    const back = (choice: GameChoice) => {
+      pickGame(choice);
+      setForm(null);
+    };
+    return (
+      <Sheet visible title={form === 'new' ? t.gameForm.newTitle : t.gameForm.editTitle} onClose={() => setForm(null)}>
+        <GameForm
+          game={form === 'new' ? null : form}
+          onSaved={back}
+          onDeleted={() => back(null)}
+          onCancel={() => setForm(null)}
+        />
+      </Sheet>
+    );
+  }
+
   return (
     <Sheet visible title={t.newCounter.title} onClose={onClose}>
       <View>
         <FieldLabel>{t.newCounter.type}</FieldLabel>
         <Segmented options={TYPE_OPTIONS} value={type} onChange={setType} />
       </View>
-      {type === 'score' && <GamePicker value={game} onChange={pickGame} />}
+      {type === 'score' && <GamePicker value={game} onChange={pickGame} onCreate={() => setForm('new')} />}
+      {type === 'score' && game && typeof game !== 'string' && (
+        <Button label={t.gameForm.editTitle} icon="pencil" variant="secondary" onPress={() => setForm(game)} />
+      )}
       {hasTarget && (
         <Field
           label={model.countdown ? t.counterSettings.start : model.lowestWins ? t.counterSettings.limit : t.counterSettings.target}
@@ -65,7 +88,7 @@ function NewCounterForm({ onClose, onCreated }: NewCounterSheetProps) {
       )}
       <Field
         label={t.common.name}
-        placeholder={type === 'score' && game ? t.games.names[game] : t.newCounter.placeholder}
+        placeholder={type === 'score' && game ? gameName(game) : t.newCounter.placeholder}
         value={name}
         maxLength={60}
         returnKeyType="done"

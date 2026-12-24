@@ -34,7 +34,7 @@ import {
 } from '../core/shared';
 import { isAvailableTheme } from '../core/availableThemes';
 import { applyLowestWins, lowestWins, stepOf, type GameOptions } from '../core/options';
-import { GAMES, type GameId } from '../core/games';
+import { modelOf, type GameChoice } from '../core/games';
 import { absorbScores, archiveRounds, gameModeOf, roundsOf, writeRounds, type GameMode, type Round, type RoundOptions } from '../core/rounds';
 import { t } from '../i18n';
 import { loadCountdown, getCountdown, releaseCountdown } from './countdown';
@@ -108,15 +108,19 @@ export function useAppData(): AppData {
 
 // ---------- Compteurs ----------
 
+export function gameName(game: NonNullable<GameChoice>): string {
+  return typeof game === 'string' ? t.games.names[game] : game.name;
+}
+
 /** `game` : modèle dont le compteur de score reprend les réglages. */
-export function createItem(type: CounterType, name: string, minutes: string, game: GameId | null = null): string {
+export function createItem(type: CounterType, name: string, minutes: string, game: GameChoice = null): string {
   // Le code partagé nomme en français : on donne les noms par défaut dans la langue de l'app.
   if (type === 'timer') {
     const timer = createTimer(name.trim() || t.common.timer, parseInt(minutes.trim(), 10));
     publish();
     return timer.id;
   }
-  const counter = createCounter(name.trim() || (game ? t.games.names[game] : t.defaults.counter));
+  const counter = createCounter(name.trim() || (game ? gameName(game) : t.defaults.counter));
   const [us, them] = counter.teams;
   us.name = t.defaults.us;
   them.name = t.defaults.them;
@@ -127,9 +131,12 @@ export function createItem(type: CounterType, name: string, minutes: string, gam
 }
 
 /** Règle un compteur tout neuf (sans sauvegarder). */
-function applyGame(counter: ScoreCounter, game: GameId): void {
-  const { mode, sides, count, target, lowestWins: lowest = false, countdown = false } = GAMES[game];
-  while (counter.teams.length < count) addTeamData(counter);
+function applyGame(counter: ScoreCounter, game: NonNullable<GameChoice>): void {
+  const { mode, sides, count, target, lowestWins: lowest = false, countdown = false, step = 1 } = modelOf(game);
+  while (counter.teams.length < count) {
+    addTeamData(counter);
+    counter.teams[counter.teams.length - 1].name = t.defaults.team(counter.teams.length);
+  }
   if (sides === 'players') counter.teams.forEach((team, i) => (team.name = t.defaults.player(i + 1)));
   const options = counter as ScoreCounter & GameOptions & RoundOptions;
   options.mode = mode === 'rounds' ? 'manual' : mode;
@@ -137,6 +144,7 @@ function applyGame(counter: ScoreCounter, game: GameId): void {
   options.targetScore = target;
   options.lowestWins = lowest;
   options.countdown = countdown;
+  options.step = step;
 }
 
 export function removeCounter(counterId: string): void {

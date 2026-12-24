@@ -22,6 +22,8 @@ interface CounterSheetProps {
   visible: boolean;
   onClose: () => void;
   onOpenAppSettings: () => void;
+  /** Absent tant qu'il n'y a pas de résultat à partager. */
+  onShare?: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
 }
@@ -31,7 +33,7 @@ export function CounterSheet(props: CounterSheetProps) {
 }
 
 /** Monté à chaque ouverture : les brouillons repartent des valeurs enregistrées. */
-function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onDelete }: CounterSheetProps) {
+function CounterSettings({ counter, onClose, onOpenAppSettings, onShare, onDuplicate, onDelete }: CounterSheetProps) {
   const timer = counter.type === 'timer';
   const mode = gameModeOf(counter);
   const countdown = mode === 'rounds' && (counter as Counter & RoundOptions).countdown === true;
@@ -117,6 +119,17 @@ function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onD
       <Button label={t.common.done} onPress={close} />
       {mode === 'rounds' && (
         <Button label={t.counterSettings.addTeam} icon="plus" variant="secondary" onPress={() => addTeam(counter.id)} />
+      )}
+      {onShare && (
+        <Button
+          label={t.share.title}
+          icon="share"
+          variant="secondary"
+          onPress={() => {
+            commit();
+            onShare();
+          }}
+        />
       )}
       <Button
         label={t.counterSettings.duplicate}

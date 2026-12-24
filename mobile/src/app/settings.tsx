@@ -7,9 +7,10 @@ import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, 
 import { AVAILABLE_THEMES, isAvailableTheme, isFreeTheme, PREMIUM_THEMES_HIDDEN } from '../core/availableThemes';
 import { PALETTES } from '../core/palettes';
 import { backupError, themeText } from '../core/localized';
-import { createBackup, getTheme, parseBackup, type Theme } from '../core/shared';
+import { getTheme, parseBackup, type Theme } from '../core/shared';
 import { t } from '../i18n';
 import { restoreBackup, setTheme, useAppData } from '../state/appData';
+import { createFullBackup, restoreCustomGames } from '../state/customGames';
 import { clearPremiumNotice, restorePremium, usePremium } from '../state/premium';
 import { setPref, usePrefs, type Prefs } from '../state/prefs';
 import { Button } from '../ui/Button';
@@ -194,7 +195,7 @@ function BackupSection() {
 
   const copy = async () => {
     try {
-      await Clipboard.setStringAsync(createBackup(counters, themeId));
+      await Clipboard.setStringAsync(createFullBackup(counters, themeId));
       setStatus({
         message: t.backup.copied(counters.length),
         error: false,
@@ -205,7 +206,7 @@ function BackupSection() {
   };
 
   const share = () => {
-    Share.share({ message: createBackup(counters, themeId) }).catch(() =>
+    Share.share({ message: createFullBackup(counters, themeId) }).catch(() =>
       setStatus({ message: t.backup.shareFailed, error: true }),
     );
   };
@@ -218,6 +219,7 @@ function BackupSection() {
     }
     const replace = () => {
       const count = restoreBackup(parsed.counters, parsed.theme);
+      restoreCustomGames(input);
       // Les écrans ouverts peuvent porter sur des compteurs disparus : retour à l'accueil.
       router.dismissTo('/');
       Alert.alert(t.backup.restoredTitle, t.backup.restored(count));

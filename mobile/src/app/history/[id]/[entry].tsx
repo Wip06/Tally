@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -13,6 +14,8 @@ import { entryRounds, entryStart, shownScore } from '../../../core/rounds';
 import { prefersDarkText } from '../../../core/shared';
 import { t } from '../../../i18n';
 import { useAppData } from '../../../state/appData';
+import { IconButton } from '../../../ui/Button';
+import { ResultSheet } from '../../../ui/ResultSheet';
 import { RoundTable } from '../../../ui/RoundTable';
 import { Header, Screen } from '../../../ui/Screen';
 import { RADIUS, usePalette } from '../../../ui/theme';
@@ -21,9 +24,11 @@ import { RADIUS, usePalette } from '../../../ui/theme';
 export default function HistoryEntryScreen() {
   const { id, entry: index } = useLocalSearchParams<{ id: string; entry: string }>();
   const p = usePalette();
-  const entry = useAppData().counters.find(c => c.id === id)?.history?.[Number(index)];
+  const counter = useAppData().counters.find(c => c.id === id);
+  const entry = counter?.history?.[Number(index)];
+  const [sharing, setSharing] = useState(false);
 
-  if (!entry) {
+  if (!counter || !entry) {
     return (
       <Screen>
         <Header title={t.history.missing} />
@@ -43,7 +48,10 @@ export default function HistoryEntryScreen() {
 
   return (
     <Screen>
-      <Header title={formatLongDate(entry.date)} />
+      <Header
+        title={formatLongDate(entry.date)}
+        actions={<IconButton icon="share" label={t.share.title} onPress={() => setSharing(true)} />}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.meta, { color: p.textMuted }]}>{meta.join(' · ')}</Text>
         <Text style={[styles.verdict, { color: p.textStrong }]}>{verdict(entry, ranked)}</Text>
@@ -92,6 +100,7 @@ export default function HistoryEntryScreen() {
           />
         )}
       </ScrollView>
+      <ResultSheet name={counter.name} entry={sharing ? entry : null} onClose={() => setSharing(false)} />
     </Screen>
   );
 }

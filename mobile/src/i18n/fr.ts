@@ -94,6 +94,24 @@ export const fr = {
     players: (count: number) => `${count} joueurs`,
     countdown: 'décompte jusqu’à 0',
     lowest: 'le plus petit score gagne',
+    create: 'Nouveau modèle',
+  },
+
+  gameForm: {
+    newTitle: 'Nouveau modèle de jeu',
+    editTitle: 'Modifier le modèle',
+    name: 'Nom du jeu',
+    placeholder: 'Ex : Président',
+    nameRequired: 'Donne un nom à ton modèle.',
+    mode: 'Mode de score',
+    who: 'Qui joue ?',
+    players: 'Joueurs',
+    teams: 'Équipes',
+    fewer: 'Un de moins',
+    more: 'Un de plus',
+    save: 'Enregistrer le modèle',
+    deleteTitle: 'Supprimer le modèle',
+    deleteMessage: (name: string) => `Supprimer le modèle "${name}" ? Les compteurs déjà créés avec lui ne changent pas.`,
   },
 
   counterSettings: {
@@ -175,6 +193,21 @@ export const fr = {
     toEnter: 'à saisir',
     left: (left: string) => `reste ${left}`,
     bust: 'dépassé',
+  },
+
+  share: {
+    title: 'Partager le résultat',
+    action: 'Partager',
+    send: 'Partager l’image',
+    ranking: 'Classement',
+    withRounds: 'Avec les manches',
+    tooLong: (max: number) => `Le détail des manches tient sur l'image jusqu'à ${max} manches et 8 colonnes.`,
+    victory: 'Victoire',
+    tie: 'Égalité',
+    left: 'reste',
+    tagline: 'Compteur de points',
+    rounds: (count: number) => `${count} manche${count > 1 ? 's' : ''}`,
+    description: (name: string, scores: string[]) => `Résultat de ${name} : ${scores.join(', ')}`,
   },
 
   darts: {

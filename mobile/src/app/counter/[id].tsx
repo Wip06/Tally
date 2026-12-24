@@ -4,8 +4,9 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { MAX_TILES } from '../../core/board';
 import { stepOf, targetMessage } from '../../core/options';
+import { currentResult } from '../../core/result';
 import { countdownStart, gameModeOf, roundsOf, shownScore } from '../../core/rounds';
-import { targetScoreOf, type Counter, type Team } from '../../core/shared';
+import { targetScoreOf, type Counter, type HistoryEntry, type Team } from '../../core/shared';
 import { t } from '../../i18n';
 import {
   addTeam,
@@ -32,6 +33,7 @@ import { CounterSheet } from '../../ui/CounterSheet';
 import { haptic } from '../../ui/haptics';
 import { KeepAwake } from '../../ui/KeepAwake';
 import { Header, Screen } from '../../ui/Screen';
+import { ResultSheet } from '../../ui/ResultSheet';
 import { RoundSheet } from '../../ui/RoundSheet';
 import { RoundTable } from '../../ui/RoundTable';
 import { ScorePadSheet } from '../../ui/ScorePadSheet';
@@ -72,12 +74,13 @@ export default function CounterScreen() {
   const [padTeamId, setPadTeamId] = useState<string | null>(null);
   const [editedRound, setEditedRound] = useState<number | 'new' | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [celebration, setCelebration] = useState<{ key: number; message: string; confetti: boolean } | null>(null);
+  const [celebration, setCelebration] = useState<{ key: number; message: string; confetti: boolean; result?: boolean } | null>(null);
+  const [shared, setShared] = useState<HistoryEntry | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
   const reviewTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const celebrate = useCallback(
-    (message: string, confetti = true) => setCelebration({ key: Date.now(), message, confetti }),
+    (message: string, confetti = true, result = false) => setCelebration({ key: Date.now(), message, confetti, result }),
     [],
   );
   const endCelebration = useCallback(() => setCelebration(null), []);
@@ -120,7 +123,13 @@ export default function CounterScreen() {
   // Le message dépend des scores à jour, pas de ceux du dernier rendu.
   const announceTarget = (team: Team) => {
     const current = getAppData().counters.find(c => c.id === counter.id) ?? counter;
-    celebrate(targetMessage(current, team));
+    celebrate(targetMessage(current, team), true, true);
+  };
+
+  const shareResult = () => {
+    const current = getAppData().counters.find(c => c.id === counter.id);
+    setCelebration(null);
+    setShared(current ? currentResult(current) : null);
   };
 
   const drawStarter = () => {
@@ -290,15 +299,19 @@ export default function CounterScreen() {
         visible={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         onOpenAppSettings={() => afterSettings(() => router.push('/settings'))}
+        onShare={currentResult(counter) ? () => afterSettings(shareResult) : undefined}
         onDuplicate={duplicate}
         onDelete={confirmDelete}
       />
+
+      <ResultSheet name={counter.name} entry={shared} onClose={() => setShared(null)} />
 
       {celebration && (
         <Celebration
           key={celebration.key}
           message={celebration.message}
           confetti={celebration.confetti}
+          onShare={celebration.result && currentResult(counter) ? shareResult : undefined}
           onDone={endCelebration}
         />
       )}

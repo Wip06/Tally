@@ -123,6 +123,10 @@ The names below are the French ones.
 
 **Game models** (`src/core/games.ts`): when creating a counter, pick a game (belote, tarot, pétanque, darts…) to get its mode, teams, target and "lowest wins" setting. Everything stays editable. Only public-domain games, no brand names.
 
+**Custom models** (`src/state/customGames.ts`): "New template" in the same panel creates your own model (name, mode, players or teams, count, target, count down, lowest wins). They are stored under `tally-mobile-games-v1`, apart from the counters, and travel in the backup as an extra `games` field; restoring adds them without removing the ones on the device.
+
+**Result image** (`src/core/result.ts`, `src/ui/ResultImage.tsx`): a 4:5 picture of the ranking, or of the winner with every round (up to 20), in the colours of the current theme. Shared from the end-of-game banner, the counter settings or the history. It uses `react-native-view-shot` and `expo-sharing`, which are native: it needs a new build, not an update.
+
 **Usual players** (`src/core/players.ts`): the team panel suggests names already used in other counters and in the history, most used first. They are computed from existing data, nothing more is stored.
 
 **Rounds** (`src/core/rounds.ts`) are an option of a "Free" counter (`sheet`, `rounds`), so the shared model is unchanged: the web app keeps them in backups and shows the totals. With **count down**, the target is the starting score and the first at exactly 0 wins (darts): a round that would go below 0 does not count and is struck through. The stored score stays the sum of points, only the display is reversed (`shownScore`). In count down, scores can be entered on a dartboard (`src/core/darts.ts`, `src/ui/Dartboard.tsx`): touch, slide to adjust, release to plant the dart, three per turn. Its double and triple rings are wider than real ones, to be touchable. A switch goes back to the keypad. Points scored in another mode become a round when switching to the sheet. Finished games keep their rounds in the history.

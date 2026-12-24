@@ -51,4 +51,8 @@ jest.mock('@shopify/react-native-skia', () => {
   return require('@shopify/react-native-skia/lib/commonjs/mock').Mock(globalThis.CanvasKit);
 });
 
+// Pas de vue native à photographier ni de feuille de partage sous Jest.
+jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(() => Promise.resolve('file:///resultat.png')) }));
+jest.mock('expo-sharing', () => ({ shareAsync: jest.fn(() => Promise.resolve()) }));
+
 require('react-native-gesture-handler/jestSetup');

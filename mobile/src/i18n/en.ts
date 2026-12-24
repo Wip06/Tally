@@ -107,6 +107,24 @@ export const en: Messages = {
     players: count => `${count} players`,
     countdown: 'count down to 0',
     lowest: 'lowest score wins',
+    create: 'New template',
+  },
+
+  gameForm: {
+    newTitle: 'New game template',
+    editTitle: 'Edit template',
+    name: 'Game name',
+    placeholder: 'E.g. Cornhole',
+    nameRequired: 'Give your template a name.',
+    mode: 'Scoring mode',
+    who: 'Who is playing?',
+    players: 'Players',
+    teams: 'Teams',
+    fewer: 'One fewer',
+    more: 'One more',
+    save: 'Save template',
+    deleteTitle: 'Delete template',
+    deleteMessage: name => `Delete the template "${name}"? Counters already created with it will not change.`,
   },
 
   counterSettings: {
@@ -188,6 +206,21 @@ export const en: Messages = {
     toEnter: 'to enter',
     left: left => `${left} left`,
     bust: 'bust',
+  },
+
+  share: {
+    title: 'Share the result',
+    action: 'Share',
+    send: 'Share image',
+    ranking: 'Ranking',
+    withRounds: 'With rounds',
+    tooLong: max => `Round details fit on the image up to ${max} rounds and 8 columns.`,
+    victory: 'Winner',
+    tie: 'Tie',
+    left: 'left',
+    tagline: 'Score counter',
+    rounds: count => `${count} round${count === 1 ? '' : 's'}`,
+    description: (name, scores) => `${name} result: ${scores.join(', ')}`,
   },
 
   darts: {
