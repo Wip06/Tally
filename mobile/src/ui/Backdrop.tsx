@@ -11,7 +11,9 @@ import Svg, { Circle, Defs, Line, Path, RadialGradient, Stop } from 'react-nativ
 import { PALETTES, type Palette } from '../core/palettes';
 import type { ThemeId } from '../core/shared';
 import { useAppData } from '../state/appData';
+import { useMaterialId } from '../state/material';
 import { usePrefs } from '../state/prefs';
+import { MaterialView } from './MaterialView';
 import { THEME_SCENES } from './scenes';
 import { SceneMotion } from './scenes/motion';
 import { scatter, type Size } from './scenes/random';
@@ -83,13 +85,14 @@ const Art = memo(function Art({ themeId, width, height }: Size & { themeId: Them
 export function Backdrop() {
   const { themeId } = useAppData();
   const { backdrop } = usePrefs();
+  const material = useMaterialId();
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
   // Une scène ne bouge que sur l'écran visible, et pas quand les animations réduites sont demandées.
   const focused = useIsFocused();
   const reducedMotion = useReducedMotion();
   const moving = focused && !reducedMotion;
   const Scene = THEME_SCENES[themeId]?.Scene;
-  if (!backdrop || !(Scene || MOTIFS[themeId])) return null;
+  if (!backdrop || !(material || Scene || MOTIFS[themeId])) return null;
   return (
     <View
       testID="backdrop"
@@ -103,7 +106,9 @@ export function Backdrop() {
       }}
     >
       {size.width > 0 &&
-        (Scene ? (
+        (material ? (
+          <MaterialView id={material} kind="back" {...size} />
+        ) : Scene ? (
           <SceneMotion.Provider value={moving}>
             <Scene palette={PALETTES[themeId]} {...size} />
           </SceneMotion.Provider>

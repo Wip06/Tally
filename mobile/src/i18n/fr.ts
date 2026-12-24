@@ -361,7 +361,7 @@ export const fr = {
   backup: {
     title: 'Sauvegarde',
     explanation:
-      "Tes compteurs et ton historique ne sont enregistrés que sur cet appareil. La sauvegarde est la même que celle du site : copie-la depuis l'un pour la restaurer dans l'autre.",
+      "Tes compteurs et ton historique ne sont enregistrés que sur cet appareil. Copie une sauvegarde pour les garder en lieu sûr, ou pour les retrouver sur un autre téléphone.",
     copy: 'Copier une sauvegarde',
     share: 'Partager…',
     restoreOpen: 'Restaurer une sauvegarde…',
@@ -369,7 +369,7 @@ export const fr = {
     paste: 'Coller depuis le presse-papiers',
     restore: 'Restaurer',
     copied: (count: number) =>
-      `Sauvegarde copiée (${counters(count)}). Colle-la dans « Restaurer » sur l'autre app, ou dans tes notes pour la garder.`,
+      `Sauvegarde copiée (${counters(count)}). Colle-la dans « Restaurer » sur l'autre appareil, ou dans tes notes pour la garder.`,
     copyFailed: 'Copie impossible. Utilise « Partager » à la place.',
     shareFailed: 'Partage impossible.',
     restoredTitle: 'Sauvegarde restaurée',
@@ -381,7 +381,7 @@ export const fr = {
     // Erreurs de lecture. Elles remplacent les messages du code partagé, qui portent le nom du site (voir backupError).
     errorEmpty: "Colle d'abord une sauvegarde dans le champ.",
     errorNewer: "Cette sauvegarde vient d'une version plus récente de +1. Mets l'app à jour, puis réessaie.",
-    errorInvalid: "Ce texte n'est pas une sauvegarde de +1. Copie-la à nouveau depuis l'autre app, en entier.",
+    errorInvalid: "Ce texte n'est pas une sauvegarde de +1. Copie-la à nouveau depuis l'autre appareil, en entier.",
   },
 
   /** Vide en français : les noms de thèmes du code partagé le sont déjà. */

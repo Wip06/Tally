@@ -5,7 +5,10 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 
 import { t } from '../i18n';
 import { pointLabel, prefersDarkText, type ScoreMode, type Team } from '../core/shared';
+import { useMaterial, useMaterialId } from '../state/material';
 import { Icon } from './Icon';
+import { MaterialView, type Pulse } from './MaterialView';
+import { seedOf } from './scenes/random';
 import { ZoneSkin } from './scenes/skins';
 import { RADIUS, usePalette } from './theme';
 
@@ -43,8 +46,10 @@ export function TeamZone(props: TeamZoneProps) {
   const tennis = mode === 'tennis';
   const canRemove = mode !== 'manual';
 
-  const dark = prefersDarkText(team.color);
-  const ink = dark ? p.inkDark : '#ffffff';
+  const materialId = useMaterialId();
+  const material = useMaterial();
+  const dark = material ? !material.palette.dark : prefersDarkText(team.color);
+  const ink = material?.ink ?? (dark ? p.inkDark : '#ffffff');
   const veil = dark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.22)';
 
   const value = tennis ? pointLabel(team.points, otherPoints) : String(team.score);
@@ -62,10 +67,24 @@ export function TeamZone(props: TeamZoneProps) {
   const scale = useSharedValue(1);
   const drag = useSharedValue(0);
   const previousValue = useRef(value);
+  // La matière réagit à l'endroit du doigt, ou au centre quand le score change autrement.
+  const pulse = useSharedValue<Pulse>({ count: 0, x: 0, y: 0 });
+  const pulses = useRef(0);
+  const tapped = useRef(false);
+  const startPulse = (x: number, y: number) => {
+    if (!materialId) return;
+    pulses.current += 1;
+    pulse.value = { count: pulses.current, x, y };
+  };
   useEffect(() => {
     if (previousValue.current === value) return;
     previousValue.current = value;
+    // Un toucher a déjà lancé son onde, sans attendre le nouveau score.
+    if (!tapped.current) startPulse(size.width / 2, size.height / 2);
+    tapped.current = false;
     scale.value = withSequence(withTiming(1.12, { duration: 80 }), withTiming(1, { duration: 110 }));
+    // La taille et la matière ne relancent pas l'effet : seul un nouveau score compte.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, scale]);
   const valueStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: drag.value }, { scale: scale.value }],
@@ -77,7 +96,12 @@ export function TeamZone(props: TeamZoneProps) {
     maxDistance: 14,
     maxDuration: 1000,
     onDeactivate: event => {
-      if (!event.canceled) onPress();
+      if (event.canceled) return;
+      if (mode !== 'manual') {
+        tapped.current = true;
+        startPulse(event.x, event.y);
+      }
+      onPress();
     },
   });
   const swipeDown = usePanGesture({
@@ -180,7 +204,11 @@ export function TeamZone(props: TeamZoneProps) {
         <Text style={[styles.deleteText, { color: p.dangerContrast }]}>{t.common.delete}</Text>
       </Animated.View>
       <Animated.View style={[styles.zone, { backgroundColor: team.color }, slideStyle]} onLayout={onLayout}>
-        <ZoneSkin width={size.width} height={size.height} teamId={team.id} onLight={dark} />
+        {materialId ? (
+          <MaterialView id={materialId} kind="zone" {...size} color={team.color} seed={(seedOf(team.id) % 97) / 7} pulse={pulse} />
+        ) : (
+          <ZoneSkin width={size.width} height={size.height} teamId={team.id} onLight={dark} />
+        )}
         <GestureDetector gesture={gesture}>
           <View
             accessible
@@ -201,7 +229,12 @@ export function TeamZone(props: TeamZoneProps) {
             style={[StyleSheet.absoluteFill, tile ? styles.tileValue : styles.rowValue, !tile && canRemove && styles.rowValueWithMinus]}
           >
             <Animated.Text
-              style={[styles.value, { color: ink, fontSize }, valueStyle]}
+              style={[
+                styles.value,
+                { color: ink, fontSize },
+                material && { ...material.font, textShadowColor: material.halo, textShadowRadius: 12, textShadowOffset: { width: 0, height: 0 } },
+                valueStyle,
+              ]}
               numberOfLines={1}
               adjustsFontSizeToFit
             >

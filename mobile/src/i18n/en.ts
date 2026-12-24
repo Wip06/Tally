@@ -372,14 +372,14 @@ export const en: Messages = {
   backup: {
     title: 'Backup',
     explanation:
-      'Your counters and history are saved on this device only. The backup is the same as on the website: copy it from one to restore it in the other.',
+      'Your counters and history are saved on this device only. Copy a backup to keep them safe, or to move them to another phone.',
     copy: 'Copy a backup',
     share: 'Share…',
     restoreOpen: 'Restore a backup…',
     field: 'Paste your backup here',
     paste: 'Paste from clipboard',
     restore: 'Restore',
-    copied: count => `Backup copied (${counters(count)}). Paste it into “Restore” in the other app, or into your notes to keep it.`,
+    copied: count => `Backup copied (${counters(count)}). Paste it into “Restore” on the other device, or into your notes to keep it.`,
     copyFailed: 'Could not copy. Use “Share” instead.',
     shareFailed: 'Could not share.',
     restoredTitle: 'Backup restored',
@@ -389,7 +389,7 @@ export const en: Messages = {
     replaceAction: 'Replace',
     errorEmpty: 'First paste a backup into the field.',
     errorNewer: 'This backup comes from a newer version of +1. Update the app, then try again.',
-    errorInvalid: 'This text is not a +1 backup. Copy it again from the other app, in full.',
+    errorInvalid: 'This text is not a +1 backup. Copy it again from the other device, in full.',
   },
 
   themes,

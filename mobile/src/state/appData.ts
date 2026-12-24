@@ -28,16 +28,17 @@ import {
   type CounterType,
   type ScoreCounter,
   type Team,
-  type Theme,
   type ThemeId,
   uid,
 } from '../core/shared';
 import { isAvailableTheme } from '../core/availableThemes';
 import { applyLowestWins, lowestWins, stepOf, type GameOptions } from '../core/options';
+import { MATERIALS } from '../core/materials';
 import { modelOf, type GameChoice } from '../core/games';
 import { absorbScores, archiveRounds, gameModeOf, roundsOf, writeRounds, type GameMode, type Round, type RoundOptions } from '../core/rounds';
 import { t } from '../i18n';
 import { loadCountdown, getCountdown, releaseCountdown } from './countdown';
+import { getMaterialId, subscribeMaterial } from './material';
 import { getPremium, subscribePremium } from './premium';
 import { dismissUndo, pushUndo, takeUndo } from './undo';
 
@@ -64,14 +65,19 @@ function takeSnapshot(): AppData {
       leaderMemory.delete(counter.id);
     }
   }
+  const counters = JSON.parse(JSON.stringify(state.counters)) as Counter[];
+  // Une matière à l'essai habille la copie affichée ; les données gardent les couleurs du thème.
+  const material = getMaterialId();
+  if (material) remapColors(counters, currentTheme().teamColors, MATERIALS[material].teamColors);
   return {
-    counters: JSON.parse(JSON.stringify(state.counters)) as Counter[],
+    counters,
     themeId: currentTheme().id,
     leaders,
   };
 }
 
 let snapshot = takeSnapshot();
+subscribeMaterial(publish);
 const listeners = new Set<() => void>();
 
 /** Un thème premium ne s'applique qu'une fois le premium acheté. */
@@ -424,12 +430,12 @@ export function undoLastAction(): void {
  * Les équipes (et l'historique) qui portent une couleur du thème précédent prennent la couleur
  * à la même place dans le nouveau thème. Les couleurs personnalisées ne bougent pas.
  */
-function remapTeamColors(from: Theme, to: Theme): void {
+function remapColors(counters: readonly Counter[], from: readonly string[], to: readonly string[]): void {
   const remap = (item: { color: string }) => {
-    const index = from.teamColors.findIndex(c => c.toLowerCase() === item.color.toLowerCase());
-    if (index >= 0 && to.teamColors[index]) item.color = to.teamColors[index];
+    const index = from.findIndex(c => c.toLowerCase() === item.color.toLowerCase());
+    if (index >= 0 && to[index]) item.color = to[index];
   };
-  for (const counter of state.counters) {
+  for (const counter of counters) {
     counter.teams.forEach(remap);
     for (const entry of counter.history ?? []) {
       entry.scores.forEach(remap);
@@ -444,7 +450,7 @@ export function setTheme(id: ThemeId): void {
   // L'instantané d'annulation porte les anciennes couleurs.
   dismissUndo();
   setCurrentTheme(id);
-  remapTeamColors(previous, getTheme(id));
+  remapColors(state.counters, previous.teamColors, getTheme(id).teamColors);
   saveState();
   publish();
 }

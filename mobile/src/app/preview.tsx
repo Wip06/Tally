@@ -3,13 +3,16 @@
  * `plus1://preview?theme=cosmos&screen=game` (ou, dans Expo Go, `exp://…/--/preview?theme=cosmos&screen=game`).
  * `screen` vaut `home`, `game`, `settings`, `dice` ou `premium` (l'écran d'achat, visible une fois l'offre en vente). Des compteurs d'exemple sont créés s'il n'y en a aucun.
  * `screen=rounds&players=6` crée une feuille de manches avec ce nombre de joueurs.
+ * `material=soie` applique une matière à l'essai (voir core/materials.ts), `material=none` la retire.
  * Hors développement, cette route renvoie simplement à l'accueil.
  */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
 import { isThemeId } from '../core/shared';
+import { isMaterialId } from '../core/materials';
 import { addTeam, createItem, getAppData, renameTeam, saveRound, scorePoint, setScoreMode, setTheme } from '../state/appData';
+import { setMaterial } from '../state/material';
 
 function seedDemo(): string {
   const belote = createItem('score', 'Belote du samedi', '');
@@ -43,12 +46,13 @@ function seedRounds(players: number): string {
 }
 
 export default function Preview() {
-  const { theme, screen = 'home', players } = useLocalSearchParams<{ theme?: string; screen?: string; players?: string }>();
+  const { theme, screen = 'home', players, material } = useLocalSearchParams<{ theme?: string; screen?: string; players?: string; material?: string }>();
 
   useEffect(() => {
     if (!__DEV__) return;
     // L'écran d'achat montre le thème sans l'appliquer.
     if (isThemeId(theme) && screen !== 'premium') setTheme(theme);
+    if (material) setMaterial(isMaterialId(material) ? material : null);
     if (screen === 'rounds') {
       router.replace({ pathname: '/counter/[id]', params: { id: seedRounds(Math.max(2, Number(players) || 4)) } });
       return;
@@ -60,7 +64,7 @@ export default function Preview() {
     else if (screen === 'dice') router.replace('/dice');
     else if (screen === 'premium') router.replace({ pathname: '/premium', params: { theme } });
     else router.replace('/');
-  }, [theme, screen]);
+  }, [theme, screen, players, material]);
 
   return __DEV__ ? null : <Redirect href="/" />;
 }

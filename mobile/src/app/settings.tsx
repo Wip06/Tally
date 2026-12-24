@@ -16,6 +16,7 @@ import { setPref, usePrefs, type Prefs } from '../state/prefs';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { Icon } from '../ui/Icon';
+import { MaterialTrial } from '../ui/MaterialTrial';
 import { goBack, Screen } from '../ui/Screen';
 import { SwitchRow } from '../ui/SwitchRow';
 import { RADIUS, usePalette } from '../ui/theme';
@@ -46,6 +47,7 @@ export default function SettingsScreen() {
       </View>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {__DEV__ && <MaterialTrial />}
           <ThemeSection />
           {!PREMIUM_THEMES_HIDDEN && <PremiumSection />}
           <PreferencesSection />

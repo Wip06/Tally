@@ -6,6 +6,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { t } from '../i18n';
 import { Backdrop } from './Backdrop';
 import { IconButton } from './Button';
+import { MaterialClock } from './MaterialView';
 import { usePalette } from './theme';
 
 export function Screen({ children, edges = ['top', 'bottom', 'left', 'right'] }: { children: ReactNode; edges?: Edge[] }) {
@@ -17,6 +18,7 @@ export function Screen({ children, edges = ['top', 'bottom', 'left', 'right'] }:
       <SafeAreaView edges={edges} style={styles.screen}>
         {children}
       </SafeAreaView>
+      <MaterialClock />
     </View>
   );
 }
