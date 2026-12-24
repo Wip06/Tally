@@ -1,0 +1,34 @@
+Hello,
+
+Thank you for your review. Here is the information requested for +1 (version 1.0.0, build 3).
+
+1. SCREEN RECORDING
+A screen recording made on a physical iPhone running the latest iOS is attached to our reply in App Store Connect. It starts with launching the app and shows the typical user flow. The app has no account registration, login or deletion, no content shared between users, and no paid content.
+
+2. PURPOSE AND AUDIENCE
++1 is a score keeper for people who play games together: card and board games, darts, pétanque, tennis, padel, family game nights. It replaces pen and paper: scores are large and readable around a table, mistakes are undone with one tap, and past games are kept. It also includes two tools players often need: countdown timers and virtual dice.
+
+3. HOW TO ACCESS THE MAIN FEATURES
+No login, setup or sample file is needed.
+- Score counter: on the home screen, tap "Create my first counter" (or the + button), keep "Score counter", then tap "Create".
+- Tap a team area to add a point; swipe down on it to remove one. "Team" adds a team. The shuffle button draws who starts.
+- The sliders button changes the scoring mode (Tap +1, Free with a keypad, Tennis-Padel), points per tap and target score.
+- "Reset" ends the game and saves it. The history button shows past games.
+- Timer: tap + on the home screen, choose "Timer", enter a duration, tap "Create", then "Start".
+- Dice: tap "Dice" on the home screen, choose dice, then tap "Roll" or shake the phone.
+- Settings (gear on the home screen): themes, preferences, and backup (copy, share or restore as text).
+The interface is in French when the device is set to French, and in English otherwise.
+
+4. EXTERNAL SERVICES
+The core features use no external service and work offline. Counters, history and settings are stored only on the device. There is no authentication service, payment processor, data provider, analytics, advertising or AI service. The only external service is Expo's EAS Update, which the app contacts at launch to check for bug fixes (technical information and a random installation identifier). The motion sensor is only used for shake-to-roll; its readings are not stored or sent.
+
+5. REGIONAL DIFFERENCES
+None. The app works the same way in all regions. Only the language (French or English) changes.
+
+6. REGULATED INDUSTRY OR THIRD-PARTY MATERIAL
+Not applicable. +1 does not operate in a regulated industry and includes no protected third-party material.
+
+7. IN-APP PURCHASES
+None in this version: nothing can be purchased and every feature offered is free. The code contains a one-time purchase for extra themes, planned for a later version. It is switched off: no purchase screen can be reached and the app does not contact the store. It will be submitted with its In-App Purchase product for review before it is enabled.
+
+Best regards

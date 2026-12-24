@@ -12,6 +12,7 @@
   "submit": {
     "production": {
       "ios": {
+        "ascAppId": "6844603641",
         "appName": "+1 – Compteur de points",
         "language": "fr-FR"
       }
