@@ -26,7 +26,6 @@ import {
   targetScoreOf,
   type Counter,
   type CounterType,
-  type ScoreMode,
   type Team,
   type Theme,
   type ThemeId,
@@ -34,6 +33,7 @@ import {
 } from '../core/shared';
 import { isAvailableTheme } from '../core/availableThemes';
 import { applyLowestWins, lowestWins, stepOf, type GameOptions } from '../core/options';
+import { absorbScores, archiveRounds, gameModeOf, roundsOf, writeRounds, type GameMode, type Round, type RoundOptions } from '../core/rounds';
 import { t } from '../i18n';
 import { loadCountdown, getCountdown, releaseCountdown } from './countdown';
 import { getPremium, subscribePremium } from './premium';
@@ -144,9 +144,12 @@ export function renameCounter(counterId: string, name: string): void {
   });
 }
 
-export function setScoreMode(counterId: string, mode: ScoreMode): void {
+export function setScoreMode(counterId: string, mode: GameMode): void {
   update(counterId, counter => {
-    counter.mode = mode;
+    const sheet = mode === 'rounds';
+    counter.mode = sheet ? 'manual' : mode;
+    (counter as Counter & RoundOptions).sheet = sheet;
+    if (sheet) absorbScores(counter);
     dismissUndo();
     saveState();
   });
@@ -198,6 +201,7 @@ export function duplicateCounter(counterId: string): string | null {
   copy.history = undefined;
   copy.servingTeamId = null;
   resetScores(copy);
+  writeRounds(copy, []);
   state.counters.push(copy);
   saveState();
   publish();
@@ -315,8 +319,34 @@ export function setScore(counterId: string, teamId: string, score: number): bool
   return reached;
 }
 
-/** Remet les scores à zéro. Pour un compteur de score, la partie rejoint l'historique. */
-/** Renvoie vrai si une partie a été ajoutée à l'historique. */
+/**
+ * Ajoute une manche (`index` nul), en corrige une, ou la supprime (`round` nul).
+ * Renvoie l'équipe à annoncer si l'objectif vient d'être atteint : la mieux placée de celles qui le passent.
+ */
+export function saveRound(counterId: string, index: number | null, round: Round | null): string | null {
+  let reached: string | null = null;
+  update(counterId, counter => {
+    if (gameModeOf(counter) !== 'rounds') return;
+    const rounds = roundsOf(counter);
+    if (index !== null && !rounds[index]) return;
+    const before = new Map(counter.teams.map(team => [team.id, team.score]));
+    const number = (index ?? rounds.length) + 1;
+    if (round) pushUndo(counter, index === null ? t.undo.roundAdded(number) : t.undo.roundEdited(number));
+    else pushUndo(counter, t.undo.roundDeleted(number));
+    if (round) rounds.splice(index ?? rounds.length, 1, round);
+    else if (index !== null) rounds.splice(index, 1);
+    writeRounds(counter, rounds);
+    commitScoreChange(counter);
+    const crossed = counter.teams.filter(team => crossedTarget(counter, team, before.get(team.id) ?? 0));
+    reached = crossed.sort((a, b) => b.score - a.score)[0]?.id ?? null;
+  });
+  return reached;
+}
+
+/**
+ * Remet les scores à zéro. Pour un compteur de score, la partie rejoint l'historique.
+ * Renvoie vrai si une partie a été ajoutée à l'historique.
+ */
 export function resetMatch(counterId: string): boolean {
   let saved = false;
   update(counterId, counter => {
@@ -328,9 +358,11 @@ export function resetMatch(counterId: string): boolean {
       const logged = counter.history?.[0];
       saved = !!logged && logged !== previous;
       if (logged && saved && lowestWins(counter)) applyLowestWins(logged);
+      if (logged && saved && gameModeOf(counter) === 'rounds') archiveRounds(counter, logged);
       counter.servingTeamId = null;
     }
     resetScores(counter);
+    writeRounds(counter, []);
     leaderMemory.delete(counter.id);
     saveState();
   });
@@ -345,6 +377,7 @@ export function undoLastAction(): void {
     counter.history = entry.history;
     counter.matchStartedAt = entry.matchStartedAt;
     counter.servingTeamId = entry.servingTeamId;
+    (counter as Counter & RoundOptions).rounds = entry.rounds;
     saveState();
   });
 }

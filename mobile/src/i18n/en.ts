@@ -59,8 +59,8 @@ export const en: Messages = {
     copyOf: name => `${name} (copy)`,
   },
 
-  modes: { tap: 'Tap +1', manual: 'Free', tennis: 'Tennis-Padel' },
-  modeBadges: { tap: 'Tap', manual: 'Free', tennis: 'Racket' },
+  modes: { tap: 'Tap +1', manual: 'Free', rounds: 'Rounds', tennis: 'Tennis-Padel' },
+  modeBadges: { tap: 'Tap', manual: 'Free', rounds: 'Rounds', tennis: 'Racket' },
 
   home: {
     tagline: 'Keep score without the fuss.',
@@ -99,6 +99,7 @@ export const en: Messages = {
     limit: 'Score limit (ends the game)',
     target: 'Target score',
     none: 'None',
+    addTeam: 'Add a team',
     duplicate: 'Duplicate',
     appSettings: 'App settings…',
   },
@@ -148,7 +149,23 @@ export const en: Messages = {
     confirm: 'Confirm',
   },
 
+  rounds: {
+    number: number => `Round ${number}`,
+    correct: number => `Correct round ${number}`,
+    delete: 'Delete the round',
+    hintStart: 'Add a round to get started',
+    hintCorrect: 'Tap a round to correct it',
+    sum: sum => `Round sum: ${sum}`,
+    total: total => `total ${total}`,
+    next: 'Next team',
+    sign: 'Change the sign',
+    toEnter: 'to enter',
+  },
+
   undo: {
+    roundAdded: number => `Round ${number} added`,
+    roundEdited: number => `Round ${number} corrected`,
+    roundDeleted: number => `Round ${number} deleted`,
     action: 'Undo',
     point: name => `Point for ${name}`,
     added: (step, name) => `+${step} for ${name}`,

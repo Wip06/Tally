@@ -3,16 +3,17 @@ import { View } from 'react-native';
 
 import { MODE_LABELS } from '../core/history';
 import { lowestWins, stepOf, STEPS } from '../core/options';
-import { SCORE_MODES, type Counter } from '../core/shared';
+import { GAME_MODES, gameModeOf } from '../core/rounds';
+import { type Counter } from '../core/shared';
 import { t } from '../i18n';
-import { renameCounter, setLowestWins, setScoreMode, setStep, setTargetScore, setTimerDuration } from '../state/appData';
+import { addTeam, renameCounter, setLowestWins, setScoreMode, setStep, setTargetScore, setTimerDuration } from '../state/appData';
 import { Button } from './Button';
 import { Field, FieldLabel } from './Field';
 import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
 import { SwitchRow } from './SwitchRow';
 
-const MODE_OPTIONS = SCORE_MODES.map(value => ({ value, label: MODE_LABELS[value] }));
+const MODE_OPTIONS = GAME_MODES.map(value => ({ value, label: MODE_LABELS[value] }));
 const STEP_OPTIONS = STEPS.map(step => ({ value: String(step), label: `+${step}` }));
 
 interface CounterSheetProps {
@@ -31,6 +32,7 @@ export function CounterSheet(props: CounterSheetProps) {
 /** Monté à chaque ouverture : les brouillons repartent des valeurs enregistrées. */
 function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onDelete }: CounterSheetProps) {
   const timer = counter.type === 'timer';
+  const mode = gameModeOf(counter);
   const [target, setTarget] = useState(counter.type === 'score' ? String(counter.targetScore ?? '') : '');
   const [minutes, setMinutes] = useState(counter.type === 'timer' ? String(counter.durationMinutes) : '');
 
@@ -65,7 +67,12 @@ function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onD
       )}
       <View>
         <FieldLabel>{timer ? t.counterSettings.teamMode : t.counterSettings.mode}</FieldLabel>
-        <Segmented options={MODE_OPTIONS} value={counter.mode} onChange={mode => setScoreMode(counter.id, mode)} />
+        <Segmented
+          // La feuille de manches demande toute la hauteur : un minuteur n'en a pas.
+          options={timer ? MODE_OPTIONS.filter(option => option.value !== 'rounds') : MODE_OPTIONS}
+          value={mode}
+          onChange={value => setScoreMode(counter.id, value)}
+        />
       </View>
       {counter.mode === 'tap' && (
         <View>
@@ -92,6 +99,9 @@ function CounterSettings({ counter, onClose, onOpenAppSettings, onDuplicate, onD
         />
       )}
       <Button label={t.common.done} onPress={close} />
+      {mode === 'rounds' && (
+        <Button label={t.counterSettings.addTeam} icon="plus" variant="secondary" onPress={() => addTeam(counter.id)} />
+      )}
       <Button
         label={t.counterSettings.duplicate}
         icon="copy"

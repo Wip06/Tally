@@ -99,6 +99,7 @@ The names below are the French ones.
   - Tap to add a point; swipe down to remove one (in list mode, use the **−1** button).
   - Swipe a team left to delete it (a confirmation is asked).
   - **Free** mode: tap a team to open a keypad (`12`, `+5`, `-3`, `×2`).
+  - **Rounds** mode (**Manches**): a score sheet with one line per round and the totals on top. **Manche 7** enters the scores of all teams in one panel; tap a line to correct or delete it, tap a total to edit the team. With many teams the columns keep a readable width and the table scrolls sideways.
   - Tap a team's name to rename it, recolor it or remove it.
   - The shuffle button draws who starts (and gives them the serve in tennis).
 - Areas never move during a game. The leading team gets an **EN TÊTE** badge instead of moving to the top, as it does on the web.
@@ -119,6 +120,8 @@ The names below are the French ones.
 - Points per tap (1, 2, 5 or 10) in tap mode.
 - "Lowest score wins": the target becomes the limit that ends the game.
 - Duplicate a counter with its settings and teams.
+
+**Rounds** (`src/core/rounds.ts`) are an option of a "Free" counter (`sheet`, `rounds`), so the shared model is unchanged: the web app keeps them in backups and shows the totals. Points scored in another mode become a round when switching to the sheet. Finished games keep their rounds in the history.
 
 **Preferences** (app settings): vibrations, keep the screen on, shake to roll, face-to-face (with two teams, the top area is turned toward the other player), confetti, theme background art, on-screen help.
 

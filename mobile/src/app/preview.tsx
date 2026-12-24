@@ -2,13 +2,14 @@
  * Aperçu d'un thème pendant le développement, sans avoir à tout recréer à la main :
  * `plus1://preview?theme=cosmos&screen=game` (ou, dans Expo Go, `exp://…/--/preview?theme=cosmos&screen=game`).
  * `screen` vaut `home`, `game`, `settings`, `dice` ou `premium` (l'écran d'achat, visible une fois l'offre en vente). Des compteurs d'exemple sont créés s'il n'y en a aucun.
+ * `screen=rounds&players=6` crée une feuille de manches avec ce nombre de joueurs.
  * Hors développement, cette route renvoie simplement à l'accueil.
  */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
 import { isThemeId } from '../core/shared';
-import { addTeam, createItem, getAppData, renameTeam, scorePoint, setTheme } from '../state/appData';
+import { addTeam, createItem, getAppData, renameTeam, saveRound, scorePoint, setScoreMode, setTheme } from '../state/appData';
 
 function seedDemo(): string {
   const belote = createItem('score', 'Belote du samedi', '');
@@ -25,13 +26,33 @@ function seedDemo(): string {
   return belote;
 }
 
+function seedRounds(players: number): string {
+  const id = createItem('score', 'Tarot', '');
+  const teams = () => getAppData().counters.find(counter => counter.id === id)!.teams;
+  while (teams().length < players) addTeam(id);
+  const names = ['Léa', 'Tom', 'Zoé', 'Hugo', 'Inès', 'Malo', 'Jade', 'Noé'];
+  teams().forEach((team, i) => renameTeam(id, team.id, names[i] ?? team.name));
+  setScoreMode(id, 'rounds');
+  // Au tarot, un joueur prend contre tous les autres : la somme d'une manche est nulle.
+  for (const [taker, points] of [[0, 50], [1, 26], [2, -60], [3, 32], [0, -28], [1, 74]]) {
+    const list = teams();
+    const values = list.map((team, i) => [team.id, i === taker % list.length ? points * (list.length - 1) : -points]);
+    saveRound(id, null, Object.fromEntries(values));
+  }
+  return id;
+}
+
 export default function Preview() {
-  const { theme, screen = 'home' } = useLocalSearchParams<{ theme?: string; screen?: string }>();
+  const { theme, screen = 'home', players } = useLocalSearchParams<{ theme?: string; screen?: string; players?: string }>();
 
   useEffect(() => {
     if (!__DEV__) return;
     // L'écran d'achat montre le thème sans l'appliquer.
     if (isThemeId(theme) && screen !== 'premium') setTheme(theme);
+    if (screen === 'rounds') {
+      router.replace({ pathname: '/counter/[id]', params: { id: seedRounds(Math.max(2, Number(players) || 4)) } });
+      return;
+    }
     const counters = getAppData().counters;
     const gameId = counters.find(counter => counter.mode && counter.teams.length > 2)?.id ?? seedDemo();
     if (screen === 'game') router.replace({ pathname: '/counter/[id]', params: { id: gameId } });

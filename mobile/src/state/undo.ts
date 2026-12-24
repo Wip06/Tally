@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { roundsOf, type Round } from '../core/rounds';
 import { UNDO_TIMEOUT_MS, type Counter, type HistoryEntry, type Team } from '../core/shared';
 
 export interface UndoEntry {
@@ -9,6 +10,7 @@ export interface UndoEntry {
   history: HistoryEntry[];
   matchStartedAt: string | null;
   servingTeamId: string | null;
+  rounds: Round[];
 }
 
 let entry: UndoEntry | null = null;
@@ -32,6 +34,7 @@ export function pushUndo(counter: Counter, message: string): void {
     history: clone(counter.history ?? []),
     matchStartedAt: counter.matchStartedAt ?? null,
     servingTeamId: counter.servingTeamId ?? null,
+    rounds: roundsOf(counter),
   });
   timeout = setTimeout(dismissUndo, UNDO_TIMEOUT_MS);
 }

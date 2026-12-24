@@ -23,6 +23,14 @@ export function pressKey(input: string, key: PadKey): string {
   return currentNumber.length >= MAX_DIGITS ? input : input + key;
 }
 
+/** Touche ± d'une manche : change le signe de la saisie, ou du résultat d'un calcul en cours. */
+export function toggleSign(input: string): string {
+  if (/^-\d*$/.test(input)) return input.slice(1);
+  if (/^\d*$/.test(input)) return `-${input}`;
+  const value = previewScore(input, 0);
+  return value ? String(-value) : '';
+}
+
 /** Score qu'on obtiendrait en validant : une saisie vide ou un opérateur seul ne change rien. */
 export function previewScore(input: string, current: number): number {
   const complete = input.replace(/[+\-*]$/, '');

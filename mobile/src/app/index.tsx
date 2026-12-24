@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Ellipse, Rect } from 'react-native-svg';
 
 import { lowestWins } from '../core/options';
-import { DEFAULT_TIMER_MINUTES, type Counter, type ScoreMode } from '../core/shared';
+import { gameModeOf, type GameMode } from '../core/rounds';
+import { DEFAULT_TIMER_MINUTES, type Counter } from '../core/shared';
 import { t } from '../i18n';
 import { removeCounter, useAppData } from '../state/appData';
 import { Button, IconButton } from '../ui/Button';
@@ -17,7 +18,7 @@ import { Screen } from '../ui/Screen';
 import { formatClock } from '../ui/TimerPanel';
 import { RADIUS, usePalette } from '../ui/theme';
 
-const MODE_BADGES: Record<ScoreMode, string> = t.modeBadges;
+const MODE_BADGES: Record<GameMode, string> = t.modeBadges;
 
 export default function HomeScreen() {
   const p = usePalette();
@@ -129,7 +130,7 @@ function CounterRow({ counter, onOpen }: { counter: Counter; onOpen: () => void 
             {counter.name}
           </Text>
           <Text style={[styles.badge, { color: p.textMuted, backgroundColor: p.bg1 }]}>
-            {timer ? t.common.timer : MODE_BADGES[counter.mode]}
+            {timer ? t.common.timer : MODE_BADGES[gameModeOf(counter)]}
           </Text>
         </View>
         {counter.type === 'timer' ? (

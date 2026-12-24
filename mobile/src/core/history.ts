@@ -1,9 +1,15 @@
 // Mise en forme et classement des parties terminées (portage de ../src/ui/history.ts).
 import { locale, t } from '../i18n';
 import { isLowestWinsEntry } from './options';
-import type { HistoryEntry, HistoryScore, ScoreMode } from './shared';
+import { entryRounds, type GameMode } from './rounds';
+import type { HistoryEntry, HistoryScore } from './shared';
 
-export const MODE_LABELS: Record<ScoreMode, string> = t.modes;
+export const MODE_LABELS: Record<GameMode, string> = t.modes;
+
+export function entryModeLabel(entry: HistoryEntry): string | null {
+  if (!entry.mode) return null;
+  return MODE_LABELS[entry.mode === 'manual' && entryRounds(entry).length ? 'rounds' : entry.mode];
+}
 
 export function formatShortDate(iso: string): string {
   const d = new Date(iso);

@@ -2,16 +2,18 @@ import { useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
+  entryModeLabel,
   formatDuration,
   formatLongDate,
   formatTime,
-  MODE_LABELS,
   rankScores,
   verdict,
 } from '../../../core/history';
+import { entryRounds } from '../../../core/rounds';
 import { prefersDarkText } from '../../../core/shared';
 import { t } from '../../../i18n';
 import { useAppData } from '../../../state/appData';
+import { RoundTable } from '../../../ui/RoundTable';
 import { Header, Screen } from '../../../ui/Screen';
 import { RADIUS, usePalette } from '../../../ui/theme';
 
@@ -30,10 +32,11 @@ export default function HistoryEntryScreen() {
   }
 
   const ranked = rankScores(entry);
+  const rounds = entryRounds(entry);
   const meta = [
     formatTime(entry.date),
     entry.startedAt ? formatDuration(entry.startedAt, entry.date) : null,
-    entry.mode ? MODE_LABELS[entry.mode] : null,
+    entryModeLabel(entry),
     entry.targetScore ? t.history.target(entry.targetScore) : null,
   ].filter(Boolean);
 
@@ -74,6 +77,18 @@ export default function HistoryEntryScreen() {
             );
           })}
         </View>
+        {rounds.length > 0 && (
+          <RoundTable
+            rounds={rounds}
+            columns={entry.scores.map((s, i) => ({
+              key: String(i),
+              name: s.name,
+              color: s.color,
+              total: s.score,
+              leading: entry.winners.length === 1 && entry.winners[0].name === s.name,
+            }))}
+          />
+        )}
       </ScrollView>
     </Screen>
   );

@@ -46,8 +46,8 @@ export const fr = {
     copyOf: (name: string) => `${name} (copie)`,
   },
 
-  modes: { tap: 'Clic +1', manual: 'Libre', tennis: 'Tennis-Padel' },
-  modeBadges: { tap: 'Clic', manual: 'Libre', tennis: 'Raquette' },
+  modes: { tap: 'Clic +1', manual: 'Libre', rounds: 'Manches', tennis: 'Tennis-Padel' },
+  modeBadges: { tap: 'Clic', manual: 'Libre', rounds: 'Manches', tennis: 'Raquette' },
 
   home: {
     tagline: 'Le score de tes équipes, sans prise de tête.',
@@ -86,6 +86,7 @@ export const fr = {
     limit: 'Score limite (fin de partie)',
     target: 'Objectif de score',
     none: 'Aucun',
+    addTeam: 'Ajouter une équipe',
     duplicate: 'Dupliquer',
     appSettings: "Réglages de l'app…",
   },
@@ -135,7 +136,23 @@ export const fr = {
     confirm: 'Valider',
   },
 
+  rounds: {
+    number: (number: number) => `Manche ${number}`,
+    correct: (number: number) => `Corriger la manche ${number}`,
+    delete: 'Supprimer la manche',
+    hintStart: 'Ajoute une manche pour commencer',
+    hintCorrect: 'Toucher une manche pour la corriger',
+    sum: (sum: string) => `Somme de la manche : ${sum}`,
+    total: (total: string) => `total ${total}`,
+    next: 'Équipe suivante',
+    sign: 'Changer le signe',
+    toEnter: 'à saisir',
+  },
+
   undo: {
+    roundAdded: (number: number) => `Manche ${number} ajoutée`,
+    roundEdited: (number: number) => `Manche ${number} corrigée`,
+    roundDeleted: (number: number) => `Manche ${number} supprimée`,
     action: 'Annuler',
     point: (name: string) => `Point pour ${name}`,
     added: (step: number, name: string) => `+${step} pour ${name}`,
