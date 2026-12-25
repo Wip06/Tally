@@ -30,7 +30,7 @@ Belote, tarot, fléchettes, pétanque, tennis… Comptez les points de vos parti
 score,marqueur,feuille,pétanque,fléchettes,padel,tennis,coinche,rami,carte,dés,minuteur,manche
 ```
 
-**Description** (1581/4000)
+**Description** (2105/4000)
 
 ```
 +1 compte les points de vos parties, du premier au dernier tour. Touchez une zone pour ajouter un point, glissez vers le bas pour en retirer un. C’est tout.
@@ -44,6 +44,13 @@ POUR TOUS VOS JEUX
 • Mode face à face : à deux équipes, la zone du haut est tournée vers votre adversaire
 • Confettis à la victoire, vibrations, écran qui reste allumé
 
+FEUILLE DE MANCHES
+• Les scores manche par manche, comme sur le papier, avec le total et les corrections
+• Des modèles de jeu prêts à l’emploi, et les vôtres à créer
+• Décompte jusqu’à 0 pour les fléchettes (501 ou le départ de votre choix), avec une cible à toucher
+• Les prénoms de vos joueurs habituels proposés d’office
+• Une image du résultat à partager en fin de partie
+
 MINUTEURS
 • Un compte à rebours pour les parties chronométrées ou les tours de jeu
 
@@ -56,8 +63,9 @@ HISTORIQUE ET SAUVEGARDE
 • L’historique des parties (les 20 dernières de chaque compteur), avec le tableau des victoires de chaque équipe
 • Copiez une sauvegarde pour la garder ou la restaurer sur un autre appareil
 
-QUATRE THÈMES
-• Frappé (pastel), Carnet (papier quadrillé), Ardoise (craie) et Contraste, avec des couleurs pensées pour les daltoniens
+THÈMES
+• Frappé (pastel), Carnet (papier quadrillé), Ardoise (craie) et Contraste, avec des couleurs pensées pour les daltoniens : gratuits
+• +1 Premium (achat unique, facultatif) : 17 thèmes vivants, qui réagissent au toucher. Pas d’abonnement. Cet achat soutient aussi mon travail
 
 SIMPLE ET DISCRET
 • Pas de compte, pas de publicité
@@ -91,7 +99,7 @@ Cards, darts, tennis, board games… Keep score in colorful team areas, with tim
 tally,tracker,points,darts,padel,tennis,dice,roller,timer,night,team,pad,dominoes,rummy,sheet
 ```
 
-**Description** (1320/4000)
+**Description** (1756/4000)
 
 ```
 +1 keeps score for your games, from the first round to the last. Tap an area to add a point, swipe down to remove one. That’s it.
@@ -105,6 +113,13 @@ FOR ALL YOUR GAMES
 • Face-to-face mode: with two teams, the top area is turned toward your opponent
 • Confetti on a win, haptics, screen that stays on
 
+ROUND SHEET
+• Scores round by round, just like on paper, with totals and corrections
+• Ready-made game templates, plus your own
+• Count down to 0 for darts (501 or any starting score), with a board you can tap
+• Your usual players’ names suggested for you
+• A picture of the result to share after the game
+
 TIMERS
 • A countdown for timed games or turns
 
@@ -117,8 +132,9 @@ HISTORY AND BACKUP
 • A history of games (the last 20 of each counter), with a table of wins for each team
 • Copy a backup to keep it or restore it on another device
 
-FOUR THEMES
-• Frappé (pastel), Notebook (graph paper), Slate (chalk) and Contrast, with colors designed for color-blind players
+THEMES
+• Frappé (pastel), Notebook (graph paper), Slate (chalk) and Contrast, with colors designed for color-blind players: free
+• +1 Premium (optional one-time purchase): 17 living themes that react to your touch. No subscription. It also supports my work
 
 SIMPLE AND DISCREET
 • No account, no ads
@@ -134,6 +150,40 @@ Plus simple de donner votre avis : un bouton « Noter +1 » dans les réglages. 
 
 ```
 Sharing your opinion is easier: there is now a “Rate +1” button in the settings. Thanks for playing with +1!
+```
+
+## Nouveautés de la 1.1 / What's New
+
+```
+• Feuille de manches : notez les scores manche par manche, comme sur le papier
+• Modèles de jeu prêts à l’emploi, et les vôtres à créer
+• Fléchettes : décompte jusqu’à 0 et cible à toucher
+• Vos joueurs habituels proposés d’office
+• Une image du résultat à partager
+• +1 Premium : 17 thèmes vivants, en un seul achat facultatif, qui soutient aussi mon travail
+
+Tout le reste demeure gratuit et sans publicité. Bonnes parties !
+```
+
+```
+• Round sheet: write down scores round by round, just like on paper
+• Ready-made game templates, plus your own
+• Darts: count down to 0 on a board you can tap
+• Your usual players suggested for you
+• A picture of the result to share
+• +1 Premium: 17 living themes in one optional purchase, which also supports my work
+
+Everything else stays free, with no ads. Have fun!
+```
+
+## Notes de validation de la 1.1 / Review notes
+
+```
+No account or sign-in is required. The app works offline.
+
+New in 1.1: one non-consumable In-App Purchase, "+1 Premium" (com.wip06.plus1.premium), submitted with this version. It unlocks 17 animated themes. All scoring features remain free.
+
+How to find it: open Settings (gear on the home screen), then tap any locked theme under "Premium". The purchase screen shows a preview, the price and a "Restore purchases" button. "Restore purchases" is also available in Settings.
 ```
 
 ## Informations de l'app
@@ -152,7 +202,7 @@ Sharing your opinion is easier: there is now a “Rate +1” button in the setti
 | Copyright | `2026 <votre nom>` |
 | Classification d'âge | répondre « Aucun » à tout : 4+ |
 | Contrôle de chiffrement | déjà réglé dans l'app (`usesNonExemptEncryption: false`) |
-| Connexion pour la validation | Aucune. Notes : « Aucun compte requis. L'app fonctionne hors connexion. Aucun achat dans cette version. » |
+| Connexion pour la validation | Aucune. Notes : « Aucun compte requis. L'app fonctionne hors connexion. » Depuis la 1.1, voir « Notes de validation » ci-dessus. |
 
 ## Confidentialité de l'app (étiquette « App Privacy »)
 
