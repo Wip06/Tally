@@ -50,7 +50,7 @@ export default function SettingsScreen() {
       </View>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {__DEV__ && <MaterialTrial />}
+          {__DEV__ && PREMIUM_THEMES_HIDDEN && <MaterialTrial />}
           <ThemeSection />
           {!PREMIUM_THEMES_HIDDEN && <PremiumSection />}
           <PreferencesSection />

@@ -1,3 +1,6 @@
+// La ligne d'essai des réglages n'existe que tant que l'offre est masquée.
+jest.mock('../src/core/premiumSwitch', () => ({ PREMIUM_THEMES_HIDDEN: true }));
+
 import { Skia } from '@shopify/react-native-skia';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';

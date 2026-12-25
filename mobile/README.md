@@ -50,15 +50,15 @@ The app is free and has no ads. A one-time **"+1 Premium"** in-app purchase (one
 
 **The switch.** `PREMIUM_THEMES_HIDDEN` in `src/core/premiumSwitch.ts`:
 
-- `true` (what is published today): only the four free themes exist, there is no purchase screen, and the app never contacts the store. A premium theme already saved on the device falls back to Frappé at startup, and one found in a restored backup is ignored.
-- `false`: the premium themes are listed after the free ones, locked, with the "+1 Premium" screen and "Restore purchases" (in Settings and on that screen). Only set it to `false` once the product exists in the stores (below). Set it back to `true` for any build that must not sell yet.
+- `true` (what 1.0.x shipped with): only the four free themes exist, there is no purchase screen, and the app never contacts the store. A premium theme already saved on the device falls back to Frappé at startup, and one found in a restored backup is ignored.
+- `false` (since 1.1): the premium themes are listed after the free ones, locked, with the "+1 Premium" screen and "Restore purchases" (in Settings and on that screen). Only set it to `false` once the product exists in the stores (below). Set it back to `true` for any build that must not sell yet.
 
 **Code.**
 
 - `src/purchases/`: `store.ts` (what the app asks the store, and the product id), `expoIap.ts` (the real store, with `expo-iap`: StoreKit 2 and Play Billing, no server and no third-party account), `mockStore.ts` (simulated), `index.ts` (picks one).
 - `src/state/premium.ts`: "owned" is kept on the device so it works offline, and rechecked against the store at each launch. A refund closes premium (and a premium theme in use) at the next launch the store answers. A purchase waiting for approval (Ask to Buy) unlocks when the store confirms it. Buy and restore live here.
 - `src/app/premium.tsx` (purchase screen, with a live preview of the theme touched) and `src/ui/ThemePreview.tsx`. The Settings screen shows the themes in two groups, free first.
-- Tests: `premiumStore` (expo-iap with a fake module), `premiumState`, `premiumScreens` (switch forced to `false`), `premiumHidden` (switch on `true`).
+- Tests: `premiumStore` (expo-iap with a fake module), `premiumState`, `premiumScreens` (switch forced to `false`), `premiumHidden` and `materials` (switch forced to `true`).
 - Not done on purpose: no server-side receipt check. The system verifies purchases, and a tampered app could unlock locally; fine for a small one-time purchase.
 
 **Before turning it on.**

@@ -1,10 +1,12 @@
 // Tant que l'offre n'est pas en vente (PREMIUM_THEMES_HIDDEN), l'app publiée se comporte comme avant :
 // aucun contact avec le store, aucun thème premium, même si un achat était mémorisé sur l'appareil.
-import { isAvailableTheme, PREMIUM_THEMES_HIDDEN } from '../src/core/availableThemes';
+jest.mock('../src/core/premiumSwitch', () => ({ PREMIUM_THEMES_HIDDEN: true }));
+
+import { isAvailableTheme } from '../src/core/availableThemes';
 import { buyPremium, restorePremium, startPremium } from '../src/state/premium';
 import { setStore, type PremiumStore } from '../src/purchases';
 
-(PREMIUM_THEMES_HIDDEN ? describe : describe.skip)('offre premium non mise en vente', () => {
+describe('offre premium non mise en vente', () => {
   const store: jest.Mocked<PremiumStore> = {
     loadPrice: jest.fn(async () => '2,99 €'),
     checkOwned: jest.fn(async () => true),
