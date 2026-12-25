@@ -160,7 +160,7 @@ const whenHidden = PREMIUM_THEMES_HIDDEN ? it : it.skip;
 describe('thèmes gardés pour le premium', () => {
   it('propose tous les thèmes quand la restriction est levée', () => {
     if (PREMIUM_THEMES_HIDDEN) return;
-    expect(AVAILABLE_THEMES).toHaveLength(18);
+    expect(AVAILABLE_THEMES).toHaveLength(21);
   });
 
   whenHidden('propose quatre thèmes, dont celui par défaut et le thème contraste', () => {

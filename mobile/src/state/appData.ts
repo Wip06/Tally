@@ -33,7 +33,6 @@ import {
 } from '../core/shared';
 import { isAvailableTheme } from '../core/availableThemes';
 import { applyLowestWins, lowestWins, stepOf, type GameOptions } from '../core/options';
-import { MATERIALS } from '../core/materials';
 import { modelOf, type GameChoice } from '../core/games';
 import { absorbScores, archiveRounds, gameModeOf, roundsOf, writeRounds, type GameMode, type Round, type RoundOptions } from '../core/rounds';
 import { t } from '../i18n';
@@ -68,7 +67,7 @@ function takeSnapshot(): AppData {
   const counters = JSON.parse(JSON.stringify(state.counters)) as Counter[];
   // Une matière à l'essai habille la copie affichée ; les données gardent les couleurs du thème.
   const material = getMaterialId();
-  if (material) remapColors(counters, currentTheme().teamColors, MATERIALS[material].teamColors);
+  if (material) remapColors(counters, currentTheme().teamColors, getTheme(material).teamColors);
   return {
     counters,
     themeId: currentTheme().id,

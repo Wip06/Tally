@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
@@ -12,11 +12,16 @@ import { DEFAULT_TIMER_MINUTES, type Counter } from '../core/shared';
 import { t } from '../i18n';
 import { removeCounter, useAppData } from '../state/appData';
 import { Button, IconButton } from '../ui/Button';
+import { CardMaterial, useCardTouch } from '../ui/CardMaterial';
 import { Icon } from '../ui/Icon';
 import { NewCounterSheet } from '../ui/NewCounterSheet';
 import { Screen } from '../ui/Screen';
 import { formatClock } from '../ui/TimerPanel';
 import { RADIUS, usePalette } from '../ui/theme';
+
+/** Cartes animées avant que la liste ait dit lesquelles se voient. */
+const FIRST_VISIBLE = 8;
+const VIEWABILITY = { itemVisiblePercentThreshold: 1 };
 
 const MODE_BADGES: Record<GameMode, string> = t.modeBadges;
 
@@ -25,6 +30,11 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { counters } = useAppData();
   const [creating, setCreating] = useState(false);
+  // Seules les cartes visibles sont animées : une longue liste ne coûte pas plus cher qu'une courte.
+  const [visible, setVisible] = useState<ReadonlySet<string> | null>(null);
+  const onViewable = useRef(({ viewableItems }: { viewableItems: { item: Counter }[] }) =>
+    setVisible(new Set(viewableItems.map(({ item }) => item.id))),
+  ).current;
 
   const open = (counterId: string) => router.push({ pathname: '/counter/[id]', params: { id: counterId } });
 
@@ -46,7 +56,12 @@ export default function HomeScreen() {
       <FlatList
         data={counters}
         keyExtractor={counter => counter.id}
-        renderItem={({ item }) => <CounterRow counter={item} onOpen={() => open(item.id)} />}
+        renderItem={({ item, index }) => (
+          <CounterRow counter={item} alive={visible ? visible.has(item.id) : index < FIRST_VISIBLE} onOpen={() => open(item.id)} />
+        )}
+        extraData={visible}
+        onViewableItemsChanged={onViewable}
+        viewabilityConfig={VIEWABILITY}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 100 }]}
         ListEmptyComponent={<EmptyState onCreate={() => setCreating(true)} />}
       />
@@ -79,14 +94,17 @@ export default function HomeScreen() {
 }
 
 /** Une ligne de la liste ; la glisser vers la gauche propose la suppression. */
-function CounterRow({ counter, onOpen }: { counter: Counter; onOpen: () => void }) {
+function CounterRow({ counter, alive, onOpen }: { counter: Counter; alive: boolean; onOpen: () => void }) {
   const p = usePalette();
+  const { touch, onPressIn, onPressOut } = useCardTouch();
   const timer = counter.type === 'timer';
   const lowest = lowestWins(counter);
   const sorted = [...counter.teams].sort((a, b) => (lowest ? a.score - b.score : b.score - a.score));
   const top = sorted[0];
   // Personne n'est « devant » tant que la partie n'a pas départagé les équipes.
   const started = !!top && (lowest ? sorted.some(team => team.score !== top.score) : top.score > 0);
+
+  const color = (!timer && top?.color) || p.primary;
 
   const confirmDelete = (onCancel?: () => void) => {
     Alert.alert(
@@ -115,16 +133,19 @@ function CounterRow({ counter, onOpen }: { counter: Counter; onOpen: () => void 
           if (event.nativeEvent.actionName === 'delete') confirmDelete();
         }}
         onPress={onOpen}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
         // La ligne reste opaque quand on l'appuie : le bouton de suppression est juste dessous.
         style={({ pressed }) => [
           styles.row,
           {
             backgroundColor: pressed ? p.bg2 : p.surface,
             borderColor: p.border,
-            borderLeftColor: (!timer && top?.color) || p.primary,
+            borderLeftColor: color,
           },
         ]}
       >
+        {alive && <CardMaterial id={counter.id} color={color} touch={touch} />}
         <View style={styles.rowHeader}>
           <Text style={[styles.rowTitle, { color: p.textStrong }]} numberOfLines={1}>
             {counter.name}

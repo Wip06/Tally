@@ -17,9 +17,8 @@ import {
   setTargetScore,
   setTheme,
 } from '../src/state/appData';
-import { THEMES, type ThemeId } from '../src/core/shared';
+import { THEMES } from '../src/core/shared';
 import { DEFAULT_PREFS, getPrefs, setPref, type Prefs } from '../src/state/prefs';
-import { THEME_SCENES } from '../src/ui/scenes';
 
 const counters = () => getAppData().counters;
 
@@ -177,7 +176,7 @@ it('affiche un minuteur sans équipe, puis avec', async () => {
   await openApp('/settings');
 
   for (const name of ['Frappé', 'Carnet', 'Contraste', 'Ardoise']) expect(screen.getByText(name)).toBeTruthy();
-  for (const name of ['Soie', 'Aurore', 'Encre', 'Kintsugi', 'Opale', 'Abysses', 'Braise', 'Feutre', 'Terrain', 'Arcade', 'Provence', 'Lagon', 'Sakura', 'Cosmos']) {
+  for (const name of ['Soie', 'Aurore', 'Encre', 'Kintsugi', 'Opale', 'Abysses', 'Braise', 'Cosmos', 'Néon', 'Mercure', 'Velours', 'Sakura', 'Brume', 'Manga', 'Village', 'Tokyo', 'Pixel']) {
     // Par l'étiquette des thèmes : les matières à l'essai, visibles en développement, ont la leur.
     expect(screen.queryByLabelText(new RegExp(`^${name}`))).toBeNull();
   }
@@ -306,27 +305,6 @@ it('dessine le décor de chaque thème qui en a un', async () => {
       continue;
     }
     await fireEvent(backdrop!, 'layout', { nativeEvent: { layout: { width: 390, height: 844 } } });
-  }
-});
-
-it('habille les zones d’équipe de chaque thème premium, en tuile comme en ligne', async () => {
-  const id = createItem('score', 'Habits', '');
-  await openApp(`/counter/${id}`);
-  const zoneId = `zone-${counters()[0].teams[0].id}`;
-  type Node = ReturnType<typeof screen.getByTestId>;
-  const walk = (node: Node): Node[] => [node, ...node.children.flatMap(child => (typeof child === 'string' ? [] : walk(child)))];
-  const svgIn = (node: Node) => walk(node).filter(n => n.type === 'RNSVGSvgView').length;
-  // Les icônes de la zone (crayon du nom…) sont aussi des SVG : l'habillage en ajoute un.
-  const plain = svgIn(screen.getByTestId(zoneId));
-
-  for (const themeId of Object.keys(THEME_SCENES) as ThemeId[]) {
-    await act(() => setTheme(themeId));
-    for (const layout of [{ width: 180, height: 420 }, { width: 360, height: 116 }]) {
-      // Donne une taille à tout ce qui la mesure : le décor de fond et les zones.
-      const measured = walk(screen.container).filter(n => typeof n.props.onLayout === 'function');
-      for (const node of measured) await fireEvent(node, 'layout', { nativeEvent: { layout } });
-      expect([themeId, svgIn(screen.getByTestId(zoneId))]).toEqual([themeId, plain + 1]);
-    }
   }
 });
 

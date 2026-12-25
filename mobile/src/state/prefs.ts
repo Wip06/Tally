@@ -12,6 +12,8 @@ export interface Prefs {
   faceToFace: boolean;
   hints: boolean;
   backdrop: boolean;
+  /** Thèmes animés. Éteint, leur décor reste, en image fixe : la batterie dure plus longtemps. */
+  effects: boolean;
   shakeToRoll: boolean;
   /** En décompte, saisir sur la cible plutôt qu'au clavier. Retient le dernier choix. */
   dartboard: boolean;
@@ -24,6 +26,7 @@ export const DEFAULT_PREFS: Prefs = {
   faceToFace: false,
   hints: true,
   backdrop: true,
+  effects: true,
   shakeToRoll: true,
   dartboard: true,
 };

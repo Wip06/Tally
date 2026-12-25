@@ -4,12 +4,11 @@ import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } f
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { t } from '../i18n';
-import { pointLabel, prefersDarkText, type ScoreMode, type Team } from '../core/shared';
+import { luminance, pointLabel, prefersDarkText, type ScoreMode, type Team } from '../core/shared';
 import { MATERIALS } from '../core/materials';
 import { Icon } from './Icon';
 import { MaterialView, type Pulse } from './MaterialView';
-import { seedOf } from './scenes/random';
-import { ZoneSkin } from './scenes/skins';
+import { seedOf } from './random';
 import { RADIUS, useActiveMaterial, usePalette } from './theme';
 
 /** Distance de glissement vers le bas qui retire un point. */
@@ -48,7 +47,7 @@ export function TeamZone(props: TeamZoneProps) {
 
   const materialId = useActiveMaterial();
   const material = materialId && MATERIALS[materialId];
-  const dark = material ? !material.palette.dark : prefersDarkText(team.color);
+  const dark = material ? luminance(material.ink)! < 0.5 : prefersDarkText(team.color);
   const ink = material?.ink ?? (dark ? p.inkDark : '#ffffff');
   const veil = dark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.22)';
 
@@ -204,10 +203,8 @@ export function TeamZone(props: TeamZoneProps) {
         <Text style={[styles.deleteText, { color: p.dangerContrast }]}>{t.common.delete}</Text>
       </Animated.View>
       <Animated.View style={[styles.zone, { backgroundColor: team.color }, slideStyle]} onLayout={onLayout}>
-        {materialId ? (
+        {materialId && (
           <MaterialView id={materialId} kind="zone" {...size} color={team.color} seed={(seedOf(team.id) % 97) / 7} pulse={pulse} />
-        ) : (
-          <ZoneSkin width={size.width} height={size.height} teamId={team.id} onLight={dark} />
         )}
         <GestureDetector gesture={gesture}>
           <View

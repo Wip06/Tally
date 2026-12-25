@@ -1,16 +1,16 @@
 import { PALETTES, type Palette } from '../core/palettes';
 import { useAppData } from '../state/appData';
-import { MATERIALS, materialOf, type MaterialId } from '../core/materials';
+import { materialOf, type MaterialId } from '../core/materials';
 import { useMaterialId } from '../state/material';
 import { usePrefs } from '../state/prefs';
 
 export function usePalette(): Palette {
   const { themeId } = useAppData();
   const trial = useMaterialId();
-  return trial ? MATERIALS[trial].palette : PALETTES[themeId];
+  return PALETTES[trial ?? themeId];
 }
 
-/** Matière à dessiner : celle à l'essai, sinon celle du thème. `null` si le thème n'en a pas ou si le décor est coupé. */
+/** Matière à dessiner : celle à l'essai, sinon celle du thème. `null` si le thème est gratuit ou si le décor est coupé. */
 export function useActiveMaterial(): MaterialId | null {
   const { themeId } = useAppData();
   const trial = useMaterialId();

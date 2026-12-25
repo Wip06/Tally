@@ -2,7 +2,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { isMaterialId } from '../src/core/materials';
 import { PALETTES, type Palette } from '../src/core/palettes';
 import { getTheme, luminance, prefersDarkText, setCurrentTheme, THEMES, THEME_IDS } from '../src/core/shared';
 import { MOBILE_TEAM_COLORS } from '../src/core/teamColors';
@@ -25,12 +24,14 @@ const CSS_NAMES: Record<Exclude<keyof Palette, 'dark'>, string> = {
   gold: 'gold', inkDark: 'ink-dark', overlay: 'overlay', art1: 'art-1', art3: 'art-3',
 };
 
+/** Thèmes que le site n'a pas. */
+const APP_ONLY: readonly string[] = ['soie', 'aurore', 'encre', 'kintsugi', 'opale', 'abysses', 'neon', 'mercure', 'velours', 'brume', 'manga', 'village', 'tokyo', 'pixel'];
+
 describe.each(THEME_IDS)('thème %s', id => {
   const palette = PALETTES[id];
   const { teamColors } = THEMES.find(t => t.id === id)!;
 
-  // Les matières n'existent que dans l'app, sauf Braise, aussi un thème du site.
-  (isMaterialId(id) && id !== 'braise' ? it.skip : it)('a les mêmes couleurs sur le site et sur mobile', () => {
+  (APP_ONLY.includes(id) ? it.skip : it)('a les mêmes couleurs sur le site et sur mobile', () => {
     const block = new RegExp(`\\[data-theme="${id}"\\] \\{([^}]*)\\}`).exec(css)?.[1];
     expect(block).toBeDefined();
     const vars = new Map([...block!.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));

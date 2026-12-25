@@ -1,11 +1,9 @@
 /**
- * Décor derrière chaque écran. Les thèmes gratuits ont un motif discret ; les thèmes premium
- * ont une matière vivante (`MaterialView`) ou une scène animée, dans `scenes/`.
+ * Décor derrière chaque écran : un motif discret et fixe pour les thèmes gratuits,
+ * une matière vivante (`MaterialView`) pour les thèmes premium.
  */
-import { useIsFocused } from 'expo-router';
 import { memo, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Line, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { PALETTES, type Palette } from '../core/palettes';
@@ -13,9 +11,7 @@ import type { ThemeId } from '../core/shared';
 import { useAppData } from '../state/appData';
 import { usePrefs } from '../state/prefs';
 import { MaterialView } from './MaterialView';
-import { THEME_SCENES } from './scenes';
-import { SceneMotion } from './scenes/motion';
-import { scatter, type Size } from './scenes/random';
+import { scatter, type Size } from './random';
 import { useActiveMaterial } from './theme';
 
 const steps = (length: number, gap: number) => Array.from({ length: Math.ceil(length / gap) }, (_, i) => (i + 1) * gap);
@@ -87,12 +83,7 @@ export function Backdrop() {
   const { backdrop } = usePrefs();
   const material = useActiveMaterial();
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
-  // Une scène ne bouge que sur l'écran visible, et pas quand les animations réduites sont demandées.
-  const focused = useIsFocused();
-  const reducedMotion = useReducedMotion();
-  const moving = focused && !reducedMotion;
-  const Scene = THEME_SCENES[themeId]?.Scene;
-  if (!backdrop || !(material || Scene || MOTIFS[themeId])) return null;
+  if (!backdrop || !(material || MOTIFS[themeId])) return null;
   return (
     <View
       testID="backdrop"
@@ -108,10 +99,6 @@ export function Backdrop() {
       {size.width > 0 &&
         (material ? (
           <MaterialView id={material} kind="back" {...size} />
-        ) : Scene ? (
-          <SceneMotion.Provider value={moving}>
-            <Scene palette={PALETTES[themeId]} {...size} />
-          </SceneMotion.Provider>
         ) : (
           <Art themeId={themeId} {...size} />
         ))}

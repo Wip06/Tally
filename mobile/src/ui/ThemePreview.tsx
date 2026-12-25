@@ -1,20 +1,15 @@
 /**
  * Aperçu d'un thème premium sur l'écran d'achat : son décor animé, avec deux zones d'équipe habillées,
- * pour montrer ce que l'on achète. Dessiné avec les composants des thèmes (`scenes/`), comme en jeu.
+ * pour montrer ce que l'on achète. Dessiné comme en jeu.
  */
-import { useIsFocused } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 
 import { MATERIALS, materialOf } from '../core/materials';
 import { PALETTES } from '../core/palettes';
 import { getTheme, prefersDarkText, type ThemeId } from '../core/shared';
 import { MaterialView, PreviewClock } from './MaterialView';
-import { THEME_SCENES } from './scenes';
-import { SceneMotion } from './scenes/motion';
-import type { Size } from './scenes/random';
-import { seedOf } from './scenes/random';
+import type { Size } from './random';
 import { RADIUS } from './theme';
 
 const HEIGHT = 200;
@@ -23,11 +18,7 @@ const SCORES = [14, 9] as const;
 
 export function ThemePreview({ themeId }: { themeId: ThemeId }) {
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
-  // Comme le décor des écrans : la scène ne bouge que visible, et pas avec les animations réduites.
-  const focused = useIsFocused();
-  const reducedMotion = useReducedMotion();
   const palette = PALETTES[themeId];
-  const scenes = THEME_SCENES[themeId];
   const materialId = materialOf(themeId);
   const material = materialId && MATERIALS[materialId];
   const colors = getTheme(themeId).teamColors;
@@ -47,23 +38,14 @@ export function ThemePreview({ themeId }: { themeId: ThemeId }) {
           <MaterialView id={materialId} kind="back" {...size} />
         </>
       )}
-      {size.width > 0 && scenes && (
-        <SceneMotion.Provider value={focused && !reducedMotion}>
-          <View style={StyleSheet.absoluteFill}>
-            <scenes.Scene palette={palette} {...size} />
-          </View>
-        </SceneMotion.Provider>
-      )}
       {size.width > 0 && (
         <View style={styles.zones}>
           {SCORES.map((score, i) => {
             const color = colors[i === 0 ? 1 : 6];
-            const dark = prefersDarkText(color);
-            const ink = material?.ink ?? (dark ? palette.inkDark : '#ffffff');
+            const ink = material?.ink ?? (prefersDarkText(color) ? palette.inkDark : '#ffffff');
             return (
               <View key={i} style={[styles.zone, { backgroundColor: color }]}>
                 {materialId && <MaterialView id={materialId} kind="zone" {...zone} color={color} seed={i + 1} />}
-                {scenes && <scenes.Skin {...zone} seed={seedOf(`preview-${themeId}-${i}`)} onLight={dark} />}
                 <Text style={[styles.score, { color: ink }, material?.font]}>{score}</Text>
               </View>
             );

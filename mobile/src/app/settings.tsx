@@ -22,6 +22,8 @@ import { SwitchRow } from '../ui/SwitchRow';
 import { RADIUS, usePalette } from '../ui/theme';
 
 const PREFERENCES: readonly { key: keyof Prefs; label: string; hint?: string }[] = [
+  // Seuls les thèmes premium sont animés : rien à éteindre tant qu'ils sont cachés.
+  ...(!PREMIUM_THEMES_HIDDEN || __DEV__ ? [{ key: 'effects', label: t.settings.effects, hint: t.settings.effectsHint } as const] : []),
   { key: 'haptics', label: t.settings.haptics },
   { key: 'keepAwake', label: t.settings.keepAwake, hint: t.settings.keepAwakeHint },
   { key: 'shakeToRoll', label: t.settings.shakeToRoll },

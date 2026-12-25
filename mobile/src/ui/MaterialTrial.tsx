@@ -1,7 +1,9 @@
 /** Choix d'une matière à l'essai, dans les réglages. Affiché en développement seulement, donc sans traduction. */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { MATERIAL_IDS, MATERIALS } from '../core/materials';
+import { themeText } from '../core/localized';
+import { MATERIAL_IDS } from '../core/materials';
+import { getTheme } from '../core/shared';
 import { setMaterial, useMaterialId } from '../state/material';
 import { usePalette } from './theme';
 
@@ -15,16 +17,17 @@ export function MaterialTrial() {
       <View style={styles.chips}>
         {[null, ...MATERIAL_IDS].map(id => {
           const selected = id === current;
+          const name = id && themeText(getTheme(id)).name;
           return (
             <Pressable
               key={id ?? 'none'}
               accessibilityRole="button"
-              accessibilityLabel={id ? `Matière ${MATERIALS[id].name}` : 'Aucune matière'}
+              accessibilityLabel={name ? `Matière ${name}` : 'Aucune matière'}
               accessibilityState={{ selected }}
               onPress={() => setMaterial(id)}
               style={[styles.chip, { backgroundColor: selected ? p.primary : p.surface, borderColor: p.border }]}
             >
-              <Text style={[styles.label, { color: selected ? p.primaryContrast : p.text }]}>{id ? MATERIALS[id].name : 'Aucune'}</Text>
+              <Text style={[styles.label, { color: selected ? p.primaryContrast : p.text }]}>{name ?? 'Aucune'}</Text>
             </Pressable>
           );
         })}

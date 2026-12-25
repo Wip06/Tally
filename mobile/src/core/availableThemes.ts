@@ -5,7 +5,7 @@
  *
  * « Contraste » (couleurs adaptées aux daltoniens) reste gratuit par principe.
  */
-import { isMaterialId } from './materials';
+import { MATERIAL_IDS } from './materials';
 import { PREMIUM_THEMES_HIDDEN } from './premiumSwitch';
 import { THEMES, THEME_IDS, type Theme, type ThemeId } from './shared';
 
@@ -16,9 +16,10 @@ export const FREE_THEME_IDS: readonly ThemeId[] = ['frappe', 'carnet', 'contrast
 /** Thèmes montrés dans les réglages : les gratuits, plus les premium (verrouillés) une fois l'offre en vente. */
 export const AVAILABLE_THEME_IDS: readonly ThemeId[] = PREMIUM_THEMES_HIDDEN ? FREE_THEME_IDS : THEME_IDS;
 
-/** Les matières vivantes passent devant les autres. */
+const rank = (id: ThemeId) => (MATERIAL_IDS as readonly ThemeId[]).indexOf(id);
+/** Les premium suivent l'ordre de MATERIAL_IDS. */
 export const AVAILABLE_THEMES: readonly Theme[] = THEMES.filter(theme => AVAILABLE_THEME_IDS.includes(theme.id)).sort(
-  (a, b) => Number(isMaterialId(b.id)) - Number(isMaterialId(a.id)),
+  (a, b) => rank(a.id) - rank(b.id),
 );
 
 export function isFreeTheme(id: ThemeId): boolean {

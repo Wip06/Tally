@@ -12,7 +12,7 @@ import { getAppData, restoreBackup, setTheme } from '../src/state/appData';
 import { resetPremiumForTests } from '../src/state/premium';
 
 const FREE_NAMES = ['Frappé', 'Carnet', 'Contraste', 'Ardoise'];
-const PREMIUM_NAMES = ['Soie', 'Aurore', 'Encre', 'Kintsugi', 'Opale', 'Abysses', 'Braise', 'Feutre', 'Terrain', 'Arcade', 'Provence', 'Lagon', 'Sakura', 'Cosmos'];
+const PREMIUM_NAMES = ['Soie', 'Aurore', 'Encre', 'Kintsugi', 'Opale', 'Abysses', 'Braise', 'Cosmos', 'Néon', 'Mercure', 'Velours', 'Sakura', 'Brume', 'Manga', 'Village', 'Tokyo', 'Pixel'];
 
 async function openSettingsWith(store: PremiumStore) {
   setStore(store);
@@ -77,13 +77,13 @@ describe('réglages', () => {
 describe("écran d'achat", () => {
   it("débloque à l'achat, puis applique le thème choisi", async () => {
     await openSettings({ price: '2,99 €' });
-    await fireEvent.press(screen.getByLabelText('Lagon, verrouillé'));
+    await fireEvent.press(screen.getByLabelText('Mercure, verrouillé'));
 
     await fireEvent.press(await screen.findByText('Débloquer pour 2,99 €'));
 
     expect(await screen.findByText('Premium débloqué')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Utiliser Lagon'));
-    expect(getAppData().themeId).toBe('lagon');
+    await fireEvent.press(screen.getByText('Utiliser Mercure'));
+    expect(getAppData().themeId).toBe('mercure');
   });
 
   it('retrouve une matière achetée au lancement suivant, et dans une sauvegarde', async () => {

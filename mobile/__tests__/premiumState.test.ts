@@ -212,15 +212,15 @@ describe('sauvegardes importées', () => {
     const { premium, appData } = launch(mock({ owned: true }));
     await premium.restorePremium();
 
-    appData.restoreBackup([], backupWith('lagon').theme);
+    appData.restoreBackup([], backupWith('mercure').theme);
 
-    expect(appData.getAppData().themeId).toBe('lagon');
+    expect(appData.getAppData().themeId).toBe('mercure');
   });
 
   it("ignore le thème premium d'une sauvegarde pour qui n'a pas acheté", () => {
     const { appData } = launch(mock());
 
-    appData.restoreBackup([], backupWith('lagon').theme);
+    appData.restoreBackup([], backupWith('mercure').theme);
 
     expect(appData.getAppData().themeId).toBe(DEFAULT_THEME_ID);
   });

@@ -19,15 +19,10 @@ const ordinal = (rank: number) => {
 
 const themes: Record<ThemeId, ThemeText> = {
   frappe: { name: 'Frappé', mood: 'The original theme, soft pastels.' },
-  feutre: { name: 'Felt', mood: 'The green cloth of a card table.' },
-  terrain: { name: 'Court', mood: 'A court in broad daylight. Light theme.' },
-  arcade: { name: 'Arcade', mood: 'Neon lights in a dark room.' },
   braise: { name: 'Embers', mood: 'An evening by the fire.' },
   carnet: { name: 'Notebook', mood: 'The score sheet, in blue ink. Light theme.' },
   contraste: { name: 'Contrast', mood: 'Readable from afar, colorblind-friendly.' },
   ardoise: { name: 'Slate', mood: 'Chalk on a blackboard.' },
-  provence: { name: 'Provence', mood: 'A game in the shade of plane trees. Light theme.' },
-  lagon: { name: 'Lagoon', mood: 'Turquoise water and coral.' },
   sakura: { name: 'Sakura', mood: 'Cherry trees in bloom. Light theme.' },
   cosmos: { name: 'Cosmos', mood: 'A starry night, far from city lights.' },
   soie: { name: 'Silk', mood: 'Fabric rippling in the light.' },
@@ -36,6 +31,14 @@ const themes: Record<ThemeId, ThemeText> = {
   kintsugi: { name: 'Kintsugi', mood: 'Pottery mended with gold.' },
   opale: { name: 'Opal', mood: 'Mother-of-pearl reflections. Light theme.' },
   abysses: { name: 'Abyss', mood: 'Glimmers from the bottom of the sea.' },
+  neon: { name: 'Neon', mood: 'Threads of light in black glass.' },
+  mercure: { name: 'Mercury', mood: 'Liquid metal catching the light.' },
+  velours: { name: 'Velvet', mood: 'Deep fabric with a fine gold edge.' },
+  brume: { name: 'Mist', mood: 'Hills at golden hour. Light theme.' },
+  manga: { name: 'Manga', mood: 'Halftone dots and speed lines. Light theme.' },
+  village: { name: 'Village', mood: 'Colorful roofs below the cliff, in full sun. Light theme.' },
+  tokyo: { name: 'Tokyo', mood: 'The city at night, in the rain and neon signs.' },
+  pixel: { name: 'Pixel', mood: 'Hearts, gems and potions from old video games.' },
 };
 
 export const en: Messages = {
@@ -339,6 +342,8 @@ export const en: Messages = {
     faceToFace: 'Face to face',
     faceToFaceHint: 'With two teams, the top area is turned toward your opponent.',
     confetti: 'Confetti',
+    effects: 'Animated effects',
+    effectsHint: 'Turn them off to save battery: the artwork stays, but still.',
     backdrop: 'Background art',
     backdropHint: 'The theme pattern behind the screens.',
     hints: 'On-screen help',
@@ -352,8 +357,7 @@ export const en: Messages = {
     locked: 'locked',
     lead: 'An animated scene behind every screen and a finish on the team areas: the theme shows during the game too.',
     perks: [
-      '7 living materials that react to your touch: Silk, Aurora, Ink, Kintsugi, Opal, Abyss and Embers.',
-      '7 animated scenes: Felt, Court, Arcade, Provence, Lagoon, Sakura and Cosmos.',
+      '17 living themes that react to your touch: Silk, Kintsugi, Aurora, Village, Tokyo, Manga and many more.',
       'One purchase, for good. No subscription.',
       'Get it back on your other devices with “Restore purchases”.',
     ],

@@ -322,6 +322,8 @@ export const fr = {
     faceToFace: 'Face à face',
     faceToFaceHint: "À deux équipes, la zone du haut est tournée vers l'adversaire.",
     confetti: 'Confettis',
+    effects: 'Effets animés',
+    effectsHint: 'Désactive-les pour économiser la batterie : le décor reste, sans bouger.',
     backdrop: 'Décor de fond',
     backdropHint: 'Le motif du thème derrière les écrans.',
     hints: "Aide à l'écran",
@@ -335,8 +337,7 @@ export const fr = {
     locked: 'verrouillé',
     lead: 'Un décor animé derrière chaque écran et un habillage sur les zones : le thème se voit aussi pendant la partie.',
     perks: [
-      '7 matières vivantes, qui réagissent au toucher : Soie, Aurore, Encre, Kintsugi, Opale, Abysses et Braise.',
-      '7 décors animés : Feutre, Terrain, Arcade, Provence, Lagon, Sakura et Cosmos.',
+      '17 thèmes vivants, qui réagissent au toucher : Soie, Kintsugi, Aurore, Village, Tokyo, Manga et bien d’autres.',
       'Un seul achat, pour toujours. Pas d’abonnement.',
       'À retrouver sur tes autres appareils avec « Restaurer mes achats ».',
     ],
