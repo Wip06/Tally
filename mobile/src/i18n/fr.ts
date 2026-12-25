@@ -340,6 +340,7 @@ export const fr = {
       '17 thèmes vivants, qui réagissent au toucher : Soie, Kintsugi, Aurore, Village, Tokyo, Manga et bien d’autres.',
       'Un seul achat, pour toujours. Pas d’abonnement.',
       'À retrouver sur tes autres appareils avec « Restaurer mes achats ».',
+      'Avec cet achat, tu soutiens aussi mon travail sur +1.',
     ],
     buy: (price: string) => `Débloquer pour ${price}`,
     buying: 'Achat en cours…',
@@ -348,7 +349,7 @@ export const fr = {
     unavailable: 'L’achat n’est pas disponible pour le moment. Vérifie ta connexion.',
     retry: 'Réessayer',
     ownedTitle: 'Premium débloqué',
-    owned: 'Merci ! Tous les thèmes sont à toi.',
+    owned: 'Merci de soutenir mon travail ! Tous les thèmes sont à toi.',
     useTheme: (name: string) => `Utiliser ${name}`,
     notice: {
       pending: 'Achat en attente de validation. Le premium s’activera dès qu’il sera confirmé.',

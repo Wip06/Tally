@@ -360,6 +360,7 @@ export const en: Messages = {
       '17 living themes that react to your touch: Silk, Kintsugi, Aurora, Village, Tokyo, Manga and many more.',
       'One purchase, for good. No subscription.',
       'Get it back on your other devices with “Restore purchases”.',
+      'With this purchase, you also support my work on +1.',
     ],
     buy: price => `Unlock for ${price}`,
     buying: 'Purchasing…',
@@ -368,7 +369,7 @@ export const en: Messages = {
     unavailable: 'The purchase is not available right now. Check your connection.',
     retry: 'Try again',
     ownedTitle: 'Premium unlocked',
-    owned: 'Thank you! Every theme is yours.',
+    owned: 'Thank you for supporting my work! Every theme is yours.',
     useTheme: name => `Use ${name}`,
     notice: {
       pending: 'Purchase waiting for approval. Premium turns on as soon as it is confirmed.',
