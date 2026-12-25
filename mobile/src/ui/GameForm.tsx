@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { MAX_GAME_NAME, MAX_PLAYERS, MIN_PLAYERS, type CustomGame, type GameModel } from '../core/games';
 import { STEPS } from '../core/options';
 import { GAME_MODES, type GameMode } from '../core/rounds';
 import { t } from '../i18n';
-import { deleteCustomGame, saveCustomGame } from '../state/customGames';
+import { saveCustomGame } from '../state/customGames';
 import { Button, IconButton } from './Button';
+import { confirmDeleteGame } from './confirmDeleteGame';
 import { Field, FieldLabel } from './Field';
 import { Segmented } from './Segmented';
 import { SwitchRow } from './SwitchRow';
@@ -59,19 +60,6 @@ export function GameForm({ game, onSaved, onDeleted, onCancel }: GameFormProps) 
     if (saved) onSaved(saved);
     else setMissingName(true);
   };
-
-  const confirmDelete = (existing: CustomGame) =>
-    Alert.alert(t.gameForm.deleteTitle, t.gameForm.deleteMessage(existing.name), [
-      { text: t.common.cancel, style: 'cancel' },
-      {
-        text: t.common.delete,
-        style: 'destructive',
-        onPress: () => {
-          deleteCustomGame(existing.id);
-          onDeleted();
-        },
-      },
-    ]);
 
   return (
     <>
@@ -153,7 +141,7 @@ export function GameForm({ game, onSaved, onDeleted, onCancel }: GameFormProps) 
         />
       )}
       <Button label={t.gameForm.save} onPress={save} />
-      {game && <Button label={t.gameForm.deleteTitle} icon="trash" variant="ghost" onPress={() => confirmDelete(game)} />}
+      {game && <Button label={t.gameForm.deleteTitle} icon="trash" variant="ghost" onPress={() => confirmDeleteGame(game, onDeleted)} />}
       <Button label={t.common.cancel} variant="ghost" onPress={onCancel} />
     </>
   );

@@ -72,7 +72,7 @@ function NewCounterForm({ onClose, onCreated }: NewCounterSheetProps) {
         <FieldLabel>{t.newCounter.type}</FieldLabel>
         <Segmented options={TYPE_OPTIONS} value={type} onChange={setType} />
       </View>
-      {type === 'score' && <GamePicker value={game} onChange={pickGame} onCreate={() => setForm('new')} />}
+      {type === 'score' && <GamePicker value={game} onChange={pickGame} onCreate={() => setForm('new')} onEdit={setForm} />}
       {type === 'score' && game && typeof game !== 'string' && (
         <Button label={t.gameForm.editTitle} icon="pencil" variant="secondary" onPress={() => setForm(game)} />
       )}

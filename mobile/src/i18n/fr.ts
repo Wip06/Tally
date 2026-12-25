@@ -95,6 +95,13 @@ export const fr = {
     countdown: 'décompte jusqu’à 0',
     lowest: 'le plus petit score gagne',
     create: 'Nouveau modèle',
+    options: 'Options du modèle',
+    longPressHint: 'Appui long sur un jeu pour le modifier, le supprimer ou le masquer.',
+    hide: 'Masquer',
+    hideMessage: 'Tu pourras réafficher ce jeu depuis les réglages.',
+    hiddenTitle: 'Jeux masqués',
+    hiddenHint: 'Ils ne sont plus proposés à la création d’un compteur.',
+    show: (name: string) => `Réafficher ${name}`,
   },
 
   gameForm: {
@@ -109,6 +116,7 @@ export const fr = {
     teams: 'Équipes',
     fewer: 'Un de moins',
     more: 'Un de plus',
+    edit: 'Modifier',
     save: 'Enregistrer le modèle',
     deleteTitle: 'Supprimer le modèle',
     deleteMessage: (name: string) => `Supprimer le modèle "${name}" ? Les compteurs déjà créés avec lui ne changent pas.`,

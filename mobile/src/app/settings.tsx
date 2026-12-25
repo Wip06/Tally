@@ -9,8 +9,9 @@ import { PALETTES } from '../core/palettes';
 import { backupError, themeText } from '../core/localized';
 import { getTheme, parseBackup, type Theme } from '../core/shared';
 import { t } from '../i18n';
-import { restoreBackup, setTheme, useAppData } from '../state/appData';
+import { gameName, restoreBackup, setTheme, useAppData } from '../state/appData';
 import { createFullBackup, restoreCustomGames } from '../state/customGames';
+import { setGameHidden, useHiddenGames } from '../state/hiddenGames';
 import { clearPremiumNotice, restorePremium, usePremium } from '../state/premium';
 import { setPref, usePrefs, type Prefs } from '../state/prefs';
 import { Button } from '../ui/Button';
@@ -53,6 +54,7 @@ export default function SettingsScreen() {
           <ThemeSection />
           {!PREMIUM_THEMES_HIDDEN && <PremiumSection />}
           <PreferencesSection />
+          <HiddenGamesSection />
           <BackupSection />
           {Platform.OS === 'ios' && (
             <Button label={t.settings.rate} variant="ghost" onPress={() => void Linking.openURL(REVIEW_URL).catch(() => undefined)} />
@@ -185,6 +187,22 @@ function PreferencesSection() {
       <Text style={[styles.sectionTitle, { color: p.textStrong }]}>{t.settings.preferences}</Text>
       {PREFERENCES.map(({ key, label, hint }) => (
         <SwitchRow key={key} label={label} hint={hint} value={prefs[key]} onChange={value => setPref(key, value)} />
+      ))}
+    </View>
+  );
+}
+
+/** Absente tant qu'aucun modèle fourni n'est masqué. */
+function HiddenGamesSection() {
+  const p = usePalette();
+  const hidden = useHiddenGames();
+  if (!hidden.length) return null;
+  return (
+    <View style={[styles.section, styles.separated, { borderTopColor: p.border }]}>
+      <Text style={[styles.sectionTitle, { color: p.textStrong }]}>{t.games.hiddenTitle}</Text>
+      <Text style={[styles.hint, { color: p.textMuted }]}>{t.games.hiddenHint}</Text>
+      {hidden.map(id => (
+        <Button key={id} label={t.games.show(gameName(id))} variant="secondary" onPress={() => setGameHidden(id, false)} />
       ))}
     </View>
   );

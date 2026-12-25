@@ -7,6 +7,7 @@ import { lowestWins, stepOf } from '../src/core/options';
 import { gameModeOf } from '../src/core/rounds';
 import { parseBackup, targetScoreOf } from '../src/core/shared';
 import { createItem, getAppData, restoreBackup } from '../src/state/appData';
+import { getHiddenGames, setGameHidden } from '../src/state/hiddenGames';
 import { createFullBackup, deleteCustomGame, getCustomGames, restoreCustomGames, saveCustomGame } from '../src/state/customGames';
 
 const counter = () => getAppData().counters[0];
@@ -15,6 +16,7 @@ const base = { name: 'Skyjo', mode: 'rounds', sides: 'players', count: 3, target
 beforeEach(() => {
   restoreBackup([], 'frappe');
   getCustomGames().forEach(game => deleteCustomGame(game.id));
+  getHiddenGames().forEach(id => setGameHidden(id, false));
 });
 
 it('crée un modèle depuis le panneau, puis un compteur avec ses réglages', async () => {
@@ -58,6 +60,55 @@ it('modifie puis supprime un modèle', async () => {
   expect(screen.queryByText('Golf')).toBeNull();
   expect(screen.getByText('Belote')).toBeOnTheScreen();
   alert.mockRestore();
+});
+
+/** Répond aux alertes successives en touchant les boutons nommés. */
+function answerAlerts(...labels: string[]) {
+  return jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+    const label = labels.shift();
+    const button = buttons?.find(({ text }) => text === label);
+    if (!button) throw new Error(`Bouton absent : ${label}`);
+    button.onPress?.();
+  });
+}
+
+it('modifie et supprime un modèle par appui long', async () => {
+  saveCustomGame(base);
+  const alert = answerAlerts('Modifier', 'Supprimer', 'Supprimer');
+  await renderRouter('src/app', { initialUrl: '/' });
+  await fireEvent.press(screen.getByText('Créer mon premier compteur'));
+  await fireEvent(screen.getByText('Skyjo'), 'longPress');
+  await fireEvent.changeText(screen.getByLabelText('Nom du jeu'), 'Golf');
+  await fireEvent.press(screen.getByText('Enregistrer le modèle'));
+
+  await fireEvent(screen.getByText('Golf'), 'longPress');
+  expect(alert).toHaveBeenCalledTimes(3);
+  expect(getCustomGames()).toHaveLength(0);
+  expect(screen.queryByText('Golf')).toBeNull();
+  // Le modèle supprimé était choisi : retour à « Autre ».
+  expect(screen.queryByLabelText('Objectif de score')).toBeNull();
+  alert.mockRestore();
+});
+
+it('masque un modèle fourni par appui long', async () => {
+  const alert = answerAlerts('Masquer');
+  await renderRouter('src/app', { initialUrl: '/' });
+  await fireEvent.press(screen.getByText('Créer mon premier compteur'));
+  await fireEvent.press(screen.getByText('Belote'));
+  await fireEvent(screen.getByText('Belote'), 'longPress');
+  expect(getHiddenGames()).toEqual(['belote']);
+  expect(screen.queryByText('Belote')).toBeNull();
+  expect(screen.queryByLabelText('Objectif de score')).toBeNull();
+  expect(screen.getByText('Tarot')).toBeOnTheScreen();
+  alert.mockRestore();
+});
+
+it('réaffiche un modèle masqué depuis les réglages', async () => {
+  setGameHidden('belote', true);
+  await renderRouter('src/app', { initialUrl: '/settings' });
+  await fireEvent.press(screen.getByText('Réafficher Belote'));
+  expect(getHiddenGames()).toHaveLength(0);
+  expect(screen.queryByText('Jeux masqués')).toBeNull();
 });
 
 it('applique tous les réglages, et le compteur survit à son modèle', () => {

@@ -117,6 +117,13 @@ export const en: Messages = {
     countdown: 'count down to 0',
     lowest: 'lowest score wins',
     create: 'New template',
+    options: 'Template options',
+    longPressHint: 'Long-press a game to edit, delete or hide it.',
+    hide: 'Hide',
+    hideMessage: 'You can show this game again from the settings.',
+    hiddenTitle: 'Hidden games',
+    hiddenHint: 'They are no longer offered when you create a counter.',
+    show: name => `Show ${name}`,
   },
 
   gameForm: {
@@ -131,6 +138,7 @@ export const en: Messages = {
     teams: 'Teams',
     fewer: 'One fewer',
     more: 'One more',
+    edit: 'Edit',
     save: 'Save template',
     deleteTitle: 'Delete template',
     deleteMessage: name => `Delete the template "${name}"? Counters already created with it will not change.`,
